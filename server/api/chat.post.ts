@@ -212,9 +212,13 @@ export default defineEventHandler(async (event) => {
     )
   } catch (error) {
     console.error('[chat] provider stream failed')
+    const isCompositionConfigurationError = typeof error === 'object' && error !== null
+      && 'code' in error && error.code === 'COMPOSITION_MCP_CONFIGURATION'
     throw createError({
-      statusCode: 502,
-      statusMessage: 'Не удалось получить ответ модели. Проверьте настройки сервера и повторите запрос.',
+      statusCode: isCompositionConfigurationError ? 500 : 502,
+      statusMessage: isCompositionConfigurationError && error instanceof Error
+        ? error.message
+        : 'Не удалось получить ответ модели. Проверьте настройки сервера и повторите запрос.',
       cause: error,
     })
   }

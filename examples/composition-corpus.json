@@ -1,0 +1,17 @@
+[
+  {
+    "id": "mcp-order",
+    "title": "MCP tool order",
+    "text": "A composed workflow calls each dependent tool only after the previous tool returned valid data. The caller checks for empty search results before requesting a summary."
+  },
+  {
+    "id": "mcp-failure",
+    "title": "Stopping on failure",
+    "text": "A pipeline stops immediately when a tool reports an error, returns invalid data, or has no useful input for the next step. The final response names the step that stopped and the reason."
+  },
+  {
+    "id": "mcp-save",
+    "title": "Saving verified results",
+    "text": "A saved result is reported as successful only after the storage tool confirms the created file and its byte count. Existing files are not overwritten."
+  }
+]
