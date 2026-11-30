@@ -24,6 +24,7 @@ import { createMemoryUsageRepository } from '../memory/usage-repository'
 import { ContextLimitError } from '../context-compaction/step-guard'
 import { createInvariantRepository } from '../persistence/invariant-repository'
 import { parseMcpServers } from '../mcp/client'
+import { MCP_SOURCE_DOCUMENT_ADAPTERS } from '../mcp/source-document-adapters'
 import { createSchedulerTools } from '../tools/scheduler'
 
 function getSafeRequestError(error: unknown): string {
@@ -206,6 +207,7 @@ export default defineEventHandler(async (event) => {
       schedulerTools: createSchedulerTools({ db, sessionId: request.sessionId }),
       invariants,
       mcpServers,
+      sourceDocumentAdapters: MCP_SOURCE_DOCUMENT_ADAPTERS,
     },
     createDiceTool(randomInt, { repository: diceRepository }),
     createListSavedRollsTool({ repository: diceRepository }),

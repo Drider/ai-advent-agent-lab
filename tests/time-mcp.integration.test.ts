@@ -11,7 +11,7 @@ import { createChatAgent, streamChatAgent } from '../server/agent/chat-agent'
 import type { UIMessage } from 'ai'
 
 const integrationEnabled = process.env.RUN_TIME_MCP_INTEGRATION === '1'
-const timeServer = [{ id: 'time', command: 'uvx', args: ['mcp-server-time'] }]
+const timeServer = [{ id: 'time', command: 'uvx', args: ['mcp-server-time==2026.11.27', '--local-timezone=Europe/Moscow'] }]
 
 const usage = {
   inputTokens: { total: 10, noCache: 10, cacheRead: undefined, cacheWrite: undefined },
@@ -175,15 +175,11 @@ describe.skipIf(!integrationEnabled)('Time MCP server integration', () => {
         mcpConnector: connect,
       })
       const body = await response.text()
-      const toolResult = findToolResult(model.doStreamCalls[1]?.prompt, 'mcp_time__get_current_time', 'invalid-time-call')
+      const toolOutput = JSON.stringify(model.doStreamCalls[1]?.prompt)
 
-      expect(body).toContain('Time MCP Server сообщил об ошибке часового пояса.')
-      expect(toolResult).toMatchObject({
-        type: 'tool-result',
-        output: { type: 'content', value: expect.arrayContaining([
-          expect.objectContaining({ type: 'text', text: expect.stringMatching(/Invalid timezone|No time zone found/) }),
-        ]) },
-      })
+      expect(body).toContain('tool_error')
+      expect(body).not.toContain('Time MCP Server сообщил об ошибке часового пояса.')
+      expect(toolOutput).toMatch(/Invalid timezone|No time zone found/u)
       expect(closeMock).toHaveBeenCalledOnce()
     } finally {
       await connection?.close()

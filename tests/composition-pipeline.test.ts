@@ -138,6 +138,17 @@ describe('composition pipeline', () => {
     expect(mock.save).toHaveBeenCalledWith({ fileName: 'source-summary.md', summary: 'Source text', sourceIds: ['source-1'] }, expect.anything())
   })
 
+  it('validates application-resolved source documents before invoking search', async () => {
+    const mock = mockedTools()
+    const pipeline = createCompositionAgentTool({
+      tools: mock.tools,
+      resolveDocuments: () => undefined,
+      validateSourceInput: () => 'The required source result was unavailable.',
+    })
+    await pipeline.execute!({ query: '', fileName: 'unverified.md' }, { toolCallId: 'pipeline-call', messages: [] } as never)
+    expect(mock.calls).toEqual([])
+  })
+
   it.each([
     ['search', { search: () => ({ isError: true, content: [{ type: 'text', text: 'search failed' }] }) }, 'search', 'mcp_error', ['search']],
     ['empty search', { search: () => result({ matches: [] }) }, 'search', 'no_matches', ['search']],

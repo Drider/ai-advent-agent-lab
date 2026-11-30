@@ -15,19 +15,19 @@ Time MCP Server добавляет в чат инструменты для ра�
 Добавьте сервер времени в `.env`:
 
 ~~~dotenv [.env]
-MCP_SERVERS_JSON='[{"id":"time","command":"uvx","args":["mcp-server-time"]}]'
+MCP_SERVERS_JSON='[{"id":"time","command":"uvx","args":["mcp-server-time==2026.11.27","--local-timezone=Europe/Moscow"]}]'
 ~~~
 
 Если Git MCP уже подключён, сохраните оба сервера в одном JSON-массиве:
 
 ~~~dotenv [.env]
-MCP_SERVERS_JSON='[{"id":"time","command":"uvx","args":["mcp-server-time"]},{"id":"git","command":"node","args":["/absolute/path/scripts/git-mcp-server.mjs","/absolute/path/repository"]}]'
+MCP_SERVERS_JSON='[{"id":"time","command":"uvx","args":["mcp-server-time==2026.11.27","--local-timezone=Europe/Moscow"]},{"id":"git","command":"node","args":["/absolute/path/scripts/git-mcp-server.mjs","/absolute/path/repository"]}]'
 ~~~
 
 Прогрейте пакет до запуска приложения:
 
 ~~~bash [Terminal]
-uvx mcp-server-time --help
+uvx mcp-server-time==2026.11.27 --local-timezone=Europe/Moscow --help
 npm run dev
 ~~~
 
@@ -64,7 +64,7 @@ npm run dev
 На каждом обычном ходе чата приложение выполняет следующие шаги:
 
 1. Читает `MCP_SERVERS_JSON` из серверного `runtimeConfig`.
-2. Запускает `uvx mcp-server-time` через `StdioMCPTransport`.
+2. Запускает `uvx mcp-server-time==2026.11.27` через stdio transport.
 3. Получает схемы через MCP protocol discovery и `tools/list`.
 4. Передаёт namespaced-инструменты в `ToolLoopAgent` вместе с локальными инструментами.
 5. Отправляет выбранный моделью `tools/call` через stdio.
@@ -103,15 +103,15 @@ RUN_TIME_MCP_INTEGRATION=1 npx vitest run tests/time-mcp.integration.test.ts
 
 ### Первый запрос долго не отвечает
 
-Проверьте сетевой доступ к PyPI и выполните `uvx mcp-server-time --help` вручную. Приложение ждёт MCP startup до 60 секунд, но недоступный PyPI не позволит серверу запуститься.
+Проверьте сетевой доступ к PyPI и выполните `uvx mcp-server-time==2026.11.27 --local-timezone=Europe/Moscow --help` вручную. Приложение ждёт MCP startup до 60 секунд, но недоступный PyPI не позволит серверу запуститься.
 
 ### MCP-инструменты не появились в чате
 
 Проверьте, что ход является обычным новым сообщением. При активной задаче или продолжении прерванного хода агент скрывает MCP-инструменты по правилам безопасности. Затем проверьте, что `MCP_SERVERS_JSON` содержит валидный JSON-массив, и перезапустите Nuxt.
 
-### Один MCP-сервер ломает весь ход
+### Один MCP-сервер недоступен
 
-Приложение подключает серверы последовательно до создания ответа модели. Если один сервер из массива не запускается или не проходит handshake, весь ход завершается ошибкой настройки. Для диагностики временно оставьте в `MCP_SERVERS_JSON` только Time MCP, затем добавляйте остальные серверы по одному.
+Чат запускает серверы независимо. Если Time не запустился, агент всё равно может вызвать Git и другие подключённые инструменты; итоговое сообщение называет недоступный сервер, а не придумывает время. См. [общее руководство по нескольким MCP-серверам](mcp-multi-server.md) для диагностики и сценария отказа.
 
 ## Связанные документы
 

@@ -1,6 +1,7 @@
 import { createMCPClient, type ListToolsResult, type MCPTransport } from '@ai-sdk/mcp'
-import { StdioMCPTransport } from '@ai-sdk/mcp/mcp-stdio'
 import type { ToolSet } from 'ai'
+import { createStdioTransport } from './stdio-transport'
+import { wrapMcpTool } from './tool-execution'
 
 const DEFAULT_MCP_STARTUP_TIMEOUT_MS = 60_000
 
@@ -31,18 +32,42 @@ export interface McpConnectionOptions {
   createTransport?: (server: McpServerConfig) => MCPTransport
   signal?: AbortSignal
   timeoutMs?: number
+  toolTimeoutMs?: number
+  closeTimeoutMs?: number
+  failureMode?: 'strict' | 'partial'
+  onIssue?: (issue: McpIssue) => void
 }
 
-function defaultCreateTransport(server: McpServerConfig): StdioMCPTransport {
-  return Object.assign(new StdioMCPTransport({
+export type McpIssue = {
+  serverId: string
+  phase: 'connect' | 'discovery' | 'tool' | 'close'
+  code: 'unavailable' | 'startup_timeout' | 'invalid_tools' | 'tool_timeout' | 'tool_error' | 'unsupported_output' | 'close_error'
+  message: string
+  toolName?: string
+  outcomeUnknown?: boolean
+}
+
+export type McpServerStatus = {
+  id: string
+  status: 'ready' | 'unavailable'
+  toolNames: string[]
+  issue?: McpIssue
+}
+
+export interface McpConnection {
+  tools: ToolSet
+  names: string[]
+  routes: Record<string, { serverId: string; toolName: string }>
+  servers: McpServerStatus[]
+  close(): Promise<void>
+}
+
+function defaultCreateTransport(server: McpServerConfig, closeTimeoutMs: number): MCPTransport {
+  return createStdioTransport({
     command: server.command,
     args: server.args,
     stderr: 'inherit',
-  }), {
-    // A cold uvx server can take longer than AI SDK's 1s discovery probe.
-    // Let the overall MCP initialization timeout control this stdio handshake.
-    waitsForProtocolVersionDiscovery: true,
-  })
+  }, closeTimeoutMs)
 }
 
 const defaultCreateClient: McpClientFactory = async ({ transport, signal, timeoutMs }) => {
@@ -54,6 +79,7 @@ const defaultCreateClient: McpClientFactory = async ({ transport, signal, timeou
       signal,
       timeout: timeoutMs,
     },
+    maxRetries: 0,
   }) as unknown as McpClientLike
 }
 
@@ -122,66 +148,220 @@ async function listAllTools(client: McpClientLike, requestOptions: { signal?: Ab
 export async function connectMcpServers(
   servers: McpServerConfig[],
   options: McpConnectionOptions = {},
-): Promise<{ tools: ToolSet; names: string[]; close(): Promise<void> }> {
+): Promise<McpConnection> {
   const createClient = options.createClient ?? defaultCreateClient
-  const createTransport = options.createTransport ?? defaultCreateTransport
-  const clients: McpClientLike[] = []
-  const tools: ToolSet = {}
+  const closeTimeoutMs = Math.max(1, options.closeTimeoutMs ?? 5_000)
+  const createTransport = options.createTransport ?? ((server: McpServerConfig) => defaultCreateTransport(server, closeTimeoutMs))
+  const resources: Array<{ serverId: string; resource: { close(): Promise<void> } }> = []
+  const resourcesClosing = new WeakMap<object, Promise<void>>()
+  const tools: ToolSet = Object.create(null) as ToolSet
   const names: string[] = []
-  let closed = false
+  const routes: McpConnection['routes'] = Object.create(null) as McpConnection['routes']
+  const serverStates: McpServerStatus[] = servers.map(server => ({ id: server.id, status: 'unavailable', toolNames: [] }))
+  const serverStateById = new Map(serverStates.map(state => [state.id, state]))
+  const issues: McpIssue[] = []
+  const reportIssue = (issue: McpIssue) => {
+    issues.push(issue)
+    options.onIssue?.(issue)
+  }
+  const closeResource = (resource: { close(): Promise<void> }, serverId: string) => {
+    let closing = resourcesClosing.get(resource)
+    if (!closing) {
+      closing = Promise.resolve().then(() => resource.close()).then(() => undefined)
+      resourcesClosing.set(resource, closing)
+    }
+    return closing.catch(error => {
+      reportIssue({
+        serverId,
+        phase: 'close',
+        code: 'close_error',
+        message: safeErrorMessage(error),
+      })
+    })
+  }
   const timeoutMs = Math.max(1, options.timeoutMs ?? DEFAULT_MCP_STARTUP_TIMEOUT_MS)
-  const startupController = new AbortController()
-  const forwardAbort = () => startupController.abort(options.signal?.reason)
-  if (options.signal?.aborted) forwardAbort()
-  else options.signal?.addEventListener('abort', forwardAbort, { once: true })
+  if (options.signal?.aborted) throw options.signal.reason ?? new Error('MCP startup aborted')
+  let connectionClosed = false
+  let connectionClosePromise: Promise<void> | undefined
 
-  const close = async () => {
-    if (closed) return
-    closed = true
-    await Promise.allSettled(clients.map(client => client.close()))
+  const close = () => {
+    connectionClosePromise ??= (async () => {
+      connectionClosed = true
+      const resourcesByServer = new Map<string, Array<{ resource: { close(): Promise<void> } }>>()
+      for (const { serverId, resource } of resources) {
+        const group = resourcesByServer.get(serverId) ?? []
+        group.push({ resource })
+        resourcesByServer.set(serverId, group)
+      }
+      await Promise.allSettled([...resourcesByServer].map(async ([serverId, group]) => {
+        for (const { resource } of group.reverse()) await closeResource(resource, serverId)
+      }))
+    })()
+    return connectionClosePromise
   }
 
-  const startup = (async () => {
-    for (const server of servers) {
-      const client = await createClient({
-        server,
-        transport: createTransport(server),
-        signal: startupController.signal,
-        timeoutMs,
-      })
-      clients.push(client)
-      const definitions = await listAllTools(client, { signal: startupController.signal, timeout: timeoutMs })
+  const startServer = async (server: McpServerConfig): Promise<{ status: McpServerStatus; client?: McpClientLike; transport?: MCPTransport; tools?: ToolSet; routes?: McpConnection['routes']; issue?: McpIssue }> => {
+    const state = serverStateById.get(server.id)!
+    const controller = new AbortController()
+    const forwardAbort = () => controller.abort(options.signal?.reason)
+    options.signal?.addEventListener('abort', forwardAbort, { once: true })
+    let transport: MCPTransport | undefined
+    let client: McpClientLike | undefined
+    let abandoned = false
+    let timedOut = false
+    const work = (async () => {
+      transport = createTransport(server)
+      if (connectionClosed || controller.signal.aborted) {
+        await closeResource(transport, server.id)
+        throw controller.signal.reason ?? new Error('MCP startup aborted')
+      }
+      resources.push({ serverId: server.id, resource: transport })
+      client = await createClient({ server, transport, signal: controller.signal, timeoutMs })
+      if (connectionClosed || controller.signal.aborted || abandoned) {
+        await closeResource(client, server.id)
+        await closeResource(transport, server.id)
+        throw controller.signal.reason ?? new Error('MCP startup aborted')
+      }
+      resources.push({ serverId: server.id, resource: client })
+      const definitions = await listAllTools(client, { signal: controller.signal, timeout: timeoutMs })
+      if (controller.signal.aborted || abandoned) throw controller.signal.reason ?? new Error('MCP startup aborted')
+
+      const originalNames = definitions.tools.map(definition => definition.name)
+      if (new Set(originalNames).size !== originalNames.length) throw Object.assign(new Error('MCP server returned duplicate tool names'), { code: 'invalid_tools' })
+      for (const toolName of originalNames) {
+        const namespacedName = `mcp_${server.id}__${toolName}`
+        if (!/^[A-Za-z0-9_-]{1,64}$/u.test(namespacedName)) {
+          throw Object.assign(new Error(`MCP server returned an unsupported tool name: ${toolName}`), { code: 'invalid_tools' })
+        }
+      }
       const serverTools = client.toolsFromDefinitions(definitions)
+      const resolvedTools: ToolSet = Object.create(null) as ToolSet
+      const resolvedRoutes: McpConnection['routes'] = Object.create(null) as McpConnection['routes']
       for (const [toolName, serverTool] of Object.entries(serverTools)) {
         const namespacedName = `mcp_${server.id}__${toolName}`
-        if (tools[namespacedName] !== undefined) {
-          throw new Error(`MCP tool name collision: ${namespacedName}`)
+        if (Object.hasOwn(resolvedTools, namespacedName)) {
+          throw Object.assign(new Error(`MCP tool name collision: ${namespacedName}`), { code: 'invalid_tools' })
         }
-        tools[namespacedName] = serverTool
-        names.push(namespacedName)
+        resolvedTools[namespacedName] = wrapMcpTool({
+          tool: serverTool as never,
+          serverId: server.id,
+          toolName: namespacedName,
+          timeoutMs: Math.max(1, options.toolTimeoutMs ?? 30_000),
+          signal: options.signal,
+          getUnavailableIssue: () => state.status === 'unavailable' ? state.issue : undefined,
+          onIssue: issue => {
+            if (issue.code === 'unavailable' || issue.code === 'tool_timeout') {
+              state.status = 'unavailable'
+              state.issue = issue
+            }
+            reportIssue(issue)
+          },
+        })
+        resolvedRoutes[namespacedName] = { serverId: server.id, toolName }
       }
-    }
-  })()
+      state.status = 'ready'
+      state.toolNames = Object.keys(resolvedTools)
+      return { status: state, client, transport, tools: resolvedTools, routes: resolvedRoutes }
+    })()
+    work.catch(() => {})
 
-  try {
-    let timer: ReturnType<typeof setTimeout> | undefined
+    let timeoutTimer: ReturnType<typeof setTimeout> | undefined
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        startupController.abort(new Error(`MCP startup timed out after ${timeoutMs} ms`))
+      timeoutTimer = setTimeout(() => {
+        timedOut = true
+        abandoned = true
+        controller.abort(new Error(`MCP startup timed out after ${timeoutMs} ms`))
         reject(new Error(`MCP startup timed out after ${timeoutMs} ms`))
       }, timeoutMs)
     })
+    let removeAbortListener: (() => void) | undefined
+    const aborted = new Promise<never>((_, reject) => {
+      const onAbort = () => reject(options.signal?.reason ?? new Error('MCP startup aborted'))
+      if (options.signal?.aborted) onAbort()
+      else {
+        options.signal?.addEventListener('abort', onAbort, { once: true })
+        removeAbortListener = () => options.signal?.removeEventListener('abort', onAbort)
+      }
+    })
+
     try {
-      await Promise.race([startup, timeout])
+      return await Promise.race([work, timeout, aborted])
+    } catch (error) {
+      abandoned = true
+      controller.abort(error)
+      await Promise.allSettled([
+        ...(client ? [closeResource(client, server.id)] : []),
+        ...(transport ? [closeResource(transport, server.id)] : []),
+      ])
+      const issue: McpIssue = {
+        serverId: server.id,
+        phase: client ? 'discovery' : 'connect',
+        code: timedOut ? 'startup_timeout' : (error && typeof error === 'object' && 'code' in error && error.code === 'invalid_tools' ? 'invalid_tools' : 'unavailable'),
+        message: safeErrorMessage(error),
+      }
+      state.issue = issue
+      reportIssue(issue)
+      return { status: state, issue }
     } finally {
-      if (timer !== undefined) clearTimeout(timer)
+      if (timeoutTimer !== undefined) clearTimeout(timeoutTimer)
+      removeAbortListener?.()
+      options.signal?.removeEventListener('abort', forwardAbort)
     }
-  } catch (error) {
-    await close()
-    throw error
-  } finally {
-    options.signal?.removeEventListener('abort', forwardAbort)
   }
 
-  return { tools, names, close }
+  const results = await Promise.all(servers.map(startServer))
+  if (options.signal?.aborted) {
+    await close()
+    throw options.signal.reason ?? new Error('MCP startup aborted')
+  }
+
+  const publishedNames = new Set<string>()
+  for (const result of results) {
+    if (result.issue) continue
+    const collidingName = Object.keys(result.tools ?? {}).find(name => publishedNames.has(name))
+    if (collidingName !== undefined) {
+      const issue: McpIssue = {
+        serverId: result.status.id,
+        phase: 'discovery',
+        code: 'invalid_tools',
+        message: `MCP tool name collision: ${collidingName}`,
+      }
+      result.status.status = 'unavailable'
+      result.status.issue = issue
+      result.status.toolNames = []
+      reportIssue(issue)
+      await Promise.allSettled([
+        ...(result.client ? [closeResource(result.client, result.status.id)] : []),
+        ...(result.transport ? [closeResource(result.transport, result.status.id)] : []),
+      ])
+      continue
+    }
+    for (const [name, serverTool] of Object.entries(result.tools ?? {})) {
+      tools[name] = serverTool
+      routes[name] = result.routes![name]!
+      names.push(name)
+      publishedNames.add(name)
+    }
+  }
+
+  const failedServers = results.filter(result => result.status.status !== 'ready')
+  if (options.failureMode !== 'partial' && failedServers.length > 0) {
+    await close()
+    const failureDetails = failedServers.map(result => `${result.status.id}: ${result.issue?.message ?? result.status.issue?.message ?? 'unavailable'}`)
+    throw new Error(`MCP server startup failed: ${failureDetails.join('; ')}`)
+  }
+
+  return { tools, names, routes, servers: serverStates, close }
+}
+
+function safeErrorMessage(error: unknown): string {
+  if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+    return 'MCP server executable was not found.'
+  }
+  const message = error instanceof Error ? error.message : String(error)
+  return message
+    .replace(/\bBearer\s+[^\s"'<>]+/giu, 'Bearer [REDACTED]')
+    .replace(/([?&](?:api[_-]?key|access[_-]?token|authorization|token)=)[^&\s]+/giu, '$1[REDACTED]')
+    .replace(/\/(?:Users|private|tmp|var|home|opt|usr)\/[^\s:,;)'"`]+/gu, '[path]')
+    .slice(0, 500)
 }

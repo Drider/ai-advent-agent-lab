@@ -65,16 +65,16 @@ MCP_SERVERS_JSON='[{"id":"composition","command":"node","args":["/absolute/path/
 
 ### Time MCP Server
 
-Для демонстрации подключения опубликованного сервера времени добавьте в `.env`:
+Для демонстрации стороннего сервера времени используйте опубликованный `mcp-server-time` через `uvx`:
 
 ```dotenv
-MCP_SERVERS_JSON='[{"id":"time","command":"uvx","args":["mcp-server-time"]}]'
+MCP_SERVERS_JSON='[{"id":"time","command":"uvx","args":["mcp-server-time==2026.11.27","--local-timezone=Europe/Moscow"]}]'
 ```
 
-Процесс Nuxt должен находить `uvx` в своём `PATH`. При первом запуске `uvx` скачивает `mcp-server-time` из PyPI, поэтому нужен доступ к сети и запуск может занять больше обычного. Чтобы прогреть пакет до старта приложения, выполните:
+Процесс Nuxt должен находить `uvx` в своём `PATH`. При первом запуске `uvx` скачивает пакет из PyPI. Версия `2026.11.27` опубликована в [PyPI](https://pypi.org/project/mcp-server-time/2026.11.27/) и соответствует [официальному серверу MCP](https://github.com/modelcontextprotocol/servers/tree/main/src/time). Чтобы прогреть её до старта приложения, выполните:
 
 ```bash
-uvx mcp-server-time --help
+uvx mcp-server-time==2026.11.27 --local-timezone=Europe/Moscow --help
 ```
 
 Сервер публикует инструменты `get_current_time`, `convert_time` и `get_time_ago`; в чате они доступны как `mcp_time__get_current_time`, `mcp_time__convert_time` и `mcp_time__get_time_ago`. После запуска приложения можно проверить их вопросами:
@@ -93,6 +93,10 @@ uvx mcp-server-time --help
 ```bash
 RUN_TIME_MCP_INTEGRATION=1 npx vitest run tests/time-mcp.integration.test.ts
 ```
+
+### Несколько MCP-серверов
+
+Чтобы чат одновременно получил Git, цепочку композиции и сторонние инструменты времени, зарегистрируйте их одним JSON-массивом. Полный пример с путями этого проекта, правилами маршрутизации и проверкой недоступного сервера — в [руководстве по нескольким MCP-серверам](docs/mcp-multi-server.md). Там же описано, как один упавший сервер оставляет остальные инструменты доступными.
 
 ### Фоновые задания и отчёты
 

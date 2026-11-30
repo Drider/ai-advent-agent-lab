@@ -207,17 +207,18 @@ export function createCompositionAgentTool(input: {
   tools: ToolSet
   signal?: AbortSignal
   requireDocuments?: boolean
+  resolveDocuments?: () => CompositionDocument[] | undefined
+  validateSourceInput?: (input: { documents?: CompositionDocument[] }) => string | undefined
   onOutcome?: (outcome: PipelineOutcome) => void
 }) {
   let called = false
   return tool({
-    description: 'Run search, summarize, and save in order. Pass documents returned by another tool to use them as input; omit documents to search the configured corpus. With documents and no query, all supplied documents are summarized.',
+    description: 'Run search, summarize, and save in order. When another tool was called earlier in this turn, its successful results are supplied automatically; do not copy or recreate them. Use query to filter those results. When searching the configured corpus, provide a query.',
     inputSchema: z.object({
-      query: z.string().optional().describe('Optional text to filter the supplied documents; required when using the configured corpus'),
-      documents: sourceDocumentsSchema.optional().describe('Exact documents supplied by another tool, each with id, title, and text'),
+      query: z.string().optional().describe('Optional text to filter successful tool results; required when using the configured corpus'),
       fileName: z.string().describe('New Markdown filename, for example mcp-summary.md'),
     }),
-    execute: async ({ query, documents, fileName }) => {
+    execute: async ({ query, fileName }) => {
       if (called) {
         return {
           status: 'stopped',
@@ -232,6 +233,17 @@ export function createCompositionAgentTool(input: {
         } satisfies PipelineOutcome
       }
       called = true
+      const documents = input.resolveDocuments?.()
+      const sourceIssue = input.validateSourceInput?.({ documents })
+      if (sourceIssue) {
+        const outcome = stopped([
+          { name: 'search', status: 'failed', message: 'The requested source documents were not verified.' },
+          { name: 'summarize', status: 'skipped' },
+          { name: 'save_to_file', status: 'skipped' },
+        ], 'search', 'invalid_input', sourceIssue)
+        input.onOutcome?.(outcome)
+        return outcome
+      }
       if (input.requireDocuments && documents === undefined) {
         const outcome = stopped([
           { name: 'search', status: 'failed', message: 'The requested source tool did not provide documents.' },

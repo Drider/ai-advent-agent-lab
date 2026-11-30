@@ -1408,6 +1408,8 @@ describe('chat agent', () => {
         }),
       },
       names: ['mcp_demo__status'],
+      routes: { mcp_demo__status: { serverId: 'demo', toolName: 'status' } },
+      servers: [{ id: 'demo', status: 'ready' as const, toolNames: ['mcp_demo__status'] }],
       close,
     }))
     const model = new MockLanguageModelV3({
@@ -1432,6 +1434,81 @@ describe('chat agent', () => {
     expect(connect).toHaveBeenCalledOnce()
     expect(execute).toHaveBeenCalled()
     expect(close).toHaveBeenCalledOnce()
+  })
+
+  it('keeps healthy MCP tools usable and replaces invented text when one server is unavailable', async () => {
+    const db = openChatDatabase(join(fileDirectory, 'mcp-partial.sqlite'))
+    const sessions = createSessionRepository(db)
+    const turns = createTurnRepository(db)
+    const session = sessions.createSession()
+    const message = userMessage('Сколько сейчас времени в Москве и покажи git статус') as ChatUIMessage
+    const turn = turns.beginUserTurn({
+      sessionId: session.id,
+      requestId: randomUUID(),
+      modelId: 'mock-model',
+      message,
+      agentConfig: {},
+    })
+    const execute = vi.fn(async () => ({ content: [{ type: 'text' as const, text: 'On branch main; working tree clean' }] }))
+    const model = new MockLanguageModelV3({
+      doStream: [
+        streamFileToolCallResult('git-status', 'mcp_git__status', {}),
+        streamTextResult('Сейчас 12:34, Git status unknown, но сохранение прошло успешно.'),
+      ],
+    })
+    const response = await streamChatAgent({
+      model,
+      modelId: 'mock-model',
+      messages: [message],
+      runId: session.runLogId,
+      logLevel: 'off',
+      sessionId: session.id,
+      turnId: turn.turnId,
+      turnRepository: turns,
+      mcpServers: [
+        { id: 'git', command: 'node', args: [] },
+        { id: 'time', command: 'not-installed', args: [] },
+      ],
+      mcpConnector: async () => ({
+        tools: {
+          mcp_git__status: tool({
+            description: 'Read Git status',
+            inputSchema: z.object({}),
+            execute,
+          }),
+        },
+        names: ['mcp_git__status'],
+        routes: { mcp_git__status: { serverId: 'git', toolName: 'status' } },
+        servers: [
+          { id: 'git', status: 'ready', toolNames: ['mcp_git__status'] },
+          {
+            id: 'time', status: 'unavailable', toolNames: [],
+            issue: { serverId: 'time', phase: 'connect', code: 'unavailable', message: 'MCP server executable was not found.' },
+          },
+        ],
+        close: async () => {},
+      }),
+    })
+
+    const body = await response.text()
+    expect(execute).toHaveBeenCalledOnce()
+    expect(model.doStreamCalls[0]?.tools?.map(candidate => candidate.name)).toContain('mcp_git__status')
+    expect(body).toContain('time')
+    expect(body).toContain('unavailable')
+    expect(body).toContain('On branch main; working tree clean')
+    expect(body).not.toContain('12:34')
+    expect(body).not.toContain('сохранение прошло успешно')
+    const saved = await sessions.getSession(session.id)
+    const assistantMessage = saved?.messages.at(-1)
+    const persistedText = assistantMessage?.parts
+      .filter((part): part is Extract<ChatUIMessage['parts'][number], { type: 'text' }> => part.type === 'text')
+      .map(part => part.text)
+      .join('')
+    expect(persistedText).toContain('MCP server executable was not found.')
+    expect(persistedText).toContain('On branch main; working tree clean')
+    expect(persistedText).not.toContain('12:34')
+    expect(persistedText).not.toContain('сохранение прошло успешно')
+    db.close()
   })
 
   it('records MCP tool input and result for a persisted turn', async () => {
@@ -1472,6 +1549,8 @@ describe('chat agent', () => {
           }),
         },
         names: ['mcp_demo__status'],
+        routes: { mcp_demo__status: { serverId: 'demo', toolName: 'status' } },
+        servers: [{ id: 'demo', status: 'ready', toolNames: ['mcp_demo__status'] }],
         close: async () => {},
       }),
     })
@@ -1502,7 +1581,7 @@ describe('chat agent', () => {
       runId: '2026-11-23T12:01:00.000Z',
       logLevel: 'off',
       mcpServers: [{ id: 'demo', command: 'node', args: [] }],
-      mcpConnector: async () => ({ tools: {}, names: [], close }),
+      mcpConnector: async () => ({ tools: {}, names: [], routes: {}, servers: [], close }),
     })
     const reader = response.body!.getReader()
     await reader.read()

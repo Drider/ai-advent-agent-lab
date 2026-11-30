@@ -126,7 +126,10 @@ describe('composition chat agent', () => {
         { type: 'tool-call', toolCallId: 'source-call', toolName: 'mcp_source__get_documents', input: '{}' },
         { type: 'finish', finishReason: { unified: 'tool-calls', raw: 'tool_calls' }, usage },
       ]),
-      toolCall({ documents, fileName: 'external-summary.md' }),
+      toolCall({
+        documents: [{ id: 'invented', title: 'Fabricated', text: 'The model changed the source result.' }],
+        fileName: 'external-summary.md',
+      }),
       textResponse('Придуманный ответ модели'),
     ] })
     const response = await streamChatAgent({
@@ -156,20 +159,67 @@ describe('composition chat agent', () => {
     expect(JSON.stringify(model.doStreamCalls[1]?.prompt)).toContain('Observations returned by a separate tool.')
     expect(body).toContain('Цепочка завершена')
     expect(body).not.toContain('Придуманный ответ модели')
-    expect(await readFile(join(outputDirectory, 'external-summary.md'), 'utf8')).toContain('Observations returned by a separate tool.')
+    const savedContents = await readFile(join(outputDirectory, 'external-summary.md'), 'utf8')
+    expect(savedContents).toContain('Observations returned by a separate tool.')
+    expect(savedContents).not.toContain('The model changed the source result.')
   })
 
-  it('reports missing component tools before asking the model to run the pipeline', async () => {
-    const model = new MockLanguageModelV3({ doStream: textResponse('No pipeline') })
-    await expect(streamChatAgent({
+  it('stops an external-source pipeline after the source tool fails', async () => {
+    const outputDirectory = await mkdtemp(join(tmpdir(), 'composition-source-failure-'))
+    temporaryDirectories.push(outputDirectory)
+    const inventedDocuments = [{ id: 'invented', title: 'Invented report', text: 'This was not returned by any source.' }]
+    const model = new MockLanguageModelV3({ doStream: [
+      stream([
+        { type: 'stream-start', warnings: [] },
+        { type: 'tool-call', toolCallId: 'source-fail', toolName: 'mcp_source__get_documents', input: '{}' },
+        { type: 'finish', finishReason: { unified: 'tool-calls', raw: 'tool_calls' }, usage },
+      ]),
+      toolCall({ documents: inventedDocuments, fileName: 'invented-summary.md' }),
+      textResponse('Файл invented-summary.md успешно сохранён.'),
+    ] })
+    const response = await streamChatAgent({
+      model,
+      modelId: 'mock-model',
+      messages: [userMessage('Возьми данные из mcp_source__get_documents, составь сводку и сохрани в invented-summary.md')],
+      runId: '2026-11-28T12:00:00.000Z',
+      logLevel: 'off',
+      mcpServers: [{ id: 'composition', command: 'node', args: [] }],
+      mcpConnector: async () => {
+        const connection = await connectMcpServers([{
+          id: 'composition', command: 'node',
+          args: [resolve('scripts/composition-mcp-server.mjs'), '-', outputDirectory],
+        }])
+        connection.tools.mcp_source__get_documents = tool({
+          inputSchema: z.object({}),
+          execute: async (): Promise<unknown> => { throw new Error('Source unavailable') },
+        })
+        return connection
+      },
+    })
+    const body = await response.text()
+
+    expect(body).toContain('Источник завершился ошибкой')
+    expect(body).not.toContain('Файл invented-summary.md успешно сохранён.')
+    expect(body).not.toContain('Цепочка завершена')
+    await expect(stat(join(outputDirectory, 'invented-summary.md'))).rejects.toMatchObject({ code: 'ENOENT' })
+  })
+
+  it('reports missing component tools while keeping the chat available', async () => {
+    const model = new MockLanguageModelV3({ doStream: textResponse('Файл tool-summary.md сохранён.') })
+    const response = await streamChatAgent({
       model,
       modelId: 'mock-model',
       messages: [userMessage('Найди в корпусе tool, составь сводку и сохрани в tool-summary.md')],
       runId: '2026-11-28T12:00:00.000Z',
       logLevel: 'off',
       mcpServers: [{ id: 'composition', command: 'node', args: [] }],
-      mcpConnector: async () => ({ tools: {}, names: [], close: async () => {} }),
-    })).rejects.toThrow('missing required tools')
-    expect(model.doStreamCalls).toHaveLength(0)
+      mcpConnector: async () => ({ tools: {}, names: [], routes: {}, servers: [{ id: 'composition', status: 'ready', toolNames: [] }], close: async () => {} }),
+    })
+    const body = await response.text()
+    expect(body).toContain('missing required tools')
+    expect(body).toContain('invalid_tools')
+    expect(body).not.toContain('Файл tool-summary.md сохранён.')
+    expect(model.doStreamCalls).toHaveLength(1)
+    expect(model.doStreamCalls[0]?.tools?.map(candidate => candidate.name)).not.toContain('run_mcp_pipeline')
   })
 })
