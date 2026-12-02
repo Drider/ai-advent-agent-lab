@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "sources": [
+    { "sourceId": "docs-agent-memory", "path": "docs/agent-memory.md", "group": "docs", "sourceType": "markdown", "title": "Память агента", "language": "ru" },
+    { "sourceId": "docs-chat-context-compaction", "path": "docs/chat-context-compaction.md", "group": "docs", "sourceType": "markdown", "title": "Сжатие контекста чата", "language": "ru" },
+    { "sourceId": "docs-chat-session-persistence", "path": "docs/chat-session-persistence.md", "group": "docs", "sourceType": "markdown", "title": "Сохранение сессий чата", "language": "ru" },
+    { "sourceId": "docs-mcp-composition", "path": "docs/mcp-composition.md", "group": "docs", "sourceType": "markdown", "title": "Композиция MCP-инструментов", "language": "ru" },
+    { "sourceId": "docs-scheduler", "path": "docs/scheduler.md", "group": "docs", "sourceType": "markdown", "title": "Планировщик", "language": "ru" },
+    { "sourceId": "docs-user-profiles", "path": "docs/user-profiles.md", "group": "docs", "sourceType": "markdown", "title": "Профили пользователя", "language": "ru" },
+    { "sourceId": "book-clean-architecture", "path": "data/rag/sources/clean-architecture.pdf", "group": "book", "sourceType": "pdf", "title": "Чистая архитектура. Искусство разработки программного обеспечения", "language": "ru" },
+    { "sourceId": "code-memory-selection", "path": "server/memory/selection.ts", "group": "code", "sourceType": "code", "title": "Отбор памяти", "language": "typescript" },
+    { "sourceId": "code-file-text-tools", "path": "server/tools/files/text-tools.ts", "group": "code", "sourceType": "code", "title": "Инструменты поиска и статистики текста", "language": "typescript" },
+    { "sourceId": "code-schedule", "path": "server/scheduler/schedule.ts", "group": "code", "sourceType": "code", "title": "Разбор расписаний", "language": "typescript" },
+    { "sourceId": "code-token-usage", "path": "server/agent/token-usage.ts", "group": "code", "sourceType": "code", "title": "Учёт токенов", "language": "typescript" },
+    { "sourceId": "code-composition-server", "path": "scripts/composition-mcp-server.mjs", "group": "code", "sourceType": "code", "title": "Composition MCP-сервер", "language": "javascript" }
+  ]
+}
