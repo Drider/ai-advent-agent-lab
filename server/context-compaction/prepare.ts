@@ -20,6 +20,17 @@ function withMemory(snapshot: MemorySnapshot | undefined, messages: UIMessage[])
   return snapshot === undefined ? messages : [...snapshot.messages, ...messages]
 }
 
+function withRagContext(messages: UIMessage[], ragContext?: UIMessage): UIMessage[] {
+  if (!ragContext) return messages
+  let lastUserIndex = -1
+  for (let index = 0; index < messages.length; index += 1) {
+    if (messages[index]?.role === 'user') lastUserIndex = index
+  }
+  return lastUserIndex < 0
+    ? [...messages, ragContext]
+    : [...messages.slice(0, lastUserIndex), ragContext, ...messages.slice(lastUserIndex)]
+}
+
 function historicalSummaryMessage(checkpoint: ContextCheckpoint): UIMessage {
   return {
     id: `context-summary-${checkpoint.id}`,
@@ -81,6 +92,7 @@ export async function prepareSessionContext(input: {
   pricing?: ChatPricing
   promptOverheadTokens: number
   abortSignal?: AbortSignal
+  ragContext?: UIMessage
 }): Promise<{
   modelMessages: UIMessage[]
   originalMessages: UIMessage[]
@@ -98,7 +110,7 @@ export async function prepareSessionContext(input: {
     const selected = strategy === 'sliding_window'
       ? selectSlidingWindow(storedMessages, input.contextStrategy?.windowSize ?? 10)
       : storedMessages
-    const modelMessages = await validateUIMessages({ messages: withMemory(input.memorySnapshot, selected.map(item => item.message)) })
+    const modelMessages = await validateUIMessages({ messages: withRagContext(withMemory(input.memorySnapshot, selected.map(item => item.message)), input.ragContext) })
     assertStepWithinBudget({
       messages: modelMessages as unknown as ModelMessage[],
       contextWindowTokens: input.settings.contextWindowTokens,
@@ -156,10 +168,10 @@ export async function prepareSessionContext(input: {
     }
     const tail = selectSlidingWindow(storedMessages, input.contextStrategy?.windowSize ?? 10)
     const factsMessage = stickyFactsMessage(facts, tail.at(-1)?.position ?? -1)
-    const modelMessages = await validateUIMessages({ messages: withMemory(
+    const modelMessages = await validateUIMessages({ messages: withRagContext(withMemory(
       input.memorySnapshot,
       factsMessage === undefined ? tail.map(item => item.message) : [factsMessage, ...tail.map(item => item.message)],
-    ) })
+    ), input.ragContext) })
     assertStepWithinBudget({
       messages: modelMessages as unknown as ModelMessage[],
       contextWindowTokens: input.settings.contextWindowTokens,
@@ -173,12 +185,13 @@ export async function prepareSessionContext(input: {
     checkpoint,
     settings: input.settings,
     promptOverheadTokens: contextPromptOverheadTokens,
+    ragContext: input.ragContext,
   })
   if (decision.kind === 'overflow') {
     throw new ContextLimitError(decision.estimatedBeforeTokens, input.settings.contextWindowTokens)
   }
   if (decision.kind === 'pass') {
-    const modelMessages = withMemory(input.memorySnapshot, modelMessagesFor(checkpoint, storedMessages.filter(item => checkpoint === null || item.position > checkpoint.throughMessagePosition)))
+    const modelMessages = withRagContext(withMemory(input.memorySnapshot, modelMessagesFor(checkpoint, storedMessages.filter(item => checkpoint === null || item.position > checkpoint.throughMessagePosition))), input.ragContext)
     const validatedMessages = await validateUIMessages({ messages: modelMessages })
     assertStepWithinBudget({
       messages: validatedMessages as unknown as ModelMessage[],
@@ -214,7 +227,7 @@ export async function prepareSessionContext(input: {
       costRub: summary.usage === undefined ? undefined : calculateChatCost(summary.usage, input.pricing),
     })
     if (!checkpointResult) throw new Error('compaction did not create a checkpoint')
-    const modelMessages = withMemory(input.memorySnapshot, modelMessagesFor(checkpointResult, decision.tail))
+    const modelMessages = withRagContext(withMemory(input.memorySnapshot, modelMessagesFor(checkpointResult, decision.tail)), input.ragContext)
     const validatedMessages = await validateUIMessages({ messages: modelMessages })
     assertStepWithinBudget({
       messages: validatedMessages as unknown as ModelMessage[],

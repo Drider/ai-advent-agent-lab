@@ -1,6 +1,7 @@
 import type { LanguageModelUsage, UIMessage } from 'ai'
 import type { UserProfileSummary } from './user-profile'
 import type { TaskSnapshot } from './task'
+import type { RagMessageMetadata, RagMode } from './rag'
 
 export type ChatTokenUsage = Pick<LanguageModelUsage, 'inputTokens' | 'outputTokens' | 'totalTokens'>
   & Partial<Pick<LanguageModelUsage, 'inputTokenDetails' | 'outputTokenDetails'>>
@@ -12,6 +13,7 @@ export interface ChatMessageMetadata {
   stopReason?: 'step_limit'
   costRub?: ChatCostRub
   invariantViolations?: string[]
+  rag?: RagMessageMetadata
 }
 
 export interface ChatPricing {
@@ -163,6 +165,7 @@ export interface SessionSummary {
   projectId?: string
   parentSessionId?: string
   branchSourceMessageId?: string
+  ragMode: RagMode
 }
 
 export interface SessionBranchLink {

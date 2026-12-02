@@ -9,6 +9,8 @@ import {
   type ChatUIMessage,
   type SessionTurnSummary,
 } from '../../shared/chat'
+import { validateRagMode, type RagMode } from '../../shared/rag'
+import type { RagTurnSnapshot } from '../rag/types'
 import { assertHistoryAvailable } from '../memory/clear-repository'
 
 export class TurnRepositoryError extends Error {
@@ -19,7 +21,8 @@ export class TurnRepositoryError extends Error {
       | 'TURN_NOT_FOUND'
       | 'TOOL_NOT_FOUND'
       | 'CONTINUATION_NOT_AVAILABLE'
-      | 'CONTINUATION_NEEDS_REVIEW',
+      | 'CONTINUATION_NEEDS_REVIEW'
+      | 'RAG_CONTEXT_NOT_READY',
     message: string,
   ) {
     super(message)
@@ -193,7 +196,7 @@ export function createTurnRepository(db: Database.Database) {
     return transaction(() => {
       assertSession(input.sessionId)
       assertCanStart(input.sessionId, input.requestId)
-      const source = db.prepare('SELECT session_id FROM turns WHERE id = ?').get(input.sourceTurnId) as { session_id: string } | undefined
+      const source = db.prepare('SELECT session_id, rag_context_json FROM turns WHERE id = ?').get(input.sourceTurnId) as { session_id: string; rag_context_json: string | null } | undefined
       if (!source || source.session_id !== input.sessionId) {
         throw new TurnRepositoryError('TURN_NOT_FOUND', `source turn ${input.sourceTurnId} was not found`)
       }
@@ -205,6 +208,7 @@ export function createTurnRepository(db: Database.Database) {
         throw new TurnRepositoryError('CONTINUATION_NEEDS_REVIEW', `turn ${input.sourceTurnId} has an unconfirmed tool result`)
       }
       insertTurn(input)
+      db.prepare('UPDATE turns SET rag_context_json = ? WHERE id = ?').run(source.rag_context_json, input.requestId)
       insertMessage(input.sessionId, input.requestId, input.message, 'complete')
       touchSession(input.sessionId, 'running', now())
       return { turnId: input.requestId }
@@ -217,6 +221,42 @@ export function createTurnRepository(db: Database.Database) {
       throw new TurnRepositoryError('TURN_NOT_FOUND', `turn ${turnId} was not found`)
     }
     return row
+  }
+
+  function getSessionRagMode(sessionId: string): RagMode {
+    const row = db.prepare('SELECT rag_mode FROM sessions WHERE id = ?').get(sessionId) as { rag_mode: string } | undefined
+    if (!row) throw new TurnRepositoryError('SESSION_NOT_FOUND', `session ${sessionId} was not found`)
+    return validateRagMode(row.rag_mode)
+  }
+
+  function getRagState(sessionId: string, turnId: string): { mode: RagMode; snapshot: RagTurnSnapshot | null } | undefined {
+    const row = db.prepare('SELECT session_id, agent_config_json, rag_context_json FROM turns WHERE id = ?').get(turnId) as {
+      session_id: string; agent_config_json: string; rag_context_json: string | null
+    } | undefined
+    if (!row || row.session_id !== sessionId) return undefined
+    const config = JSON.parse(row.agent_config_json) as { rag?: { mode?: unknown } }
+    const mode = config.rag?.mode === 'on' ? 'on' : 'off'
+    return { mode, snapshot: row.rag_context_json === null ? null : JSON.parse(row.rag_context_json) as RagTurnSnapshot }
+  }
+
+  function saveRagSnapshot(turnId: string, snapshot: RagTurnSnapshot): void {
+    transaction(() => {
+      const turn = getTurnRow(turnId)
+      if (turn.status !== 'running') throw new TurnRepositoryError('RAG_CONTEXT_NOT_READY', 'RAG context cannot be prepared for a stopped turn.')
+      const existing = db.prepare('SELECT rag_context_json FROM turns WHERE id = ?').get(turnId) as { rag_context_json: string | null }
+      const serialized = JSON.stringify(snapshot)
+      if (existing.rag_context_json !== null) {
+        if (existing.rag_context_json !== serialized) throw new TurnRepositoryError('RAG_CONTEXT_NOT_READY', 'RAG context for this turn is immutable.')
+        return
+      }
+      db.prepare('UPDATE turns SET rag_context_json = ?, updated_at = ? WHERE id = ? AND status = \'running\'')
+        .run(serialized, now(), turnId)
+    })
+  }
+
+  function isTurnRunning(turnId: string): boolean {
+    const row = db.prepare('SELECT status FROM turns WHERE id = ?').get(turnId) as { status: ChatTurnStatus } | undefined
+    return row?.status === 'running'
   }
 
   function assessContinuation(sourceTurnId: string): 'safe' | 'needs_review' | 'not_available' {
@@ -424,6 +464,10 @@ export function createTurnRepository(db: Database.Database) {
     beginUserTurn,
     beginContinuation,
     assessContinuation,
+    getSessionRagMode,
+    getRagState,
+    saveRagSnapshot,
+    isTurnRunning,
     saveAssistantSnapshot,
     recordToolStart,
     recordToolEnd,

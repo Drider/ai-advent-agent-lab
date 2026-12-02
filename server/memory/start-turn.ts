@@ -11,6 +11,7 @@ import type { UserProfileSnapshot } from '../../shared/user-profile'
 import { createTaskRepository } from '../persistence/task-repository'
 import type { TaskSnapshot } from '../../shared/task'
 import { startOnboardingIfNeeded } from '../tasks/onboarding'
+import type { RagMode } from '../../shared/rag'
 
 function promptOverhead(agentConfig: Record<string, unknown>): number {
   const instructions = agentConfig.instructions
@@ -29,8 +30,8 @@ export function startMemoryAwareTurn(db: Database.Database, input: {
   request: ChatRequestBody
   modelId: string
   agentConfig: Record<string, unknown>
-  createAgentConfig?: (profileSnapshot: UserProfileSnapshot, taskSnapshot?: TaskSnapshot) => Record<string, unknown>
-}): { turnId: string; snapshot: MemorySnapshot; profileSnapshot: UserProfileSnapshot; taskSnapshot?: TaskSnapshot; agentConfig: Record<string, unknown> } {
+  createAgentConfig?: (profileSnapshot: UserProfileSnapshot, taskSnapshot?: TaskSnapshot, ragMode?: RagMode) => Record<string, unknown>
+}): { turnId: string; snapshot: MemorySnapshot; profileSnapshot: UserProfileSnapshot; taskSnapshot?: TaskSnapshot; agentConfig: Record<string, unknown>; ragMode: RagMode } {
   const transaction = db.transaction(() => {
     assertHistoryAvailable(db, input.request.sessionId)
     const profileSnapshot = createUserProfileRepository(db).getForTurn(input.request.sessionId)
@@ -38,11 +39,25 @@ export function startMemoryAwareTurn(db: Database.Database, input: {
       startOnboardingIfNeeded(db, input.request.sessionId, profileSnapshot.name)
     }
     const taskSnapshot = createTaskRepository(db).getSnapshot(input.request.sessionId) ?? undefined
-    const agentConfig = input.createAgentConfig?.(profileSnapshot, taskSnapshot) ?? input.agentConfig
+    const turns = createTurnRepository(db)
+    let ragMode: RagMode
+    if (input.request.kind === 'message') {
+      ragMode = turns.getSessionRagMode(input.request.sessionId)
+    } else {
+      const sourceRag = turns.getRagState(input.request.sessionId, input.request.sourceTurnId)
+      if (!sourceRag) throw new TurnRepositoryError('TURN_NOT_FOUND', `source turn ${input.request.sourceTurnId} was not found`)
+      const continuation = turns.assessContinuation(input.request.sourceTurnId)
+      if (continuation === 'not_available') throw new TurnRepositoryError('CONTINUATION_NOT_AVAILABLE', `turn ${input.request.sourceTurnId} is not available for continuation`)
+      if (continuation === 'needs_review') throw new TurnRepositoryError('CONTINUATION_NEEDS_REVIEW', `turn ${input.request.sourceTurnId} has an unconfirmed tool result`)
+      if (sourceRag.mode === 'on' && !sourceRag.snapshot) {
+        throw new TurnRepositoryError('RAG_CONTEXT_NOT_READY', 'RAG context for this turn was not saved; send the question again to search the current index.')
+      }
+      ragMode = sourceRag.mode
+    }
+    const agentConfig = input.createAgentConfig?.(profileSnapshot, taskSnapshot, ragMode) ?? input.agentConfig
     const snapshot = createMemorySnapshot(db, input.request.sessionId, input.request.message)
     assertMemoryBudgets(snapshot)
     assertImmediateMemoryWindow(snapshot, input.request, agentConfig)
-    const turns = createTurnRepository(db)
     if (input.request.kind === 'message') {
       const started = turns.beginUserTurn({
         sessionId: input.request.sessionId,
@@ -51,11 +66,8 @@ export function startMemoryAwareTurn(db: Database.Database, input: {
         message: input.request.message as ChatUIMessage,
         agentConfig,
       })
-      return { turnId: started.turnId, snapshot, profileSnapshot, taskSnapshot, agentConfig }
+      return { turnId: started.turnId, snapshot, profileSnapshot, taskSnapshot, agentConfig, ragMode }
     }
-    const continuation = turns.assessContinuation(input.request.sourceTurnId)
-    if (continuation === 'not_available') throw new TurnRepositoryError('CONTINUATION_NOT_AVAILABLE', `turn ${input.request.sourceTurnId} is not available for continuation`)
-    if (continuation === 'needs_review') throw new TurnRepositoryError('CONTINUATION_NEEDS_REVIEW', `turn ${input.request.sourceTurnId} has an unconfirmed tool result`)
     const started = turns.beginContinuation({
       sessionId: input.request.sessionId,
       requestId: input.request.requestId,
@@ -64,7 +76,7 @@ export function startMemoryAwareTurn(db: Database.Database, input: {
       message: input.request.message as ChatUIMessage,
       agentConfig,
     })
-    return { turnId: started.turnId, snapshot, profileSnapshot, taskSnapshot, agentConfig }
+    return { turnId: started.turnId, snapshot, profileSnapshot, taskSnapshot, agentConfig, ragMode }
   })
   return transaction.immediate()
 }

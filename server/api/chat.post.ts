@@ -26,6 +26,10 @@ import { createInvariantRepository } from '../persistence/invariant-repository'
 import { parseMcpServers } from '../mcp/client'
 import { MCP_SOURCE_DOCUMENT_ADAPTERS } from '../mcp/source-document-adapters'
 import { createSchedulerTools } from '../tools/scheduler'
+import { resolveRagConfig, type RagRuntimeConfig } from '../rag/config'
+import { prepareTurnRagContext } from '../rag/turn-context'
+import type { RagMode } from '../../shared/rag'
+import type { PreparedRagTurn } from '../rag/turn-context'
 
 function getSafeRequestError(error: unknown): string {
   return error instanceof Error ? error.message : 'Invalid chat request'
@@ -33,7 +37,7 @@ function getSafeRequestError(error: unknown): string {
 
 export default defineEventHandler(async (event) => {
   const rawBody = await readRawBody(event, 'utf8')
-  const runtimeConfig = useRuntimeConfig(event) as ChatRuntimeConfig & { mcpServers?: string }
+  const runtimeConfig = useRuntimeConfig(event) as ChatRuntimeConfig & RagRuntimeConfig & { mcpServers?: string }
 
   let request
   try {
@@ -93,18 +97,20 @@ export default defineEventHandler(async (event) => {
   let profileSnapshot
   let taskSnapshot
   let agentConfig: Record<string, unknown>
+  let ragMode: RagMode = session.ragMode
   try {
     const started = startMemoryAwareTurn(db, {
       request,
       modelId: chatConfig.modelId,
-      agentConfig: getAgentConfig(compactionSettings, contextStrategy, undefined, request.kind === 'continue', undefined, invariants),
-      createAgentConfig: (profile, task) => getAgentConfig(compactionSettings, contextStrategy, profile, request.kind === 'continue', task, invariants),
+      agentConfig: getAgentConfig(compactionSettings, contextStrategy, undefined, request.kind === 'continue', undefined, invariants, session.ragMode),
+      createAgentConfig: (profile, task, mode) => getAgentConfig(compactionSettings, contextStrategy, profile, request.kind === 'continue', task, invariants, mode),
     })
     turnId = started.turnId
     memorySnapshot = started.snapshot
     profileSnapshot = started.profileSnapshot
     taskSnapshot = started.taskSnapshot
     agentConfig = started.agentConfig
+    ragMode = started.ragMode
   } catch (error) {
     if (error instanceof TurnRepositoryError && error.code === 'TURN_ALREADY_EXISTS') {
       throw createError({ statusCode: 409, statusMessage: error.message })
@@ -118,6 +124,9 @@ export default defineEventHandler(async (event) => {
     if (error instanceof TurnRepositoryError && error.code === 'CONTINUATION_NEEDS_REVIEW') {
       throw createError({ statusCode: 409, statusMessage: error.message })
     }
+    if (error instanceof TurnRepositoryError && error.code === 'RAG_CONTEXT_NOT_READY') {
+      throw createError({ statusCode: 409, statusMessage: error.message })
+    }
     if (error instanceof Error && 'code' in error && (error as { code?: unknown }).code === 'MEMORY_BUDGET_EXCEEDED') {
       throw toMemoryHttpError(error)
     }
@@ -128,8 +137,22 @@ export default defineEventHandler(async (event) => {
   }
 
   let preparedContext
+  let preparedRagContext: PreparedRagTurn
   let promptOverheadTokens = 2_000
+  const abortSignal = event.web?.request?.signal
   try {
+    preparedRagContext = await prepareTurnRagContext({
+      request,
+      turnId,
+      mode: ragMode,
+      turns,
+      ...(request.kind === 'message' && ragMode === 'on' ? { config: resolveRagConfig(runtimeConfig) } : {}),
+      abortSignal,
+    })
+    if (abortSignal?.aborted || !turns.isTurnRunning(turnId)) {
+      turns.markStopped(turnId)
+      throw abortSignal?.reason ?? new Error('Turn was stopped before model processing began.')
+    }
     const instructions = agentConfig.instructions
     promptOverheadTokens = typeof instructions === 'string'
       ? Math.ceil(Buffer.byteLength(instructions, 'utf8') / 2) + 2_000
@@ -145,19 +168,36 @@ export default defineEventHandler(async (event) => {
       memorySnapshot,
       pricing: request.pricing,
       promptOverheadTokens,
-      abortSignal: event.web?.request?.signal,
+      abortSignal,
+      ragContext: preparedRagContext.message,
     })
+    if (abortSignal?.aborted || !turns.isTurnRunning(turnId)) {
+      turns.markStopped(turnId)
+      throw abortSignal?.reason ?? new Error('Turn was stopped before model processing began.')
+    }
   } catch (error) {
-    turns.markFailed(turnId, classifyAgentStopReason(error))
+    if (abortSignal?.aborted) turns.markStopped(turnId)
+    else turns.markFailed(turnId, classifyAgentStopReason(error))
     if (error instanceof ContextLimitError) {
       throw createError({ statusCode: 422, statusMessage: error.message })
+    }
+    if (ragMode === 'on') {
+      throw createError({
+        statusCode: abortSignal?.aborted ? 499 : 503,
+        statusMessage: abortSignal?.aborted
+          ? 'Поиск по RAG отменён.'
+          : error instanceof Error && /RAG-контекст|готового RAG-индекса|RAG embedding configuration/iu.test(error.message)
+            ? error.message
+            : 'Не удалось подготовить контекст RAG. Проверьте готовность индекса и настройки embedding endpoint, модели и ключа.',
+        cause: error,
+      })
     }
     throw error
   }
 
   try {
     const memoryIds = new Set(memorySnapshot.messages.map(message => message.id))
-    const shortTermMessages = preparedContext.modelMessages.filter(message => !memoryIds.has(message.id))
+    const shortTermMessages = preparedContext.modelMessages.filter(message => !memoryIds.has(message.id) && message.id !== preparedRagContext.message?.id)
     const shortTermBytes = shortTermMessages.reduce((total, message) => total + Buffer.byteLength(JSON.stringify({ role: message.role, parts: message.parts }), 'utf8'), 0)
     createMemoryUsageRepository(db).recordPrepared({
       turnId,
@@ -177,8 +217,6 @@ export default defineEventHandler(async (event) => {
   // Read the log id after the turn is reserved. A concurrent history clear
   // cannot rotate it while the running turn blocks that operation.
   const runId = (db.prepare('SELECT run_log_id FROM sessions WHERE id = ?').get(request.sessionId) as { run_log_id: string }).run_log_id
-  const abortSignal = event.web?.request?.signal
-
   try {
     return await streamChatAgent({
       model,
@@ -190,13 +228,15 @@ export default defineEventHandler(async (event) => {
       abortSignal,
       runId,
       logLevel: chatConfig.logLevel,
-      sensitiveValues: [chatConfig.apiKey],
+      sensitiveValues: [...new Set([chatConfig.apiKey, runtimeConfig.ragEmbeddingApiKey?.trim() || ''])],
       pricing: request.pricing,
       sessionId: request.sessionId,
       turnId,
       memoryMetadata: memorySnapshot.transientMemory,
       profileSnapshot,
       turnRepository: turns,
+      ragMetadata: preparedRagContext.metadata,
+      ragMode,
       disableMutatingTools: request.kind === 'continue',
       saveMemoryTool: createSaveMemoryTool({ db, sessionId: request.sessionId, projectId: session.projectId }),
       forgetMemoryTool: createForgetMemoryTool({ db, sessionId: request.sessionId, projectId: session.projectId }),

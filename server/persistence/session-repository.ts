@@ -26,6 +26,7 @@ import {
   type SessionSummary,
   type SessionTurnSummary,
 } from '../../shared/chat'
+import { validateRagMode, type RagMode } from '../../shared/rag'
 
 const DEFAULT_PAGE_SIZE = 30
 const MAX_PAGE_SIZE = 100
@@ -56,6 +57,7 @@ interface SessionRow {
   branch_source_message_id: string | null
   project_id: string | null
   user_profile_id: string
+  rag_mode: RagMode
 }
 
 interface MessageRow {
@@ -113,6 +115,7 @@ function toSummary(row: SessionRow, title = row.title): SessionSummary {
     revision: row.revision,
     ...(row.project_id === null ? {} : { projectId: row.project_id }),
     ...(row.parent_session_id === null ? {} : { parentSessionId: row.parent_session_id }),
+    ragMode: row.rag_mode ?? 'off',
     ...(row.branch_source_message_id === null ? {} : { branchSourceMessageId: row.branch_source_message_id }),
   }
 }
@@ -319,6 +322,7 @@ export function createSessionRepository(db: Database.Database) {
       updatedAt: runLogId,
       status: 'idle',
       revision: 0,
+      ragMode: 'off',
       ...(options.projectId === undefined ? {} : { projectId: options.projectId }),
     }
   })
@@ -484,6 +488,19 @@ export function createSessionRepository(db: Database.Database) {
     if (result.changes !== 1) throw new ChatStorageError('SESSION_NOT_FOUND', `session ${id} was not found`)
   }
 
+  function setRagMode(id: string, mode: RagMode): void {
+    const validated = validateRagMode(mode)
+    db.transaction(() => {
+      const session = db.prepare('SELECT status FROM sessions WHERE id = ?').get(id) as { status: ChatSessionStatus } | undefined
+      if (!session) throw new ChatStorageError('SESSION_NOT_FOUND', `session ${id} was not found`)
+      if (session.status === 'running' || db.prepare("SELECT 1 FROM turns WHERE session_id = ? AND status = 'running'").get(id)) {
+        throw new ChatStorageError('SESSION_RUNNING', `session ${id} is running`)
+      }
+      db.prepare('UPDATE sessions SET rag_mode = ?, updated_at = ?, revision = revision + 1 WHERE id = ?')
+        .run(validated, new Date().toISOString(), id)
+    }).immediate()
+  }
+
   function activateSession(id: string): void {
     const result = db.prepare('UPDATE sessions SET last_opened_at = ? WHERE id = ?').run(new Date().toISOString(), id)
     if (result.changes !== 1) {
@@ -516,5 +533,5 @@ export function createSessionRepository(db: Database.Database) {
     }).immediate()
   }
 
-  return { createSession, listSessions, getSession, activateSession, setModelId, getContextStrategySettings, setContextStrategySettings, deleteSession }
+  return { createSession, listSessions, getSession, activateSession, setModelId, getContextStrategySettings, setContextStrategySettings, setRagMode, deleteSession }
 }

@@ -3,7 +3,7 @@ import type Database from 'better-sqlite3'
 import { modelConfigurationNameKey, validateModelConfiguration } from '../../shared/model-config'
 import { INITIAL_INVARIANTS } from '../../shared/invariant'
 
-export const CHAT_SCHEMA_VERSION = 22
+export const CHAT_SCHEMA_VERSION = 23
 
 export const INITIAL_USER_PROFILE_ID = '00000000-0000-4000-8000-000000000001'
 
@@ -699,6 +699,15 @@ export function migrateChatDatabase(db: Database.Database): void {
           DROP TABLE scheduled_report_deliveries;
           ALTER TABLE scheduled_report_deliveries_v22 RENAME TO scheduled_report_deliveries;
         `)
+      }
+    }
+    if (currentVersion < 23) {
+      if (!db.prepare("SELECT 1 FROM pragma_table_info('sessions') WHERE name = 'rag_mode'").get()) {
+        db.exec("ALTER TABLE sessions ADD COLUMN rag_mode TEXT NOT NULL DEFAULT 'off' CHECK (rag_mode IN ('off', 'on'))")
+      }
+      if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'turns'").get()
+        && !db.prepare("SELECT 1 FROM pragma_table_info('turns') WHERE name = 'rag_context_json'").get()) {
+        db.exec('ALTER TABLE turns ADD COLUMN rag_context_json TEXT CHECK (rag_context_json IS NULL OR json_valid(rag_context_json))')
       }
     }
     db.pragma(`user_version = ${CHAT_SCHEMA_VERSION}`)

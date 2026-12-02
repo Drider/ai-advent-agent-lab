@@ -5,9 +5,9 @@ import type { EmbedBatchResult, EmbeddingConfig, EmbeddingProfile } from './type
 const DEFAULT_ENDPOINT = 'https://openrouter.ai/api/v1'
 const DEFAULT_MODEL = 'qwen/qwen3-embedding-8b'
 
-type EmbeddingClient = {
+export type EmbeddingClient = {
   probe(): Promise<EmbeddingProfile>
-  embed(texts: string[], profile: EmbeddingProfile): Promise<EmbedBatchResult>
+  embed(texts: string[], profile: EmbeddingProfile, options?: { abortSignal?: AbortSignal }): Promise<EmbedBatchResult>
 }
 
 type RawResult = { items: number[][]; inputTokens?: number }
@@ -55,12 +55,13 @@ export function createEmbeddingClient(config: EmbeddingConfig, fetchImpl: typeof
   if (parsedEndpoint.protocol !== 'https:' && parsedEndpoint.protocol !== 'http:') throw new Error('Embedding endpoint must use HTTP or HTTPS.')
   const url = `${endpoint}/embeddings`
 
-  async function request(texts: string[], dimensions?: number): Promise<RawResult> {
+  async function request(texts: string[], dimensions?: number, abortSignal?: AbortSignal): Promise<RawResult> {
     if (!config.apiKey) throw new Error('Set RAG_EMBEDDING_API_KEY or LLM_API_KEY before requesting embeddings.')
     if (texts.length === 0 || texts.length > config.batchSize) throw new Error(`Embedding request must contain 1-${config.batchSize} inputs.`)
     if (texts.some(text => !text.trim())) throw new Error('Embedding inputs must not be empty.')
     let lastError: unknown
     for (let attempt = 0; attempt < 3; attempt += 1) {
+      if (abortSignal?.aborted) throw abortSignal.reason ?? new Error('Embedding request aborted.')
       const controller = new AbortController()
       const timeout = setTimeout(() => controller.abort(new Error('Embedding request timed out.')), config.timeoutMs)
       try {
@@ -71,12 +72,14 @@ export function createEmbeddingClient(config: EmbeddingConfig, fetchImpl: typeof
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ model: config.model, input: texts, encoding_format: 'float' }),
-          signal: controller.signal,
+          signal: abortSignal ? AbortSignal.any([controller.signal, abortSignal]) : controller.signal,
         })
         if (!response.ok) {
           if (response.status === 408 || response.status === 429 || response.status >= 500) {
             lastError = new Error(`Embedding API returned HTTP ${response.status}.`)
-            if (attempt < 2) await delay(parseRetryAfter(response) ?? (attempt + 1) * 1000)
+            if (attempt < 2) {
+              await waitBeforeRetry(parseRetryAfter(response) ?? (attempt + 1) * 1000, abortSignal)
+            }
             continue
           }
           throw new Error(`Embedding API returned HTTP ${response.status}. Check provider, model, and API key.`)
@@ -109,9 +112,10 @@ export function createEmbeddingClient(config: EmbeddingConfig, fetchImpl: typeof
           ...(typeof usage === 'number' && Number.isFinite(usage) ? { inputTokens: usage } : {}),
         }
       } catch (error) {
+        if (abortSignal?.aborted) throw abortSignal.reason ?? error
         if (error instanceof Error && !controller.signal.aborted && !/fetch|network|socket|timed out/iu.test(error.message)) throw error
         lastError = new Error('Embedding request failed due to a network error or timeout.')
-        if (attempt < 2) await delay((attempt + 1) * 1000)
+        if (attempt < 2) await waitBeforeRetry((attempt + 1) * 1000, abortSignal)
       } finally {
         clearTimeout(timeout)
       }
@@ -132,17 +136,35 @@ export function createEmbeddingClient(config: EmbeddingConfig, fetchImpl: typeof
       if (!dimensions || results.some(vector => vector.length !== dimensions)) throw new Error('Embedding model returned inconsistent dimensions during probe.')
       return { endpoint: config.endpoint, model: config.model, dimensions, inputVersion: 'chunk-text-v1' }
     },
-    async embed(texts, profile) {
+    async embed(texts, profile, options) {
       if (profile.endpoint !== config.endpoint || profile.model !== config.model || profile.inputVersion !== 'chunk-text-v1') {
         throw new Error('Embedding profile does not match the configured endpoint and model.')
       }
-      const result = await request(texts, profile.dimensions)
+      const result = await request(texts, profile.dimensions, options?.abortSignal)
       return {
         items: result.items.map((vector, index) => ({ inputHash: embeddingInputHash(texts[index]!), vector })),
         ...(result.inputTokens === undefined ? {} : { inputTokens: result.inputTokens }),
       }
     },
   }
+}
+
+function waitBeforeRetry(milliseconds: number, signal?: AbortSignal): Promise<void> {
+  if (!signal) return delay(milliseconds)
+  const activeSignal = signal
+  if (activeSignal.aborted) return Promise.reject(activeSignal.reason ?? new Error('Embedding request aborted.'))
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      activeSignal.removeEventListener('abort', onAbort)
+      resolve()
+    }, milliseconds)
+    function onAbort() {
+      clearTimeout(timer)
+      activeSignal.removeEventListener('abort', onAbort)
+      reject(activeSignal.reason ?? new Error('Embedding request aborted.'))
+    }
+    activeSignal.addEventListener('abort', onAbort, { once: true })
+  })
 }
 
 export function embeddingInputHash(text: string): string {

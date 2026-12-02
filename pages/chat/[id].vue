@@ -11,6 +11,7 @@ import type { ModelConfiguration, ModelConfigurationSaveRequest } from '~/shared
 import type { UserProfileSummary } from '~/shared/user-profile'
 import type { TaskSnapshot } from '~/shared/task'
 import type { Invariant, InvariantChange, InvariantCommand } from '~/shared/invariant'
+import type { RagMode } from '~/shared/rag'
 
 interface SessionListResponse {
   items: SessionSummary[]
@@ -48,6 +49,8 @@ const taskError = shallowRef<string | null>(null)
 const loading = shallowRef(true)
 const groupRefreshKey = shallowRef(0)
 const workspaceBusy = shallowRef(false)
+const ragModeSaving = shallowRef(false)
+const ragModeError = shallowRef<string | null>(null)
 const error = shallowRef<string | null>(null)
 const operationError = shallowRef<string | null>(null)
 const modelSaveError = shallowRef<string | null>(null)
@@ -271,6 +274,24 @@ async function handleSettingsSave(payload: {
     modelSaveError.value = null
   } catch (caughtError) {
     modelSaveError.value = caughtError instanceof Error ? caughtError.message : 'Не удалось сохранить настройки диалога.'
+  }
+}
+
+async function handleRagModeSelect(mode: RagMode): Promise<void> {
+  const current = session.value
+  if (!current || workspaceBusy.value || ragModeSaving.value || current.ragMode === mode) return
+  ragModeSaving.value = true
+  ragModeError.value = null
+  try {
+    const result = await $fetch<{ mode: RagMode; revision: number }>(`/api/sessions/${current.id}/rag-mode`, {
+      method: 'PATCH',
+      body: { mode },
+    })
+    if (session.value?.id === current.id) session.value = { ...current, ragMode: result.mode, revision: result.revision }
+  } catch (caughtError) {
+    ragModeError.value = caughtError instanceof Error ? caughtError.message : 'Не удалось сохранить режим RAG.'
+  } finally {
+    ragModeSaving.value = false
   }
 }
 
@@ -677,6 +698,9 @@ watch(sessionId, () => {
       :compaction-enabled="compactionEnabled"
       :compaction-threshold="compactionThreshold"
       :context-strategy="contextStrategy"
+      :rag-mode="session.ragMode"
+      :rag-mode-saving="ragModeSaving"
+      :rag-mode-error="ragModeError"
       :operation-error="operationError"
       :task-error="taskError"
       :history-clear-pending="historyClearPending"
@@ -694,6 +718,7 @@ watch(sessionId, () => {
       @task-action="handleTaskAction"
       @task-answers="handleTaskAnswers"
       @invariant-command="handleInvariantCommand"
+      @select-rag-mode="handleRagModeSelect"
     />
     <MemoryEntryForm
       :open="memoryFormOpen"

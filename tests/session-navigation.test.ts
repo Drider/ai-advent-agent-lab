@@ -11,6 +11,7 @@ function session(id: string, updatedAt: string): SessionSummary {
     updatedAt,
     status: 'completed',
     revision: 1,
+    ragMode: 'off',
   }
 }
 

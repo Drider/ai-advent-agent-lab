@@ -47,8 +47,9 @@ function hardBudgetExceeded(
   summary: string | undefined,
   settings: ChatCompactionSettings,
   promptOverheadTokens: number,
+  ragContext?: UIMessage,
 ): boolean {
-  const modelMessages = [...summaryMessage(summary), ...asModelMessages(messages)]
+  const modelMessages = [...summaryMessage(summary), ...asModelMessages(messages), ...(ragContext ? [ragContext] : [])]
   if (settings.contextWindowTokens !== undefined) {
     return estimateInputTokens(modelMessages, promptOverheadTokens) > settings.contextWindowTokens * COMPACTION_HARD_FRACTION
   }
@@ -73,11 +74,12 @@ export function decideCompaction(input: {
   checkpoint: ContextCheckpoint | null
   settings: ChatCompactionSettings
   promptOverheadTokens: number
+  ragContext?: UIMessage
 }): ContextDecision {
   const afterPosition = input.checkpoint?.throughMessagePosition ?? -1
   const unsummarized = input.messages.filter(item => item.position > afterPosition)
   const existingSummary = input.checkpoint?.summary
-  const modelMessages = [...summaryMessage(existingSummary), ...asModelMessages(unsummarized)]
+  const modelMessages = [...summaryMessage(existingSummary), ...asModelMessages(unsummarized), ...(input.ragContext ? [input.ragContext] : [])]
   const estimatedBeforeTokens = estimateInputTokens(modelMessages, input.promptOverheadTokens)
   const estimatedBeforeCharacters = estimateMessageCharacters(modelMessages)
   const windowTrigger = input.settings.contextWindowTokens !== undefined
@@ -85,7 +87,7 @@ export function decideCompaction(input: {
   const messageTrigger = unsummarized.length >= input.settings.messageThreshold
   const fallbackTrigger = input.settings.contextWindowTokens === undefined
     && estimatedBeforeCharacters >= COMPACTION_FALLBACK_CHARACTERS
-  const hardOverflow = hardBudgetExceeded(unsummarized, existingSummary, input.settings, input.promptOverheadTokens)
+  const hardOverflow = hardBudgetExceeded(unsummarized, existingSummary, input.settings, input.promptOverheadTokens, input.ragContext)
 
   if (!input.settings.enabled) {
     return hardOverflow
@@ -104,7 +106,7 @@ export function decideCompaction(input: {
       : { kind: 'pass', estimatedBeforeTokens, estimatedAfterTokens: estimatedBeforeTokens }
   }
 
-  const compactedMessages = [...summaryMessage('summary placeholder'), ...asModelMessages(selected.tail)]
+  const compactedMessages = [...summaryMessage('summary placeholder'), ...asModelMessages(selected.tail), ...(input.ragContext ? [input.ragContext] : [])]
   const estimatedAfterTokens = estimateInputTokens(compactedMessages, input.promptOverheadTokens)
   const estimatedAfterCharacters = estimateMessageCharacters(compactedMessages)
   const tailOverflow = input.settings.contextWindowTokens !== undefined

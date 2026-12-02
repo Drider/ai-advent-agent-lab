@@ -7,6 +7,8 @@ import { buildChatCompactionSettings, dialogueCostTotals, latestContextUsage, pa
 import type { UserProfileSummary } from '~/shared/user-profile'
 import { parseTaskCommand } from '~/shared/task'
 import { parseInvariantCommand, type InvariantCommand } from '~/shared/invariant'
+import type { RagMessageMetadata, RagMode } from '~/shared/rag'
+import ChatRagSources from '~/components/ChatRagSources.vue'
 
 const props = defineProps<{
   session: SessionDetail
@@ -16,6 +18,9 @@ const props = defineProps<{
   compactionEnabled: boolean
   compactionThreshold: string
   contextStrategy: ChatContextStrategySettings
+  ragMode: RagMode
+  ragModeSaving?: boolean
+  ragModeError?: string | null
   pricing?: ChatPricing
   showCost: boolean
   showDetailedStatistics?: boolean
@@ -44,6 +49,7 @@ const emit = defineEmits<{
   }]
   taskAnswers: [payload: { answers: Record<string, string>; expectedRevision: number }]
   invariantCommand: [command: InvariantCommand]
+  selectRagMode: [mode: RagMode]
 }>()
 
 const draft = shallowRef('')
@@ -270,7 +276,7 @@ async function pollSessionRevision(): Promise<void> {
 async function handleSubmit(event?: Event): Promise<void> {
   event?.preventDefault()
   const text = draft.value.trim()
-  if (!text || isBusy.value || props.historyClearPending) return
+  if (!text || isBusy.value || props.historyClearPending || props.ragModeSaving) return
   clearError()
   continuationError.value = null
   taskCommandError.value = null
@@ -533,11 +539,15 @@ function dismissError(): void {
             <ChatToolCall v-else-if="message.role === 'assistant' && isToolUIPart(part)" :part="part" :is-active="isBusy && message.id === messages.at(-1)?.id" />
           </template>
           <ChatRequestMetrics
-            v-if="message.role === 'assistant' && message.metadata"
+            v-if="message.role === 'assistant' && message.metadata?.usage.totalTokens && !(isBusy && message.id === messages.at(-1)?.id)"
             :metadata="message.metadata"
             :show-cost="props.showCost"
             :show-detailed="props.showDetailedStatistics"
             :dialogue-cost-rub="dialogueTotals.get(message.id)"
+          />
+          <ChatRagSources
+            v-if="message.role === 'assistant' && message.metadata?.rag"
+            :rag="message.metadata.rag as RagMessageMetadata"
           />
           <UBadge v-if="message.role === 'assistant' && message.metadata?.invariantViolations?.length" color="error" variant="subtle">
             Заблокировано инвариантом: {{ message.metadata.invariantViolations.join(', ') }}
@@ -586,6 +596,24 @@ function dismissError(): void {
     </div>
 
     <form class="chat-composer" @click="handleComposerClick" @submit="handleSubmit">
+      <div class="chat-rag-mode" role="group" aria-label="Режим работы с документами">
+        <span class="chat-rag-mode__label">Режим агента</span>
+        <button
+          type="button"
+          :aria-pressed="props.ragMode === 'off'"
+          :disabled="isBusy || props.ragModeSaving || props.historyClearPending"
+          @click="props.ragMode !== 'off' && emit('selectRagMode', 'off')"
+        >Без RAG</button>
+        <button
+          type="button"
+          :aria-pressed="props.ragMode === 'on'"
+          :disabled="isBusy || props.ragModeSaving || props.historyClearPending"
+          @click="props.ragMode !== 'on' && emit('selectRagMode', 'on')"
+        >С RAG</button>
+        <span class="chat-rag-mode__hint">Общий учебный корпус</span>
+        <span v-if="props.ragModeSaving" class="chat-rag-mode__state" role="status">Сохраняем…</span>
+      </div>
+      <p v-if="props.ragModeError" class="chat-rag-mode__error" role="alert">{{ props.ragModeError }}</p>
       <UTextarea v-model="draft" :disabled="isBusy || props.historyClearPending" :rows="3" autoresize size="xl" variant="none" :placeholder="props.historyClearPending ? 'Очистка истории ожидает завершения…' : 'Напишите сообщение…'" aria-label="Сообщение" @keydown="handleKeydown" />
       <div class="chat-composer__footer">
         <span class="chat-composer__hint">Enter — отправить · Shift+Enter — новая строка</span>
@@ -593,7 +621,7 @@ function dismissError(): void {
           <span class="chat-new-session__label">Новая сессия</span>
         </UButton>
         <UButton v-if="isBusy" type="button" color="neutral" icon="i-lucide-square" aria-label="Остановить генерацию" @click="handleStop" />
-        <UButton v-else type="submit" class="chat-composer__submit" color="neutral" variant="solid" aria-label="Отправить сообщение" :disabled="!draft.trim() || props.historyClearPending"><UIcon name="i-lucide-arrow-up" class="chat-composer__submit-icon" aria-hidden="true" /></UButton>
+        <UButton v-else type="submit" class="chat-composer__submit" color="neutral" variant="solid" aria-label="Отправить сообщение" :disabled="!draft.trim() || props.historyClearPending || props.ragModeSaving"><UIcon name="i-lucide-arrow-up" class="chat-composer__submit-icon" aria-hidden="true" /></UButton>
       </div>
     </form>
   </main>
@@ -612,6 +640,15 @@ function dismissError(): void {
 
 .chat-header__actions { flex-wrap: wrap; align-items: center; }
 .chat-header__profile { display: flex; align-items: center; gap: .375rem; white-space: nowrap; }
+
+.chat-rag-mode { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .5rem .75rem 0; color: #64748b; font-size: .75rem; }
+.chat-rag-mode__label { color: #475569; font-weight: 600; }
+.chat-rag-mode button { border: 1px solid #cbd5e1; border-radius: 999px; padding: .25rem .65rem; color: #475569; background: white; font: inherit; cursor: pointer; }
+.chat-rag-mode button[aria-pressed="true"] { border-color: #334155; color: white; background: #334155; }
+.chat-rag-mode button:disabled { cursor: not-allowed; opacity: .6; }
+.chat-rag-mode__hint { margin-left: .15rem; }
+.chat-rag-mode__state { color: #475569; }
+.chat-rag-mode__error { margin: .25rem .75rem 0; color: #b91c1c; font-size: .78rem; }
 
 .sticky-facts-panel {
   margin: 0 1.25rem .75rem;

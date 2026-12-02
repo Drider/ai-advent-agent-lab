@@ -163,3 +163,31 @@ export type IndexResult = {
   inputTokens?: number
   reportDirectory: string
 }
+
+export type RagReadyBuild = {
+  buildId: string
+  strategy: Strategy
+  profile: EmbeddingProfile
+  completedAt: string
+}
+
+export type RagPromptContext = {
+  status: 'ready' | 'no_matches'
+  sources: import('../../shared/rag').RagSource[]
+  contextText: string
+  estimatedTokens: number
+}
+
+export type RagTurnSnapshot =
+  | { version: 1; mode: 'off' }
+  | {
+      version: 1
+      mode: 'on'
+      query: string
+      buildId: string
+      profile: EmbeddingProfile
+      search: { topK: number; minScore: number; queryVersion: 'plain-v1'; maxEstimatedContextTokens: number }
+      context: RagPromptContext
+      durationMs: number
+      embeddingInputTokens?: number
+    }

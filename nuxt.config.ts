@@ -24,6 +24,10 @@ export default defineNuxtConfig({
     schedulerMcpServer: process.env.SCHEDULER_MCP_SERVER_JSON ?? '',
     schedulerEnabled: process.env.SCHEDULER_ENABLED !== 'false',
     schedulerDefaultTimezone: process.env.SCHEDULER_DEFAULT_TIMEZONE ?? 'Europe/Moscow',
+    ragDatabasePath: process.env.RAG_DATABASE_PATH ?? 'data/rag/index.sqlite',
+    ragEmbeddingBaseUrl: process.env.RAG_EMBEDDING_BASE_URL ?? 'https://openrouter.ai/api/v1',
+    ragEmbeddingModel: process.env.RAG_EMBEDDING_MODEL ?? 'qwen/qwen3-embedding-8b',
+    ragEmbeddingApiKey: process.env.RAG_EMBEDDING_API_KEY ?? '',
     public: {
       chatDefaultModel: configuredDefaultModel
         ? validateModelId(configuredDefaultModel)

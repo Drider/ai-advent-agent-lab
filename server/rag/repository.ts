@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import Database from 'better-sqlite3'
 import { embeddingInputHash } from './embeddings.ts'
 import { sha256 } from './snapshot.ts'
-import type { Chunk, ChunkIssue, DocumentSnapshot, EmbedBatchResult, EmbeddingProfile, InspectedChunk, Strategy } from './types.ts'
+import type { Chunk, ChunkIssue, DocumentSnapshot, EmbedBatchResult, EmbeddingProfile, InspectedChunk, RagReadyBuild, Strategy } from './types.ts'
 
 const SCHEMA_VERSION = 1
 type BuildRow = { build_id: string; pair_id: string; strategy: Strategy; status: string; profile_json: string }
@@ -308,6 +308,57 @@ export function openRagRepository(path: string, options: { readonly?: boolean } 
       if (!row) return undefined
       const profile = JSON.parse(row.profile_json) as EmbeddingProfile
       return profile.dimensions > 0 ? profile : undefined
+    },
+    findReadyBuild(input: { strategy: Strategy; endpoint: string; model: string; inputVersion: EmbeddingProfile['inputVersion'] }): RagReadyBuild | undefined {
+      const rows = db.prepare(`
+        SELECT build_id, strategy, profile_json, completed_at, created_at
+        FROM index_builds
+        WHERE strategy = ? AND status = 'ready' AND completed_at IS NOT NULL
+        ORDER BY completed_at DESC, created_at DESC, build_id ASC
+      `).all(input.strategy) as Array<{ build_id: string; strategy: Strategy; profile_json: string; completed_at: string; created_at: string }>
+      for (const row of rows) {
+        const profile = JSON.parse(row.profile_json) as EmbeddingProfile
+        if (profile.endpoint !== input.endpoint || profile.model !== input.model || profile.inputVersion !== input.inputVersion || !Number.isInteger(profile.dimensions) || profile.dimensions < 1) continue
+        return { buildId: row.build_id, strategy: row.strategy, profile, completedAt: row.completed_at }
+      }
+      return undefined
+    },
+    readSearchChunks(buildId: string): Array<{ chunk: Chunk; vector: number[] }> {
+      const build = db.prepare('SELECT strategy, status, profile_json FROM index_builds WHERE build_id = ?').get(buildId) as { strategy: Strategy; status: string; profile_json: string } | undefined
+      if (!build || build.status !== 'ready') throw new Error('Only ready index builds can be searched.')
+      const profile = JSON.parse(build.profile_json) as EmbeddingProfile
+      return (db.prepare(`
+        SELECT c.chunk_id, c.snapshot_id, c.ordinal, c.start_offset AS start, c.end_offset AS end,
+          c.char_count AS charCount, c.byte_count AS byteCount, c.content_hash AS contentHash, c.text,
+          c.metadata_json AS metadataJson, c.embedding_input_hash AS embeddingInputHash,
+          e.endpoint, e.model, e.dimensions, e.input_version AS inputVersion, e.input_hash AS inputHash, e.vector
+        FROM chunks c LEFT JOIN embeddings e ON e.cache_key = c.embedding_cache_key
+        WHERE c.build_id = ? ORDER BY c.ordinal ASC, c.chunk_id ASC
+      `).all(buildId) as Array<{
+        chunk_id: string; snapshot_id: string; ordinal: number; start: number; end: number; charCount: number; byteCount: number
+        contentHash: string; text: string; metadataJson: string; embeddingInputHash: string; endpoint: string; model: string
+        dimensions: number | null; inputVersion: string | null; inputHash: string | null; vector: Buffer | null
+      }>).map((row) => {
+        if (!row.vector || row.endpoint !== profile.endpoint || row.model !== profile.model || row.dimensions !== profile.dimensions
+          || row.inputVersion !== profile.inputVersion || row.inputHash !== row.embeddingInputHash
+          || row.embeddingInputHash !== embeddingInputHash(row.text) || row.vector.length !== profile.dimensions * 4) {
+          throw new Error(`RAG build ${buildId} contains an incompatible embedding.`)
+        }
+        const metadata = JSON.parse(row.metadataJson) as Omit<Chunk, 'text'>
+        const chunk = {
+          ...metadata,
+          chunkId: row.chunk_id,
+          snapshotId: row.snapshot_id,
+          ordinal: row.ordinal,
+          start: row.start,
+          end: row.end,
+          charCount: row.charCount,
+          byteCount: row.byteCount,
+          contentHash: row.contentHash,
+          text: row.text,
+        } as Chunk
+        return { chunk, vector: decodeVector(row.vector, profile.dimensions) }
+      })
     },
     markReady(buildId: string): void {
       if (options.readonly) throw new Error('RAG repository is read-only.')
