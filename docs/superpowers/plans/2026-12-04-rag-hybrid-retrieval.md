@@ -143,7 +143,7 @@ RRF: `fusionScore(d) = Σ 1 / (60 + rank_channel(d))`, ранги с 1, вкла
 | `components/ChatRagSources.vue` | Исходный/поисковый запрос и раздельные метрики в существующем раскрытии источников |
 | Новые `scripts/rag-evaluate.ts`, `server/rag/evaluation.ts`, `examples/rag-retrieval-questions.json` | Воспроизводимый запуск, чистые расчёты метрик и размеченный набор |
 | Новые `tests/rag-*.test.ts` | Тесты соответствующих новых алгоритмов и контрактов |
-| `docs/rag-chat.md`, `docs/rag-indexing.md`, новый `docs/rag-retrieval-evaluation.md`, `README.md` | Настройки, миграция и фактический отчёт |
+| `docs/rag-chat.md`, `docs/rag-indexing.md`, новый `docs/rag-retrieval-evaluation-day23.md`, `README.md` | Настройки, миграция и фактический отчёт |
 
 ## Фаза 1. Зафиксировать baseline и единый контракт настроек
 
@@ -249,7 +249,7 @@ filterRagCandidates(candidates: RagCandidate[], options: RagSearchOptions, exact
 
 ## Фаза 6. Сравнить варианты и откалибровать параметры
 
-**Файлы:** новые `server/rag/evaluation.ts`, `scripts/rag-evaluate.ts`, `examples/rag-retrieval-questions.json`, `tests/rag-evaluation.test.ts`, `docs/rag-retrieval-evaluation.md`; `package.json`, `docs/rag-chat.md`, `docs/rag-indexing.md`, `README.md`.
+**Файлы:** новые `server/rag/evaluation.ts`, `scripts/rag-evaluate.ts`, `examples/rag-retrieval-questions.json`, `tests/rag-evaluation.test.ts`, `docs/rag-retrieval-evaluation-day23.md`; `package.json`, `docs/rag-chat.md`, `docs/rag-indexing.md`, `README.md`.
 
 **Новый script:** `rag:evaluate` запускает новый runner. Флаги runner: `--build`, `--questions`, `--output`, `--offline`; пути БД/endpoint/model берутся тем же config resolver. `--build` фиксирует одну совместимую ready-сборку, не переключается на latest между вопросами. Offline использует ранее сохранённые rewrite/векторы и проверяет profile/cache keys, без сети; при отсутствии данных завершается с понятной ошибкой. `server/rag/evaluation.ts` экспортирует чистый `evaluateRanking` для расчёта метрик на заданном ranking и evidence-разметке.
 
@@ -282,7 +282,7 @@ filterRagCandidates(candidates: RagCandidate[], options: RagSearchOptions, exact
 Сравнивать C/D попарно при одинаковых K/пороге. Оба используют один зафиксированный индекс и бюджет 6000. Дополнительный диагностический replay SRP при 4000 показывать отдельно; не смешивать с основной таблицей. Для нового сравнения ответов модели создавать независимую сессию на вопрос, одинаково ограничить инструменты и memory, использовать одну chat-модель. Retrieval-оценка не требует генерации ответов для всех режимов.
 
 - [ ] Написать тесты `evaluateRanking` на заранее заданных рангах: MRR, доля найденного evidence, составной ответ, false positives на отрицательных вопросах и потери evidence только на этапе prompt. Проверить, что отсутствие ответа в корпусе не записывается как провал Recall положительных вопросов.
-- [ ] Выполнить `npm test -- tests/rag-evaluation.test.ts`, получить ожидаемый RED; затем реализовать чистые метрики и runner. Сохранять JSON в `data/rag/evaluation/`, краткий проверяемый отчёт — в `docs/rag-retrieval-evaluation.md`.
+- [ ] Выполнить `npm test -- tests/rag-evaluation.test.ts`, получить ожидаемый RED; затем реализовать чистые метрики и runner. Сохранять JSON в `data/rag/evaluation/`, краткий проверяемый отчёт — в `docs/rag-retrieval-evaluation-day23.md`.
 - [ ] Runner сохраняет build/profile/corpus identity, hash набора вопросов, настройки и версии алгоритмов, original/rewrite, полные промежуточные rankings по ID, оценки и причины исключений, финальные prompt sources, usage/timings. Query-векторы/rewrite кэшировать по полному входу и профилю; в offline проверять соответствие, не считать неизвестный usage нулём.
 - [ ] До online-прогона проверить рабочий Node binding, FTS5 и совместимый endpoint. Добавляемые команды `rag:migrate`/`rag:evaluate` пока отсутствуют; запускать только после реализации. Не изменять старый JSON исторической оценки.
 - [ ] На копии существующей БД выполнить `npm run rag:migrate -- --database data/rag-eval/index.sqlite`, затем online evaluation по фиксированному build и тому же пути через `RAG_DATABASE_PATH`. Проверить offline replay: `npm run rag:evaluate -- --build 3780cacf-499a-4bb0-869d-1f94ad9d0fad --questions examples/rag-retrieval-questions.json --output data/rag/evaluation --offline`.

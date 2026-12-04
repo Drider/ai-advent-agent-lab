@@ -32,7 +32,7 @@ RAG_DATABASE_PATH=data/rag-eval/index.sqlite npm run rag:compare-day21 -- exampl
 RAG_DATABASE_PATH=data/rag-eval/index.sqlite npm run rag:compare-day21 -- examples/rag-day21-benchmark.json data/rag-eval/day21-comparison.json
 ```
 
-`--preflight` проверяет пару сборок, профиль и разметку без API-запросов. Полный прогон сохраняет завершённые вопросы и успешные rewrite/embedding-вызовы в локальном кеше рядом с JSON-отчётом; после временной ошибки ту же команду можно повторить. Копия индекса подготавливается по [инструкции миграции](rag-retrieval-evaluation.md).
+`--preflight` проверяет пару сборок, профиль и разметку без API-запросов. Полный прогон сохраняет завершённые вопросы и успешные rewrite/embedding-вызовы в локальном кеше рядом с JSON-отчётом; после временной ошибки ту же команду можно повторить. Копия индекса подготавливается по [инструкции миграции](rag-retrieval-evaluation-day23.md).
 
 ## Сравнение до и после исправления ранжирования
 
