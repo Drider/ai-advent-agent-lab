@@ -14,6 +14,7 @@ export type RagSource = {
     lineEnd?: number
   }>
   score: number
+  retrieval?: { channels: Array<'vector' | 'lexical'>; bm25Score?: number; fusionScore: number; acceptedBy: 'similarity' | 'exact_match' }
   text: string
 }
 
@@ -26,6 +27,12 @@ export type RagMessageMetadata =
       sources: RagSource[]
       durationMs: number
       embeddingInputTokens?: number
+      originalQuery?: string
+      searchQuery?: string
+      rewriteApplied?: boolean
+      rewriteFallbackReason?: string
+      rewriteUsage?: { inputTokens?: number; outputTokens?: number; totalTokens?: number }
+      candidateCounts?: { vector: number; lexical: number; fused: number; filtered: number }
     }
 
 export function validateRagMode(value: unknown): RagMode {

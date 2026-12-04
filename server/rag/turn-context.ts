@@ -24,6 +24,14 @@ function metadataFromSnapshot(snapshot: RagTurnSnapshot): RagMessageMetadata {
     sources: snapshot.context.sources,
     durationMs: snapshot.durationMs,
     ...(snapshot.embeddingInputTokens === undefined ? {} : { embeddingInputTokens: snapshot.embeddingInputTokens }),
+    ...(snapshot.version === 2 ? {
+      originalQuery: snapshot.query,
+      searchQuery: snapshot.searchQuery,
+      rewriteApplied: snapshot.rewrite?.applied ?? false,
+      ...(snapshot.rewrite?.fallbackReason ? { rewriteFallbackReason: snapshot.rewrite.fallbackReason } : {}),
+      ...(snapshot.rewrite?.usage ? { rewriteUsage: snapshot.rewrite.usage } : {}),
+      candidateCounts: snapshot.candidateCounts,
+    } : {}),
   }
 }
 
@@ -34,6 +42,7 @@ export async function prepareTurnRagContext(input: {
   turns: ReturnType<typeof createTurnRepository>
   config?: ResolvedRagConfig
   abortSignal?: AbortSignal
+  rewriteModel?: import('ai').LanguageModel
 }): Promise<PreparedRagTurn> {
   if (input.request.kind === 'continue') {
     const existing = input.turns.getRagState(input.request.sessionId, input.turnId)
@@ -63,19 +72,22 @@ export async function prepareTurnRagContext(input: {
     query: messageText(input.request.message),
     config: input.config,
     abortSignal: input.abortSignal,
+    rewriteModel: input.rewriteModel,
   })
   if (!input.turns.isTurnRunning(input.turnId)) throw new Error('The turn was stopped while searching the RAG index.')
-  const context = buildRagPromptContext(result)
+  const context = buildRagPromptContext(result, 6_000)
   const snapshot: RagTurnSnapshot = {
-    version: 1,
+    version: 2,
     mode: 'on',
     query: result.query,
+    searchQuery: result.searchQuery ?? result.query,
+    ...(result.rewrite ? { rewrite: result.rewrite } : {}),
+    candidateCounts: result.candidateCounts ?? { vector: 0, lexical: 0, fused: 0, filtered: result.rankedChunks.length },
     buildId: result.build.buildId,
     profile: result.build.profile,
     search: {
-      topK: 5,
-      minScore: 0.35,
-      queryVersion: result.queryVersion,
+      ...input.config.search,
+      queryVersion: 'hybrid-v1',
       maxEstimatedContextTokens: 6_000,
     },
     context,

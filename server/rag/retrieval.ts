@@ -2,6 +2,9 @@ import { createEmbeddingClient } from './embeddings.ts'
 import { openRagRepository } from './repository.ts'
 import type { ResolvedRagConfig } from './config.ts'
 import type { Chunk, RagReadyBuild } from './types.ts'
+import type { LanguageModel } from 'ai'
+import { buildAnchoredLexicalQuery, buildLexicalQuery, exactAnchors, filterCandidates, fuseCandidates } from './hybrid.ts'
+import { rewriteRagQuery, type RagQueryRewriteResult } from './query-rewrite.ts'
 
 export const RAG_TOP_K = 5
 export const RAG_MIN_SCORE = 0.35
@@ -11,8 +14,12 @@ export const RAG_RETRIEVAL_TIMEOUT_MS = 15_000
 export type RagRetrievalResult = {
   build: RagReadyBuild
   query: string
-  queryVersion: 'plain-v1'
-  rankedChunks: Array<{ chunk: Chunk; score: number }>
+  queryVersion: 'plain-v1' | 'hybrid-v1'
+  rankedChunks: Array<{ chunk: Chunk; score: number; retrieval?: { channels: Array<'vector' | 'lexical'>; bm25Score?: number; fusionScore: number; acceptedBy: 'similarity' | 'exact_match' } }>
+  searchQuery?: string
+  rewrite?: RagQueryRewriteResult
+  candidateCounts?: { vector: number; lexical: number; fused: number; filtered: number }
+  searchOptions?: ResolvedRagConfig['search']
   durationMs: number
   embeddingInputTokens?: number
 }
@@ -60,14 +67,17 @@ export async function retrieveRagContext(input: {
   query: string
   config: ResolvedRagConfig
   abortSignal?: AbortSignal
+  rewriteModel?: LanguageModel
+  strategy?: 'vector' | 'hybrid'
+  applyFilter?: boolean
 }): Promise<RagRetrievalResult> {
   if (!input.query.trim()) throw new Error('RAG search requires a non-empty question.')
   if (input.abortSignal?.aborted) throw input.abortSignal.reason ?? new Error('RAG retrieval aborted.')
 
   const startedAt = performance.now()
-  const repository = openRagRepository(input.config.databasePath, { readonly: true })
-  const deadline = AbortSignal.timeout(RAG_RETRIEVAL_TIMEOUT_MS)
+  const deadline = AbortSignal.timeout(20_000)
   const signal = input.abortSignal ? AbortSignal.any([input.abortSignal, deadline]) : deadline
+  const repository = openRagRepository(input.config.databasePath, { readonly: true })
   try {
     const build = repository.findReadyBuild({
       strategy: 'structure',
@@ -78,18 +88,60 @@ export async function retrieveRagContext(input: {
     if (!build) throw new Error('Нет готового RAG-индекса с совместимой моделью и адресом эмбеддингов.')
     const chunks = repository.readSearchChunks(build.buildId)
     if (chunks.length === 0) throw new Error(`Готовый RAG-индекс ${build.buildId} не содержит чанков.`)
+    const rewrite = input.config.search.rewriteEnabled && input.rewriteModel
+      ? await rewriteRagQuery({ query: input.query, model: input.rewriteModel, abortSignal: signal })
+      : undefined
+    if (signal.aborted) throw signal.reason ?? new Error('RAG retrieval aborted.')
+    const searchQuery = rewrite?.searchQuery ?? input.query
 
     const embedded = await createEmbeddingClient(input.config.embedding).embed(
-      [input.query],
+      [searchQuery],
       build.profile,
       { abortSignal: signal },
     )
     if (signal.aborted) throw signal.reason ?? new Error('RAG retrieval aborted.')
-    const rankedChunks = rankRagChunks(embedded.items[0]?.vector ?? [], chunks)
+    const scored = rankRagChunks(embedded.items[0]?.vector ?? [], chunks, { topK: chunks.length, minScore: -1 })
+    const vector = scored.slice(0, input.config.search.vectorTopK)
+    let rankedChunks: RagRetrievalResult['rankedChunks']
+    let candidateCounts: RagRetrievalResult['candidateCounts']
+    if (input.strategy === 'vector') {
+      rankedChunks = rankRagChunks(embedded.items[0]?.vector ?? [], chunks, { topK: input.config.search.finalTopK, minScore: input.config.search.minSimilarity })
+      candidateCounts = { vector: vector.length, lexical: 0, fused: vector.length, filtered: rankedChunks.length }
+    } else {
+      const anchors = exactAnchors(input.query)
+      const match = anchors.length ? buildAnchoredLexicalQuery(anchors) : buildLexicalQuery(searchQuery)
+      const byId = new Map(scored.map(item => [item.chunk.chunkId, item]))
+      const lexical = match ? repository.searchLexical(build.buildId, match, input.config.search.lexicalTopK)
+        .flatMap(hit => {
+          const item = byId.get(hit.chunkId)
+          return item ? [{ chunk: item.chunk, score: item.score, bm25Score: hit.bm25Score }] : []
+        }) : []
+      const fused = fuseCandidates(vector, lexical, input.config.search.candidateTopK)
+      const filtered = input.applyFilter === false ? fused.slice(0, input.config.search.finalTopK)
+        : filterCandidates(fused, input.config.search.minSimilarity, anchors, input.config.search.finalTopK)
+      rankedChunks = filtered.map(item => ({
+        chunk: item.chunk,
+        score: item.score,
+        retrieval: {
+          channels: [
+            ...(item.vectorRank === undefined ? [] : ['vector' as const]),
+            ...(item.lexicalRank === undefined ? [] : ['lexical' as const]),
+          ],
+          ...(item.bm25Score === undefined ? {} : { bm25Score: item.bm25Score }),
+          fusionScore: item.fusionScore,
+          acceptedBy: item.score >= input.config.search.minSimilarity ? 'similarity' : 'exact_match',
+        },
+      }))
+      candidateCounts = { vector: vector.length, lexical: lexical.length, fused: fused.length, filtered: filtered.length }
+    }
     return {
       build,
       query: input.query,
-      queryVersion: 'plain-v1',
+      queryVersion: input.strategy === 'vector' ? 'plain-v1' : 'hybrid-v1',
+      searchQuery,
+      ...(rewrite ? { rewrite } : {}),
+      searchOptions: input.config.search,
+      candidateCounts,
       rankedChunks,
       durationMs: Math.round(performance.now() - startedAt),
       ...(embedded.inputTokens === undefined ? {} : { embeddingInputTokens: embedded.inputTokens }),

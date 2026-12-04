@@ -38,6 +38,8 @@ npm run dev
 ```bash
 npm run rag:analyze
 npm run rag:index
+npm run rag:migrate
+npm run rag:evaluate
 ```
 
 Для `index` укажите `RAG_EMBEDDING_API_KEY` в `.env` или используйте `LLM_API_KEY`. По умолчанию индексатор обращается к OpenRouter с моделью Qwen3 Embedding 8B; настройки находятся в `.env.example`. База, книга, отчёты и JSONL-файлы сохраняются внутри игнорируемого Git каталога `data/rag/`.

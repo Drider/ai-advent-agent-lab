@@ -1,0 +1,8 @@
+{ "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad", "questions": [
+  { "question": "Что вернёт sumUsage для inputTokens, если у одного шага значение 100, а у другого отсутствует?", "evidence": ["6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9"] },
+  { "question": "Где возникает ошибка \"cron must contain five fields\"?", "evidence": ["3c0ab2505e193a459f64a6720af6485bd05a794a8694ff1b2688eb68bc831ec0"] },
+  { "question": "Какая версия объявлена у composition-mcp?", "evidence": ["cb452b3553b57497ea5b9a3d87767b11e7e854f32f83d3ac7dd7504304945ed5"] },
+  { "question": "Когда searchText возвращает INVALID_INPUT?", "evidence": ["88cc957c185da644effc52017006c500b60558d2bfb54dfb649f6d59f4f2ded4", "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75"] },
+  { "question": "В какой функции возвращается TOO_LARGE?", "evidence": ["faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75"] },
+  { "question": "Где описана версия 9.9.9 сервера composition-mcp?", "evidence": [] }
+] }

@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+import { existsSync } from 'node:fs'
 import { analyzeCorpus, runIndexing } from '../server/rag/pipeline.ts'
 import { DOC_PROSE_MINIMUM } from '../server/rag/corpus.ts'
 import { acquireWriterLock, openRagRepository } from '../server/rag/repository.ts'
@@ -12,11 +13,13 @@ function help(): string {
 Usage:
   npm run rag:analyze [-- --manifest path --output path --min-docs-chars count]
   npm run rag:index   [-- --manifest path --output path --min-docs-chars count]
+  npm run rag:migrate [-- --output path]
   npm run rag:inspect -- --build BUILD_ID --chunk CHUNK_ID [--output path]
 
 Commands:
   analyze   Read the corpus, create both chunkings, and write comparison reports. No API key or network needed.
   index     Create both SQLite indexes and generate/cache embeddings through the configured API provider.
+  migrate   Upgrade an existing RAG SQLite index to the current schema without embedding API calls.
   inspect   Print one chunk from a ready build. No API key or network needed.
 
 Options:
@@ -93,13 +96,27 @@ async function main(): Promise<void> {
     process.stdout.write(help())
     return
   }
-  if (!['analyze', 'index', 'inspect'].includes(command)) throw new Error(`Unknown command: ${command}\n\n${help()}`)
+  if (!['analyze', 'index', 'inspect', 'migrate'].includes(command)) throw new Error(`Unknown command: ${command}\n\n${help()}`)
 
   const manifestPath = resolve(options.get('--manifest') ?? DEFAULT_MANIFEST)
   const outputDir = resolve(options.get('--output') ?? DEFAULT_OUTPUT)
   const defaultManifest = resolve(DEFAULT_MANIFEST)
   const minimumDocsProseChars = numberOption(options, '--min-docs-chars', manifestPath === defaultManifest ? DOC_PROSE_MINIMUM : 0)
   const rootDir = process.cwd()
+
+  if (command === 'migrate') {
+    const databasePath = resolve(outputDir, 'index.sqlite')
+    if (!existsSync(databasePath)) throw new Error(`RAG database does not exist: ${databasePath}`)
+    const releaseLock = acquireWriterLock(databasePath)
+    try {
+      const repository = openRagRepository(databasePath)
+      repository.close()
+      process.stdout.write(`Migrated RAG database: ${databasePath}\n`)
+    } finally {
+      releaseLock()
+    }
+    return
+  }
 
   if (command === 'analyze') {
     const result = await analyzeCorpus({ manifestPath, rootDir, outputDir, minimumDocsProseChars })

@@ -17,6 +17,8 @@ function location(source: Extract<RagMessageMetadata, { mode: 'on' }>['sources']
   <div class="chat-rag-sources">
     <UBadge color="neutral" variant="subtle">{{ props.rag.mode === 'on' ? 'С RAG' : 'Без RAG' }}</UBadge>
     <template v-if="props.rag.mode === 'on'">
+      <p v-if="props.rag.searchQuery && props.rag.searchQuery !== props.rag.originalQuery" class="chat-rag-sources__location">Поисковый запрос: {{ props.rag.searchQuery }}</p>
+      <p v-if="props.rag.rewriteFallbackReason" class="chat-rag-sources__location">Поиск по исходному вопросу</p>
       <p v-if="props.rag.status === 'no_matches'" class="chat-rag-sources__empty" role="status">Релевантные фрагменты в корпусе не найдены.</p>
       <details v-else class="chat-rag-sources__details">
         <summary>Переданный контекст · {{ props.rag.sources.length }} фрагм. · поиск {{ numberFormatter.format(props.rag.durationMs / 1000) }} с</summary>
@@ -26,6 +28,7 @@ function location(source: Extract<RagMessageMetadata, { mode: 'on' }>['sources']
             <p class="chat-rag-sources__location">
               {{ source.source }}<template v-if="source.sectionPath.length"> · {{ source.sectionPath.join(' / ') }}</template><template v-if="location(source)"> · {{ location(source) }}</template>
               · similarity {{ numberFormatter.format(source.score) }}
+              <template v-if="source.retrieval"> · {{ source.retrieval.channels.join(' + ') }}<template v-if="source.retrieval.acceptedBy === 'exact_match'"> · точное совпадение</template></template>
             </p>
             <details class="chat-rag-sources__excerpt">
               <summary>Показать переданный фрагмент</summary>

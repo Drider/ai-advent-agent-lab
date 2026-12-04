@@ -6,7 +6,7 @@ import { embeddingInputHash } from './embeddings.ts'
 import { sha256 } from './snapshot.ts'
 import type { Chunk, ChunkIssue, DocumentSnapshot, EmbedBatchResult, EmbeddingProfile, InspectedChunk, RagReadyBuild, Strategy } from './types.ts'
 
-const SCHEMA_VERSION = 1
+const SCHEMA_VERSION = 2
 type BuildRow = { build_id: string; pair_id: string; strategy: Strategy; status: string; profile_json: string }
 type ChunkRow = { chunk_id: string; build_id: string; snapshot_id: string; ordinal: number; start: number; end: number; char_count: number; byte_count: number; content_hash: string; text: string; metadata_json: string; issues_json: string; embedding_cache_key: string; vector: Buffer; dimensions: number; model: string }
 
@@ -20,8 +20,9 @@ function databaseSchema(db: Database.Database): void {
   const version = Number(db.pragma('user_version', { simple: true }))
   if (version > SCHEMA_VERSION) throw new Error(`RAG database schema ${version} is newer than supported schema ${SCHEMA_VERSION}.`)
   if (version === SCHEMA_VERSION) return
-  if (version !== 0) throw new Error(`No RAG database migration exists from schema ${version}.`)
-  const create = db.transaction(() => {
+  if (version !== 0 && version !== 1) throw new Error(`No RAG database migration exists from schema ${version}.`)
+  if (version === 0) {
+    const create = db.transaction(() => {
     db.exec(`
       CREATE TABLE index_builds (
         build_id TEXT PRIMARY KEY,
@@ -87,9 +88,28 @@ function databaseSchema(db: Database.Database): void {
       );
       CREATE INDEX chunks_snapshot ON chunks(snapshot_id, start_offset);
     `)
-    db.pragma(`user_version = ${SCHEMA_VERSION}`)
+      db.pragma('user_version = 1')
+    })
+    create()
+  }
+  const migrate = db.transaction(() => {
+    db.exec(`
+      CREATE VIRTUAL TABLE chunks_fts USING fts5(text, content='chunks', content_rowid='rowid', tokenize="unicode61 tokenchars '_'");
+      CREATE TRIGGER chunks_fts_insert AFTER INSERT ON chunks BEGIN
+        INSERT INTO chunks_fts(rowid, text) VALUES (new.rowid, new.text);
+      END;
+      CREATE TRIGGER chunks_fts_delete AFTER DELETE ON chunks BEGIN
+        INSERT INTO chunks_fts(chunks_fts, rowid, text) VALUES ('delete', old.rowid, old.text);
+      END;
+      CREATE TRIGGER chunks_fts_update AFTER UPDATE OF text ON chunks BEGIN
+        INSERT INTO chunks_fts(chunks_fts, rowid, text) VALUES ('delete', old.rowid, old.text);
+        INSERT INTO chunks_fts(rowid, text) VALUES (new.rowid, new.text);
+      END;
+      INSERT INTO chunks_fts(chunks_fts) VALUES ('rebuild');
+    `)
+    db.pragma('user_version = 2')
   })
-  create()
+  migrate()
 }
 
 function cacheKey(profile: EmbeddingProfile, inputHash: string): string {
@@ -178,7 +198,7 @@ export function openRagRepository(path: string, options: { readonly?: boolean } 
     databaseSchema(db)
   } else if (Number(db.pragma('user_version', { simple: true })) !== SCHEMA_VERSION) {
     db.close()
-    throw new Error('RAG database schema is missing or unsupported.')
+    throw new Error('RAG database schema is missing or unsupported. Run rag:migrate before searching.')
   }
   db.pragma('foreign_keys = ON')
   db.pragma('busy_timeout = 1000')
@@ -228,6 +248,17 @@ export function openRagRepository(path: string, options: { readonly?: boolean } 
   }
 
   return {
+    searchLexical(buildId: string, matchQuery: string, topK: number): Array<{ chunkId: string; bm25Score: number }> {
+      if (!Number.isSafeInteger(topK) || topK < 1) throw new Error('RAG lexical topK must be positive.')
+      if (!matchQuery.trim()) return []
+      return db.prepare(`
+        SELECT c.chunk_id AS chunkId, bm25(chunks_fts) AS bm25Score
+        FROM chunks_fts JOIN chunks c ON c.rowid = chunks_fts.rowid
+        JOIN index_builds b ON b.build_id = c.build_id
+        WHERE chunks_fts MATCH ? AND c.build_id = ? AND b.status = 'ready'
+        ORDER BY bm25Score ASC, c.chunk_id ASC LIMIT ?
+      `).all(matchQuery, buildId, topK) as Array<{ chunkId: string; bm25Score: number }>
+    },
     createPair(input: { corpusHash: string; config: unknown; profile: EmbeddingProfile }) {
       if (options.readonly) throw new Error('RAG repository is read-only.')
       const pairId = randomUUID()

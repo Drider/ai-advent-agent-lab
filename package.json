@@ -10,6 +10,8 @@
     "backup:chat": "node scripts/backup-chat-db.mjs",
     "rag:analyze": "node --env-file-if-exists=.env scripts/rag-index.ts analyze",
     "rag:index": "node --env-file-if-exists=.env scripts/rag-index.ts index",
+    "rag:migrate": "node --env-file-if-exists=.env scripts/rag-index.ts migrate",
+    "rag:evaluate": "node --env-file-if-exists=.env scripts/rag-evaluate.ts",
     "rag:inspect": "node --env-file-if-exists=.env scripts/rag-index.ts inspect",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",

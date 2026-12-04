@@ -28,6 +28,12 @@ export default defineNuxtConfig({
     ragEmbeddingBaseUrl: process.env.RAG_EMBEDDING_BASE_URL ?? 'https://openrouter.ai/api/v1',
     ragEmbeddingModel: process.env.RAG_EMBEDDING_MODEL ?? 'qwen/qwen3-embedding-8b',
     ragEmbeddingApiKey: process.env.RAG_EMBEDDING_API_KEY ?? '',
+    ragVectorTopK: process.env.RAG_VECTOR_TOP_K ?? '20',
+    ragLexicalTopK: process.env.RAG_LEXICAL_TOP_K ?? '20',
+    ragCandidateTopK: process.env.RAG_CANDIDATE_TOP_K ?? '40',
+    ragFinalTopK: process.env.RAG_FINAL_TOP_K ?? '5',
+    ragMinSimilarity: process.env.RAG_MIN_SIMILARITY ?? '0.35',
+    ragQueryRewriteEnabled: process.env.RAG_QUERY_REWRITE_ENABLED ?? 'true',
     public: {
       chatDefaultModel: configuredDefaultModel
         ? validateModelId(configuredDefaultModel)

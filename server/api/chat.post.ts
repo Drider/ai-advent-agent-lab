@@ -28,6 +28,7 @@ import { MCP_SOURCE_DOCUMENT_ADAPTERS } from '../mcp/source-document-adapters'
 import { createSchedulerTools } from '../tools/scheduler'
 import { resolveRagConfig, type RagRuntimeConfig } from '../rag/config'
 import { prepareTurnRagContext } from '../rag/turn-context'
+import { ragPreparationErrorMessage } from '../rag/errors'
 import type { RagMode } from '../../shared/rag'
 import type { PreparedRagTurn } from '../rag/turn-context'
 
@@ -148,6 +149,7 @@ export default defineEventHandler(async (event) => {
       turns,
       ...(request.kind === 'message' && ragMode === 'on' ? { config: resolveRagConfig(runtimeConfig) } : {}),
       abortSignal,
+      ...(request.kind === 'message' && ragMode === 'on' ? { rewriteModel: model } : {}),
     })
     if (abortSignal?.aborted || !turns.isTurnRunning(turnId)) {
       turns.markStopped(turnId)
@@ -186,9 +188,7 @@ export default defineEventHandler(async (event) => {
         statusCode: abortSignal?.aborted ? 499 : 503,
         statusMessage: abortSignal?.aborted
           ? 'Поиск по RAG отменён.'
-          : error instanceof Error && /RAG-контекст|готового RAG-индекса|RAG embedding configuration/iu.test(error.message)
-            ? error.message
-            : 'Не удалось подготовить контекст RAG. Проверьте готовность индекса и настройки embedding endpoint, модели и ключа.',
+          : ragPreparationErrorMessage(error),
         cause: error,
       })
     }

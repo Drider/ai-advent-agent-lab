@@ -191,3 +191,17 @@ export type RagTurnSnapshot =
       durationMs: number
       embeddingInputTokens?: number
     }
+  | {
+      version: 2
+      mode: 'on'
+      query: string
+      searchQuery: string
+      rewrite?: import('./query-rewrite.ts').RagQueryRewriteResult
+      candidateCounts: { vector: number; lexical: number; fused: number; filtered: number }
+      buildId: string
+      profile: EmbeddingProfile
+      search: import('./config.ts').RagSearchOptions & { queryVersion: 'hybrid-v1'; maxEstimatedContextTokens: number }
+      context: RagPromptContext
+      durationMs: number
+      embeddingInputTokens?: number
+    }

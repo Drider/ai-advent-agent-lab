@@ -27,6 +27,7 @@ export function buildRagPromptContext(result: RagRetrievalResult, maxEstimatedTo
       sectionPath: ranked.chunk.sectionPath,
       sourceSpans: ranked.chunk.sourceSpans,
       score: ranked.score,
+      ...(ranked.retrieval ? { retrieval: ranked.retrieval } : {}),
       text: ranked.chunk.text,
     }
     const nextSources = [...sources, candidate]
