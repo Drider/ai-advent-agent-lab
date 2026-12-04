@@ -7,7 +7,7 @@ import { buildAnchoredLexicalQuery, buildLexicalQuery, exactAnchors, filterCandi
 import { rewriteRagQuery, type RagQueryRewriteResult } from './query-rewrite.ts'
 
 export const RAG_TOP_K = 5
-export const RAG_MIN_SCORE = 0.35
+export const RAG_MIN_SCORE = 0.55
 export const RAG_CONTEXT_TOKEN_BUDGET = 6_000
 export const RAG_RETRIEVAL_TIMEOUT_MS = 15_000
 

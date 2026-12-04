@@ -33,7 +33,7 @@ export function resolveRagConfig(config: RagRuntimeConfig): ResolvedRagConfig {
   const lexicalTopK = positiveInt(config.ragLexicalTopK, 20)
   const candidateTopK = positiveInt(config.ragCandidateTopK, 40)
   const finalTopK = positiveInt(config.ragFinalTopK, 5)
-  const minSimilarity = config.ragMinSimilarity === undefined || config.ragMinSimilarity === '' ? 0.35 : Number(config.ragMinSimilarity)
+  const minSimilarity = config.ragMinSimilarity === undefined || config.ragMinSimilarity === '' ? 0.55 : Number(config.ragMinSimilarity)
   if (finalTopK > candidateTopK || candidateTopK > vectorTopK + lexicalTopK || !Number.isFinite(minSimilarity) || minSimilarity < -1 || minSimilarity > 1) throw new Error('RAG search options are invalid.')
   if (config.ragQueryRewriteEnabled !== undefined && !['true', 'false'].includes(config.ragQueryRewriteEnabled)) throw new Error('RAG rewrite setting must be true or false.')
   return {
