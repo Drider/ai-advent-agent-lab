@@ -12,6 +12,7 @@
     "rag:index": "node --env-file-if-exists=.env scripts/rag-index.ts index",
     "rag:migrate": "node --env-file-if-exists=.env scripts/rag-index.ts migrate",
     "rag:evaluate": "node --env-file-if-exists=.env scripts/rag-evaluate.ts",
+    "rag:compare-day21": "node --env-file-if-exists=.env scripts/rag-compare-day21.ts",
     "rag:inspect": "node --env-file-if-exists=.env scripts/rag-index.ts inspect",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",

@@ -44,6 +44,32 @@ it('embeds the rewritten query while preserving the original question', async ()
   expect(inputs).toEqual(['sumUsage inputTokens missing'])
 })
 
+it('allows a vector-only baseline without the similarity filter', async () => {
+  temporary = await mkdtemp(join(tmpdir(), 'rag-vector-baseline-'))
+  const path = join(temporary, 'index.sqlite')
+  createRagFixture(path)
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ data: [{ index: 0, embedding: [1, 0] }] }), { status: 200 })))
+  const config = resolveRagConfig({ ragDatabasePath: path, ragEmbeddingBaseUrl: fixtureProfile.endpoint, ragEmbeddingModel: fixtureProfile.model, ragEmbeddingApiKey: 'test', ragFinalTopK: '2', ragMinSimilarity: '0.5' })
+  const raw = await retrieveRagContext({ query: 'example', config, strategy: 'vector', applyFilter: false })
+  const filtered = await retrieveRagContext({ query: 'example', config, strategy: 'vector' })
+  expect(raw.rankedChunks.map(row => row.chunk.chunkId)).toEqual(['usage-chunk', 'error-chunk'])
+  expect(filtered.rankedChunks.map(row => row.chunk.chunkId)).toEqual(['usage-chunk'])
+})
+
+it('reuses a matching precomputed query embedding', async () => {
+  temporary = await mkdtemp(join(tmpdir(), 'rag-precomputed-'))
+  const path = join(temporary, 'index.sqlite')
+  createRagFixture(path)
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  const config = resolveRagConfig({ ragDatabasePath: path, ragEmbeddingBaseUrl: fixtureProfile.endpoint, ragEmbeddingModel: fixtureProfile.model, ragEmbeddingApiKey: 'test' })
+  const result = await retrieveRagContext({ query: 'original', config, strategy: 'vector', searchQueryOverride: 'rewritten', precomputedEmbedding: { query: 'rewritten', vector: [1, 0] } })
+  expect(result.searchQuery).toBe('rewritten')
+  expect(result.rankedChunks[0]?.chunk.chunkId).toBe('usage-chunk')
+  expect(fetch).not.toHaveBeenCalled()
+  await expect(retrieveRagContext({ query: 'original', config, strategy: 'vector', precomputedEmbedding: { query: 'different', vector: [1, 0] } })).rejects.toThrow('does not match')
+})
+
 it('does not spend a rewrite call when the index is missing', async () => {
   const generate = vi.fn(() => { throw new Error('unexpected rewrite') })
   const model = new MockLanguageModelV3({ doGenerate: generate })

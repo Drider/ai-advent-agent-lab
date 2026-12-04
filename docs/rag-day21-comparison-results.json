@@ -1,0 +1,3331 @@
+{
+  "version": 2,
+  "status": "complete",
+  "createdAt": "2026-12-04T20:23:52.698Z",
+  "questionsPath": "examples/rag-day21-benchmark.json",
+  "pairId": "df4cbf8f-c23d-4c21-a65e-424b9e315777",
+  "buildIds": {
+    "fixed": "575c335d-cf80-48b7-b655-d419c45d0fbd",
+    "structure": "3780cacf-499a-4bb0-869d-1f94ad9d0fad"
+  },
+  "config": {
+    "vectorTopK": 20,
+    "lexicalTopK": 20,
+    "candidateTopK": 40,
+    "finalTopK": 5,
+    "minSimilarity": 0.35,
+    "rewriteEnabled": true
+  },
+  "runs": [
+    {
+      "id": 1,
+      "question": "Какие три слоя памяти есть у агента и какова область действия каждого?",
+      "rewrite": {
+        "originalQuery": "Какие три слоя памяти есть у агента и какова область действия каждого?",
+        "searchQuery": "три слоя памяти агента и область действия каждого",
+        "applied": true,
+        "durationMs": 1055,
+        "usage": {
+          "inputTokens": 93,
+          "outputTokens": 108,
+          "totalTokens": 201
+        }
+      },
+      "results": [
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector",
+          "searchQuery": "Какие три слоя памяти есть у агента и какова область действия каждого?",
+          "rankedIds": [
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815",
+            "45b38d0b681baa66117953df3c420f92844aacf4c59636277c04bf8bfd72efe7",
+            "5ace29bfe61bd9e07c0fe16adf01d254e9fd53572d035dc320451f793bd5f03e",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31"
+          ],
+          "promptSourceIds": [
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815",
+            "45b38d0b681baa66117953df3c420f92844aacf4c59636277c04bf8bfd72efe7",
+            "5ace29bfe61bd9e07c0fe16adf01d254e9fd53572d035dc320451f793bd5f03e",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4182,
+            "totalChars": 5382
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4182,
+            "totalChars": 5382
+          },
+          "retrievalMs": 168,
+          "embeddingDurationMs": 3942,
+          "durationMs": 4110,
+          "embeddingInputTokens": 21
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector_filter",
+          "searchQuery": "Какие три слоя памяти есть у агента и какова область действия каждого?",
+          "rankedIds": [
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815",
+            "45b38d0b681baa66117953df3c420f92844aacf4c59636277c04bf8bfd72efe7",
+            "5ace29bfe61bd9e07c0fe16adf01d254e9fd53572d035dc320451f793bd5f03e",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31"
+          ],
+          "promptSourceIds": [
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815",
+            "45b38d0b681baa66117953df3c420f92844aacf4c59636277c04bf8bfd72efe7",
+            "5ace29bfe61bd9e07c0fe16adf01d254e9fd53572d035dc320451f793bd5f03e",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4182,
+            "totalChars": 5382
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4182,
+            "totalChars": 5382
+          },
+          "retrievalMs": 162,
+          "embeddingDurationMs": 3942,
+          "durationMs": 4104,
+          "embeddingInputTokens": 21
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "hybrid",
+          "searchQuery": "Какие три слоя памяти есть у агента и какова область действия каждого?",
+          "rankedIds": [
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31",
+            "5ace29bfe61bd9e07c0fe16adf01d254e9fd53572d035dc320451f793bd5f03e",
+            "1fcec3e2a8e9b6a5124e0141aa2f7963471a285ce4d068cea5e2f8efc2046ee1",
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a"
+          ],
+          "promptSourceIds": [
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31",
+            "5ace29bfe61bd9e07c0fe16adf01d254e9fd53572d035dc320451f793bd5f03e",
+            "1fcec3e2a8e9b6a5124e0141aa2f7963471a285ce4d068cea5e2f8efc2046ee1"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 139,
+          "embeddingDurationMs": 3942,
+          "durationMs": 4081,
+          "embeddingInputTokens": 21
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "rewrite",
+          "searchQuery": "три слоя памяти агента и область действия каждого",
+          "rankedIds": [
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31",
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a",
+            "727da2ef0fecdcbe4b8329cd74563421abde35186df11293fe4240271a684e90",
+            "5ace29bfe61bd9e07c0fe16adf01d254e9fd53572d035dc320451f793bd5f03e"
+          ],
+          "promptSourceIds": [
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31",
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a",
+            "727da2ef0fecdcbe4b8329cd74563421abde35186df11293fe4240271a684e90"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 115,
+          "embeddingDurationMs": 4672,
+          "durationMs": 5842,
+          "embeddingInputTokens": 14
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector",
+          "searchQuery": "Какие три слоя памяти есть у агента и какова область действия каждого?",
+          "rankedIds": [
+            "d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b",
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365"
+          ],
+          "promptSourceIds": [
+            "d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b",
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365"
+          ],
+          "ranking": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3313,
+            "totalChars": 4333
+          },
+          "prompt": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3313,
+            "totalChars": 4333
+          },
+          "retrievalMs": 190,
+          "embeddingDurationMs": 3942,
+          "durationMs": 4132,
+          "embeddingInputTokens": 21
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector_filter",
+          "searchQuery": "Какие три слоя памяти есть у агента и какова область действия каждого?",
+          "rankedIds": [
+            "d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b",
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365"
+          ],
+          "promptSourceIds": [
+            "d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b",
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365"
+          ],
+          "ranking": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3313,
+            "totalChars": 4333
+          },
+          "prompt": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3313,
+            "totalChars": 4333
+          },
+          "retrievalMs": 193,
+          "embeddingDurationMs": 3942,
+          "durationMs": 4135,
+          "embeddingInputTokens": 21
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "hybrid",
+          "searchQuery": "Какие три слоя памяти есть у агента и какова область действия каждого?",
+          "rankedIds": [
+            "d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b",
+            "31032b6cbefb6e0aa0f5e524525a4a7f98e8e6a7f59338ca39dd918c03e7985c",
+            "79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf"
+          ],
+          "promptSourceIds": [
+            "d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b",
+            "31032b6cbefb6e0aa0f5e524525a4a7f98e8e6a7f59338ca39dd918c03e7985c",
+            "79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf"
+          ],
+          "ranking": {
+            "firstRelevantRank": 5,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 2645,
+            "totalChars": 3665
+          },
+          "prompt": {
+            "firstRelevantRank": 5,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 2645,
+            "totalChars": 3665
+          },
+          "retrievalMs": 146,
+          "embeddingDurationMs": 3942,
+          "durationMs": 4088,
+          "embeddingInputTokens": 21
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "rewrite",
+          "searchQuery": "три слоя памяти агента и область действия каждого",
+          "rankedIds": [
+            "d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "31032b6cbefb6e0aa0f5e524525a4a7f98e8e6a7f59338ca39dd918c03e7985c",
+            "bafc9a33f79497eb2593b4848b5da22994eeb161121e1109bbcfa11e89f59513",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf"
+          ],
+          "promptSourceIds": [
+            "d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "31032b6cbefb6e0aa0f5e524525a4a7f98e8e6a7f59338ca39dd918c03e7985c",
+            "bafc9a33f79497eb2593b4848b5da22994eeb161121e1109bbcfa11e89f59513",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf"
+          ],
+          "ranking": {
+            "firstRelevantRank": 5,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3030,
+            "totalChars": 4050
+          },
+          "prompt": {
+            "firstRelevantRank": 5,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3030,
+            "totalChars": 4050
+          },
+          "retrievalMs": 147,
+          "embeddingDurationMs": 4672,
+          "durationMs": 5874,
+          "embeddingInputTokens": 14
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "question": "Удаляются ли старые сообщения после сжатия контекста?",
+      "rewrite": {
+        "originalQuery": "Удаляются ли старые сообщения после сжатия контекста?",
+        "searchQuery": "удаляются ли старые сообщения после сжатия контекста",
+        "applied": true,
+        "durationMs": 2267,
+        "usage": {
+          "inputTokens": 93,
+          "outputTokens": 167,
+          "totalTokens": 260
+        }
+      },
+      "results": [
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector",
+          "searchQuery": "Удаляются ли старые сообщения после сжатия контекста?",
+          "rankedIds": [
+            "d84f5dd66733211e86c0cd05549aa8f1877fea12efcb6fcd639a0731e6dfaef8",
+            "510bf5145a1fedd031509336b9d8f0ad8c806468f6cecf242ef9b5b69863600d",
+            "c0dec0280fad43c91cca5c0b29d2194b2670c44040335a50ac3f0f210bdf7dab",
+            "a7829c2f7bacb4065016982928479d9d50d8fed9d552add6f70d68050391f2ae",
+            "db38c8b945ffee60ed1a7fdf8a1eb2aa6a757d987c9d2e276b26b219f81abafb"
+          ],
+          "promptSourceIds": [
+            "d84f5dd66733211e86c0cd05549aa8f1877fea12efcb6fcd639a0731e6dfaef8",
+            "510bf5145a1fedd031509336b9d8f0ad8c806468f6cecf242ef9b5b69863600d",
+            "c0dec0280fad43c91cca5c0b29d2194b2670c44040335a50ac3f0f210bdf7dab",
+            "a7829c2f7bacb4065016982928479d9d50d8fed9d552add6f70d68050391f2ae"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 2,
+            "noiseChars": 2400,
+            "totalChars": 4800
+          },
+          "retrievalMs": 177,
+          "embeddingDurationMs": 5968,
+          "durationMs": 6145,
+          "embeddingInputTokens": 19
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector_filter",
+          "searchQuery": "Удаляются ли старые сообщения после сжатия контекста?",
+          "rankedIds": [
+            "d84f5dd66733211e86c0cd05549aa8f1877fea12efcb6fcd639a0731e6dfaef8",
+            "510bf5145a1fedd031509336b9d8f0ad8c806468f6cecf242ef9b5b69863600d",
+            "c0dec0280fad43c91cca5c0b29d2194b2670c44040335a50ac3f0f210bdf7dab",
+            "a7829c2f7bacb4065016982928479d9d50d8fed9d552add6f70d68050391f2ae",
+            "db38c8b945ffee60ed1a7fdf8a1eb2aa6a757d987c9d2e276b26b219f81abafb"
+          ],
+          "promptSourceIds": [
+            "d84f5dd66733211e86c0cd05549aa8f1877fea12efcb6fcd639a0731e6dfaef8",
+            "510bf5145a1fedd031509336b9d8f0ad8c806468f6cecf242ef9b5b69863600d",
+            "c0dec0280fad43c91cca5c0b29d2194b2670c44040335a50ac3f0f210bdf7dab",
+            "a7829c2f7bacb4065016982928479d9d50d8fed9d552add6f70d68050391f2ae"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 2,
+            "noiseChars": 2400,
+            "totalChars": 4800
+          },
+          "retrievalMs": 163,
+          "embeddingDurationMs": 5968,
+          "durationMs": 6131,
+          "embeddingInputTokens": 19
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "hybrid",
+          "searchQuery": "Удаляются ли старые сообщения после сжатия контекста?",
+          "rankedIds": [
+            "db38c8b945ffee60ed1a7fdf8a1eb2aa6a757d987c9d2e276b26b219f81abafb",
+            "c0dec0280fad43c91cca5c0b29d2194b2670c44040335a50ac3f0f210bdf7dab",
+            "510bf5145a1fedd031509336b9d8f0ad8c806468f6cecf242ef9b5b69863600d",
+            "5d12d576572bb93ff5e4ece0a2a38b0b1afff74998be7be50c903cbfc61818ba",
+            "d84f5dd66733211e86c0cd05549aa8f1877fea12efcb6fcd639a0731e6dfaef8"
+          ],
+          "promptSourceIds": [
+            "db38c8b945ffee60ed1a7fdf8a1eb2aa6a757d987c9d2e276b26b219f81abafb",
+            "c0dec0280fad43c91cca5c0b29d2194b2670c44040335a50ac3f0f210bdf7dab",
+            "510bf5145a1fedd031509336b9d8f0ad8c806468f6cecf242ef9b5b69863600d",
+            "5d12d576572bb93ff5e4ece0a2a38b0b1afff74998be7be50c903cbfc61818ba"
+          ],
+          "ranking": {
+            "firstRelevantRank": 5,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 4800
+          },
+          "retrievalMs": 140,
+          "embeddingDurationMs": 5968,
+          "durationMs": 6108,
+          "embeddingInputTokens": 19
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "rewrite",
+          "searchQuery": "удаляются ли старые сообщения после сжатия контекста",
+          "rankedIds": [
+            "db38c8b945ffee60ed1a7fdf8a1eb2aa6a757d987c9d2e276b26b219f81abafb",
+            "c0dec0280fad43c91cca5c0b29d2194b2670c44040335a50ac3f0f210bdf7dab",
+            "510bf5145a1fedd031509336b9d8f0ad8c806468f6cecf242ef9b5b69863600d",
+            "5d12d576572bb93ff5e4ece0a2a38b0b1afff74998be7be50c903cbfc61818ba",
+            "d84f5dd66733211e86c0cd05549aa8f1877fea12efcb6fcd639a0731e6dfaef8"
+          ],
+          "promptSourceIds": [
+            "db38c8b945ffee60ed1a7fdf8a1eb2aa6a757d987c9d2e276b26b219f81abafb",
+            "c0dec0280fad43c91cca5c0b29d2194b2670c44040335a50ac3f0f210bdf7dab",
+            "510bf5145a1fedd031509336b9d8f0ad8c806468f6cecf242ef9b5b69863600d",
+            "5d12d576572bb93ff5e4ece0a2a38b0b1afff74998be7be50c903cbfc61818ba"
+          ],
+          "ranking": {
+            "firstRelevantRank": 5,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 4800
+          },
+          "retrievalMs": 127,
+          "embeddingDurationMs": 741,
+          "durationMs": 3135,
+          "embeddingInputTokens": 18
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector",
+          "searchQuery": "Удаляются ли старые сообщения после сжатия контекста?",
+          "rankedIds": [
+            "37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc",
+            "3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9",
+            "00b21105f1d8420d95c3f3486517d36221a804fe09973d8fb23018ca80ec8477",
+            "e3e5dc8ba520de0f2ebb7ae3ae4f40b17d5aa2dd68e4cd5a0358420c320389b4",
+            "79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365"
+          ],
+          "promptSourceIds": [
+            "37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc",
+            "3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9",
+            "00b21105f1d8420d95c3f3486517d36221a804fe09973d8fb23018ca80ec8477",
+            "e3e5dc8ba520de0f2ebb7ae3ae4f40b17d5aa2dd68e4cd5a0358420c320389b4",
+            "79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4003,
+            "totalChars": 5083
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4003,
+            "totalChars": 5083
+          },
+          "retrievalMs": 148,
+          "embeddingDurationMs": 5968,
+          "durationMs": 6116,
+          "embeddingInputTokens": 19
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector_filter",
+          "searchQuery": "Удаляются ли старые сообщения после сжатия контекста?",
+          "rankedIds": [
+            "37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc",
+            "3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9",
+            "00b21105f1d8420d95c3f3486517d36221a804fe09973d8fb23018ca80ec8477",
+            "e3e5dc8ba520de0f2ebb7ae3ae4f40b17d5aa2dd68e4cd5a0358420c320389b4",
+            "79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365"
+          ],
+          "promptSourceIds": [
+            "37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc",
+            "3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9",
+            "00b21105f1d8420d95c3f3486517d36221a804fe09973d8fb23018ca80ec8477",
+            "e3e5dc8ba520de0f2ebb7ae3ae4f40b17d5aa2dd68e4cd5a0358420c320389b4",
+            "79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4003,
+            "totalChars": 5083
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4003,
+            "totalChars": 5083
+          },
+          "retrievalMs": 143,
+          "embeddingDurationMs": 5968,
+          "durationMs": 6111,
+          "embeddingInputTokens": 19
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "hybrid",
+          "searchQuery": "Удаляются ли старые сообщения после сжатия контекста?",
+          "rankedIds": [
+            "3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9",
+            "7e7f18a2aad62f53df3375556cfc4bd714f7678c5824a0e2bd038d9a40343ab6",
+            "37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc",
+            "e3e5dc8ba520de0f2ebb7ae3ae4f40b17d5aa2dd68e4cd5a0358420c320389b4",
+            "d2e845e8618147a78a44a69917ec5bdca6330713957e407898246f975c61b63b"
+          ],
+          "promptSourceIds": [
+            "3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9",
+            "7e7f18a2aad62f53df3375556cfc4bd714f7678c5824a0e2bd038d9a40343ab6",
+            "37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc",
+            "e3e5dc8ba520de0f2ebb7ae3ae4f40b17d5aa2dd68e4cd5a0358420c320389b4"
+          ],
+          "ranking": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4509,
+            "totalChars": 5589
+          },
+          "prompt": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3341,
+            "totalChars": 4421
+          },
+          "retrievalMs": 132,
+          "embeddingDurationMs": 5968,
+          "durationMs": 6100,
+          "embeddingInputTokens": 19
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "rewrite",
+          "searchQuery": "удаляются ли старые сообщения после сжатия контекста",
+          "rankedIds": [
+            "3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9",
+            "7e7f18a2aad62f53df3375556cfc4bd714f7678c5824a0e2bd038d9a40343ab6",
+            "37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc",
+            "e3e5dc8ba520de0f2ebb7ae3ae4f40b17d5aa2dd68e4cd5a0358420c320389b4",
+            "d2e845e8618147a78a44a69917ec5bdca6330713957e407898246f975c61b63b"
+          ],
+          "promptSourceIds": [
+            "3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9",
+            "7e7f18a2aad62f53df3375556cfc4bd714f7678c5824a0e2bd038d9a40343ab6",
+            "37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc",
+            "e3e5dc8ba520de0f2ebb7ae3ae4f40b17d5aa2dd68e4cd5a0358420c320389b4"
+          ],
+          "ranking": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4509,
+            "totalChars": 5589
+          },
+          "prompt": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3341,
+            "totalChars": 4421
+          },
+          "retrievalMs": 121,
+          "embeddingDurationMs": 741,
+          "durationMs": 3129,
+          "embeddingInputTokens": 18
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "question": "Можно ли продолжить прерванный ход, если неизвестно, выполнился ли инструмент с побочным эффектом?",
+      "rewrite": {
+        "originalQuery": "Можно ли продолжить прерванный ход, если неизвестно, выполнился ли инструмент с побочным эффектом?",
+        "searchQuery": "продолжить прерванный ход если неизвестно выполнился ли инструмент с побочным эффектом",
+        "applied": true,
+        "durationMs": 1266,
+        "usage": {
+          "inputTokens": 106,
+          "outputTokens": 243,
+          "totalTokens": 349
+        }
+      },
+      "results": [
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector",
+          "searchQuery": "Можно ли продолжить прерванный ход, если неизвестно, выполнился ли инструмент с побочным эффектом?",
+          "rankedIds": [
+            "76360f15de005126cca8fb2a27118ab2016d50d3aa17b74c2b86e514feef5826",
+            "d759b8e9085c1d3a4393b31d6aa26a4b0181d33c8ce3c132ebc41fd75f36329a",
+            "ac49b0b977128a5bf1f852001ac1a1b14d0ec16524036f398a03f5843014b1d2",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "20851618eea62ecb16b5c408218e98bc5ef3be91c0d5206d5c318a0cf8e47aa3"
+          ],
+          "promptSourceIds": [
+            "76360f15de005126cca8fb2a27118ab2016d50d3aa17b74c2b86e514feef5826",
+            "d759b8e9085c1d3a4393b31d6aa26a4b0181d33c8ce3c132ebc41fd75f36329a",
+            "ac49b0b977128a5bf1f852001ac1a1b14d0ec16524036f398a03f5843014b1d2",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 178,
+          "embeddingDurationMs": 1546,
+          "durationMs": 1724,
+          "embeddingInputTokens": 36
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector_filter",
+          "searchQuery": "Можно ли продолжить прерванный ход, если неизвестно, выполнился ли инструмент с побочным эффектом?",
+          "rankedIds": [
+            "76360f15de005126cca8fb2a27118ab2016d50d3aa17b74c2b86e514feef5826",
+            "d759b8e9085c1d3a4393b31d6aa26a4b0181d33c8ce3c132ebc41fd75f36329a",
+            "ac49b0b977128a5bf1f852001ac1a1b14d0ec16524036f398a03f5843014b1d2",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "20851618eea62ecb16b5c408218e98bc5ef3be91c0d5206d5c318a0cf8e47aa3"
+          ],
+          "promptSourceIds": [
+            "76360f15de005126cca8fb2a27118ab2016d50d3aa17b74c2b86e514feef5826",
+            "d759b8e9085c1d3a4393b31d6aa26a4b0181d33c8ce3c132ebc41fd75f36329a",
+            "ac49b0b977128a5bf1f852001ac1a1b14d0ec16524036f398a03f5843014b1d2",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 165,
+          "embeddingDurationMs": 1546,
+          "durationMs": 1711,
+          "embeddingInputTokens": 36
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "hybrid",
+          "searchQuery": "Можно ли продолжить прерванный ход, если неизвестно, выполнился ли инструмент с побочным эффектом?",
+          "rankedIds": [
+            "76360f15de005126cca8fb2a27118ab2016d50d3aa17b74c2b86e514feef5826",
+            "ac49b0b977128a5bf1f852001ac1a1b14d0ec16524036f398a03f5843014b1d2",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "1f72a516242fb334be93f7685cb2a5a1c9bdb667c003a480342abc124698b02d",
+            "9b8328598f119907199ae0dc0a58e740f87406ff78fb02462b305ef3a0a9e739"
+          ],
+          "promptSourceIds": [
+            "76360f15de005126cca8fb2a27118ab2016d50d3aa17b74c2b86e514feef5826",
+            "ac49b0b977128a5bf1f852001ac1a1b14d0ec16524036f398a03f5843014b1d2",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "1f72a516242fb334be93f7685cb2a5a1c9bdb667c003a480342abc124698b02d"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 131,
+          "embeddingDurationMs": 1546,
+          "durationMs": 1677,
+          "embeddingInputTokens": 36
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "rewrite",
+          "searchQuery": "продолжить прерванный ход если неизвестно выполнился ли инструмент с побочным эффектом",
+          "rankedIds": [
+            "76360f15de005126cca8fb2a27118ab2016d50d3aa17b74c2b86e514feef5826",
+            "ac49b0b977128a5bf1f852001ac1a1b14d0ec16524036f398a03f5843014b1d2",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31",
+            "9b8328598f119907199ae0dc0a58e740f87406ff78fb02462b305ef3a0a9e739"
+          ],
+          "promptSourceIds": [
+            "76360f15de005126cca8fb2a27118ab2016d50d3aa17b74c2b86e514feef5826",
+            "ac49b0b977128a5bf1f852001ac1a1b14d0ec16524036f398a03f5843014b1d2",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 121,
+          "embeddingDurationMs": 4219,
+          "durationMs": 5606,
+          "embeddingInputTokens": 31
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector",
+          "searchQuery": "Можно ли продолжить прерванный ход, если неизвестно, выполнился ли инструмент с побочным эффектом?",
+          "rankedIds": [
+            "3e6f16a040b23037f6796153b142eadfcc5cabc86cfabffd55a3ab757bc9bad5",
+            "a55c6004ce20fd8639effb8816e34b7cb87dc850e614d34021aff17899cc8fe8",
+            "fb01aa3a50fb1903a9a6c9a9f88f5de3de4910b4516b3b3f8cf003c0b9a50946",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+            "12de2dc1a366388ee7cdbbdf9f69f401b7bdcc1b920e468d7be4833d5b269752"
+          ],
+          "promptSourceIds": [
+            "3e6f16a040b23037f6796153b142eadfcc5cabc86cfabffd55a3ab757bc9bad5",
+            "a55c6004ce20fd8639effb8816e34b7cb87dc850e614d34021aff17899cc8fe8",
+            "fb01aa3a50fb1903a9a6c9a9f88f5de3de4910b4516b3b3f8cf003c0b9a50946",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+            "12de2dc1a366388ee7cdbbdf9f69f401b7bdcc1b920e468d7be4833d5b269752"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 2285,
+            "totalChars": 3460
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 2285,
+            "totalChars": 3460
+          },
+          "retrievalMs": 207,
+          "embeddingDurationMs": 1546,
+          "durationMs": 1753,
+          "embeddingInputTokens": 36
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector_filter",
+          "searchQuery": "Можно ли продолжить прерванный ход, если неизвестно, выполнился ли инструмент с побочным эффектом?",
+          "rankedIds": [
+            "3e6f16a040b23037f6796153b142eadfcc5cabc86cfabffd55a3ab757bc9bad5",
+            "a55c6004ce20fd8639effb8816e34b7cb87dc850e614d34021aff17899cc8fe8",
+            "fb01aa3a50fb1903a9a6c9a9f88f5de3de4910b4516b3b3f8cf003c0b9a50946",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+            "12de2dc1a366388ee7cdbbdf9f69f401b7bdcc1b920e468d7be4833d5b269752"
+          ],
+          "promptSourceIds": [
+            "3e6f16a040b23037f6796153b142eadfcc5cabc86cfabffd55a3ab757bc9bad5",
+            "a55c6004ce20fd8639effb8816e34b7cb87dc850e614d34021aff17899cc8fe8",
+            "fb01aa3a50fb1903a9a6c9a9f88f5de3de4910b4516b3b3f8cf003c0b9a50946",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+            "12de2dc1a366388ee7cdbbdf9f69f401b7bdcc1b920e468d7be4833d5b269752"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 2285,
+            "totalChars": 3460
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 2285,
+            "totalChars": 3460
+          },
+          "retrievalMs": 198,
+          "embeddingDurationMs": 1546,
+          "durationMs": 1744,
+          "embeddingInputTokens": 36
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "hybrid",
+          "searchQuery": "Можно ли продолжить прерванный ход, если неизвестно, выполнился ли инструмент с побочным эффектом?",
+          "rankedIds": [
+            "3e6f16a040b23037f6796153b142eadfcc5cabc86cfabffd55a3ab757bc9bad5",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "6bf383134d6e5f8370d7aef05d0e2125728b0b7961d4f8bcdcd6ceb37bce3d86",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "ce363ce8422e42088288df160c4c9ad688aa4e140eaa036bb4cb914e6933bb91"
+          ],
+          "promptSourceIds": [
+            "3e6f16a040b23037f6796153b142eadfcc5cabc86cfabffd55a3ab757bc9bad5",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "6bf383134d6e5f8370d7aef05d0e2125728b0b7961d4f8bcdcd6ceb37bce3d86",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4487,
+            "totalChars": 5662
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3422,
+            "totalChars": 4597
+          },
+          "retrievalMs": 147,
+          "embeddingDurationMs": 1546,
+          "durationMs": 1693,
+          "embeddingInputTokens": 36
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "rewrite",
+          "searchQuery": "продолжить прерванный ход если неизвестно выполнился ли инструмент с побочным эффектом",
+          "rankedIds": [
+            "3e6f16a040b23037f6796153b142eadfcc5cabc86cfabffd55a3ab757bc9bad5",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "6bf383134d6e5f8370d7aef05d0e2125728b0b7961d4f8bcdcd6ceb37bce3d86",
+            "a55c6004ce20fd8639effb8816e34b7cb87dc850e614d34021aff17899cc8fe8",
+            "fb01aa3a50fb1903a9a6c9a9f88f5de3de4910b4516b3b3f8cf003c0b9a50946"
+          ],
+          "promptSourceIds": [
+            "3e6f16a040b23037f6796153b142eadfcc5cabc86cfabffd55a3ab757bc9bad5",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "6bf383134d6e5f8370d7aef05d0e2125728b0b7961d4f8bcdcd6ceb37bce3d86",
+            "a55c6004ce20fd8639effb8816e34b7cb87dc850e614d34021aff17899cc8fe8",
+            "fb01aa3a50fb1903a9a6c9a9f88f5de3de4910b4516b3b3f8cf003c0b9a50946"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3332,
+            "totalChars": 4507
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3332,
+            "totalChars": 4507
+          },
+          "retrievalMs": 150,
+          "embeddingDurationMs": 4219,
+          "durationMs": 5635,
+          "embeddingInputTokens": 31
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "question": "Что произойдёт с MCP-пайплайном, если поиск не найдёт документов?",
+      "rewrite": {
+        "originalQuery": "Что произойдёт с MCP-пайплайном, если поиск не найдёт документов?",
+        "searchQuery": "MCP-пайплайн при отсутствии найденных документов: что произойдёт",
+        "applied": true,
+        "durationMs": 1196,
+        "usage": {
+          "inputTokens": 100,
+          "outputTokens": 211,
+          "totalTokens": 311
+        }
+      },
+      "results": [
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector",
+          "searchQuery": "Что произойдёт с MCP-пайплайном, если поиск не найдёт документов?",
+          "rankedIds": [
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "ee8dcb143ed97464df8bfc5c5188f5fd50499a940e7cbd7fcb6c38e6956cda5f",
+            "9b8328598f119907199ae0dc0a58e740f87406ff78fb02462b305ef3a0a9e739",
+            "0fe0df14b3b741a46f1faa77450b13405249221e577484aef04f84784aaaed38",
+            "97530744d4c4dd2bad7b021182ce3ae558e65913dffc0b55bc187f9086509d36"
+          ],
+          "promptSourceIds": [
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "ee8dcb143ed97464df8bfc5c5188f5fd50499a940e7cbd7fcb6c38e6956cda5f",
+            "9b8328598f119907199ae0dc0a58e740f87406ff78fb02462b305ef3a0a9e739",
+            "0fe0df14b3b741a46f1faa77450b13405249221e577484aef04f84784aaaed38"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 2,
+            "noiseChars": 2400,
+            "totalChars": 4800
+          },
+          "retrievalMs": 165,
+          "embeddingDurationMs": 3284,
+          "durationMs": 3449,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector_filter",
+          "searchQuery": "Что произойдёт с MCP-пайплайном, если поиск не найдёт документов?",
+          "rankedIds": [
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "ee8dcb143ed97464df8bfc5c5188f5fd50499a940e7cbd7fcb6c38e6956cda5f",
+            "9b8328598f119907199ae0dc0a58e740f87406ff78fb02462b305ef3a0a9e739",
+            "0fe0df14b3b741a46f1faa77450b13405249221e577484aef04f84784aaaed38",
+            "97530744d4c4dd2bad7b021182ce3ae558e65913dffc0b55bc187f9086509d36"
+          ],
+          "promptSourceIds": [
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "ee8dcb143ed97464df8bfc5c5188f5fd50499a940e7cbd7fcb6c38e6956cda5f",
+            "9b8328598f119907199ae0dc0a58e740f87406ff78fb02462b305ef3a0a9e739",
+            "0fe0df14b3b741a46f1faa77450b13405249221e577484aef04f84784aaaed38"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 2,
+            "noiseChars": 2400,
+            "totalChars": 4800
+          },
+          "retrievalMs": 149,
+          "embeddingDurationMs": 3284,
+          "durationMs": 3433,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "hybrid",
+          "searchQuery": "Что произойдёт с MCP-пайплайном, если поиск не найдёт документов?",
+          "rankedIds": [
+            "ee8dcb143ed97464df8bfc5c5188f5fd50499a940e7cbd7fcb6c38e6956cda5f",
+            "0fe0df14b3b741a46f1faa77450b13405249221e577484aef04f84784aaaed38",
+            "21ebbb6d5b6933073ae9c36348c4c9fda08bf923e998125e23351a34698ea445",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "a2660e758026bc662ec419d43a6bee07d72d67cc574bf05cbfc8994156ec9afd"
+          ],
+          "promptSourceIds": [
+            "ee8dcb143ed97464df8bfc5c5188f5fd50499a940e7cbd7fcb6c38e6956cda5f",
+            "0fe0df14b3b741a46f1faa77450b13405249221e577484aef04f84784aaaed38",
+            "21ebbb6d5b6933073ae9c36348c4c9fda08bf923e998125e23351a34698ea445",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981",
+            "a2660e758026bc662ec419d43a6bee07d72d67cc574bf05cbfc8994156ec9afd"
+          ],
+          "ranking": {
+            "firstRelevantRank": 4,
+            "fullyCovered": false,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4307,
+            "totalChars": 5507
+          },
+          "prompt": {
+            "firstRelevantRank": 4,
+            "fullyCovered": false,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4307,
+            "totalChars": 5507
+          },
+          "retrievalMs": 117,
+          "embeddingDurationMs": 3284,
+          "durationMs": 3401,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "rewrite",
+          "searchQuery": "MCP-пайплайн при отсутствии найденных документов: что произойдёт",
+          "rankedIds": [
+            "0fe0df14b3b741a46f1faa77450b13405249221e577484aef04f84784aaaed38",
+            "ee8dcb143ed97464df8bfc5c5188f5fd50499a940e7cbd7fcb6c38e6956cda5f",
+            "21ebbb6d5b6933073ae9c36348c4c9fda08bf923e998125e23351a34698ea445",
+            "a2660e758026bc662ec419d43a6bee07d72d67cc574bf05cbfc8994156ec9afd",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981"
+          ],
+          "promptSourceIds": [
+            "0fe0df14b3b741a46f1faa77450b13405249221e577484aef04f84784aaaed38",
+            "ee8dcb143ed97464df8bfc5c5188f5fd50499a940e7cbd7fcb6c38e6956cda5f",
+            "21ebbb6d5b6933073ae9c36348c4c9fda08bf923e998125e23351a34698ea445",
+            "a2660e758026bc662ec419d43a6bee07d72d67cc574bf05cbfc8994156ec9afd",
+            "d72e2122a78020583bde39052514e89a68892b5d89a1dde24503f42d2f218981"
+          ],
+          "ranking": {
+            "firstRelevantRank": 5,
+            "fullyCovered": false,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4307,
+            "totalChars": 5507
+          },
+          "prompt": {
+            "firstRelevantRank": 5,
+            "fullyCovered": false,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4307,
+            "totalChars": 5507
+          },
+          "retrievalMs": 118,
+          "embeddingDurationMs": 1756,
+          "durationMs": 3070,
+          "embeddingInputTokens": 22
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector",
+          "searchQuery": "Что произойдёт с MCP-пайплайном, если поиск не найдёт документов?",
+          "rankedIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+            "9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398",
+            "f2b4ff11dac144e8f6f3a3b7d5c6eff547c946f017967f29e4bd17cd3cdb0b76"
+          ],
+          "promptSourceIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+            "9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398",
+            "f2b4ff11dac144e8f6f3a3b7d5c6eff547c946f017967f29e4bd17cd3cdb0b76"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3344,
+            "totalChars": 4518
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3344,
+            "totalChars": 4518
+          },
+          "retrievalMs": 144,
+          "embeddingDurationMs": 3284,
+          "durationMs": 3428,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector_filter",
+          "searchQuery": "Что произойдёт с MCP-пайплайном, если поиск не найдёт документов?",
+          "rankedIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+            "9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398",
+            "f2b4ff11dac144e8f6f3a3b7d5c6eff547c946f017967f29e4bd17cd3cdb0b76"
+          ],
+          "promptSourceIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+            "9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398",
+            "f2b4ff11dac144e8f6f3a3b7d5c6eff547c946f017967f29e4bd17cd3cdb0b76"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3344,
+            "totalChars": 4518
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3344,
+            "totalChars": 4518
+          },
+          "retrievalMs": 140,
+          "embeddingDurationMs": 3284,
+          "durationMs": 3424,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "hybrid",
+          "searchQuery": "Что произойдёт с MCP-пайплайном, если поиск не найдёт документов?",
+          "rankedIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "d98ef84f5b650815571ca7bfefb2e3a1c9075a04c350d32fe2af093dd9cff824",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+            "6a3a26c65b61772d18d378164395ddbf85285b7d6e5fa705390157c36bb8c238"
+          ],
+          "promptSourceIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "d98ef84f5b650815571ca7bfefb2e3a1c9075a04c350d32fe2af093dd9cff824",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+            "6a3a26c65b61772d18d378164395ddbf85285b7d6e5fa705390157c36bb8c238"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 2483,
+            "totalChars": 3657
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 2483,
+            "totalChars": 3657
+          },
+          "retrievalMs": 142,
+          "embeddingDurationMs": 3284,
+          "durationMs": 3426,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "rewrite",
+          "searchQuery": "MCP-пайплайн при отсутствии найденных документов: что произойдёт",
+          "rankedIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "d98ef84f5b650815571ca7bfefb2e3a1c9075a04c350d32fe2af093dd9cff824",
+            "6a3a26c65b61772d18d378164395ddbf85285b7d6e5fa705390157c36bb8c238"
+          ],
+          "promptSourceIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "d98ef84f5b650815571ca7bfefb2e3a1c9075a04c350d32fe2af093dd9cff824",
+            "6a3a26c65b61772d18d378164395ddbf85285b7d6e5fa705390157c36bb8c238"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 2825,
+            "totalChars": 3999
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 2825,
+            "totalChars": 3999
+          },
+          "retrievalMs": 128,
+          "embeddingDurationMs": 1756,
+          "durationMs": 3080,
+          "embeddingInputTokens": 22
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "question": "В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?",
+      "rewrite": {
+        "originalQuery": "В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?",
+        "searchQuery": "в какой отчёт попадёт значение на конечной границе отчётного периода",
+        "applied": true,
+        "durationMs": 1595,
+        "usage": {
+          "inputTokens": 99,
+          "outputTokens": 214,
+          "totalTokens": 313
+        }
+      },
+      "results": [
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector",
+          "searchQuery": "В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?",
+          "rankedIds": [
+            "55a6bbea22d61f5d4c863fe887a0e9a2ee0b0ea17fb86bbdb73b49c0e23b9409",
+            "7160c3ae0fd7859e476bda93766a91aa81a3be2dbadc58a1fe1d9a733f30ea5e",
+            "b8d99b3f6e780f9a051a6affd5fe8bc208a5d19590fd0099e7f34692e29ba014",
+            "8fcfd598ed476dcbda7cd1974a70c02b2a0ecbf5f2963b1c27f1afdeb1fbfcb9",
+            "1f72a516242fb334be93f7685cb2a5a1c9bdb667c003a480342abc124698b02d"
+          ],
+          "promptSourceIds": [
+            "55a6bbea22d61f5d4c863fe887a0e9a2ee0b0ea17fb86bbdb73b49c0e23b9409",
+            "7160c3ae0fd7859e476bda93766a91aa81a3be2dbadc58a1fe1d9a733f30ea5e",
+            "b8d99b3f6e780f9a051a6affd5fe8bc208a5d19590fd0099e7f34692e29ba014",
+            "8fcfd598ed476dcbda7cd1974a70c02b2a0ecbf5f2963b1c27f1afdeb1fbfcb9"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 2,
+            "noiseChars": 2400,
+            "totalChars": 4800
+          },
+          "retrievalMs": 142,
+          "embeddingDurationMs": 4679,
+          "durationMs": 4821,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector_filter",
+          "searchQuery": "В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?",
+          "rankedIds": [
+            "55a6bbea22d61f5d4c863fe887a0e9a2ee0b0ea17fb86bbdb73b49c0e23b9409",
+            "7160c3ae0fd7859e476bda93766a91aa81a3be2dbadc58a1fe1d9a733f30ea5e",
+            "b8d99b3f6e780f9a051a6affd5fe8bc208a5d19590fd0099e7f34692e29ba014",
+            "8fcfd598ed476dcbda7cd1974a70c02b2a0ecbf5f2963b1c27f1afdeb1fbfcb9",
+            "1f72a516242fb334be93f7685cb2a5a1c9bdb667c003a480342abc124698b02d"
+          ],
+          "promptSourceIds": [
+            "55a6bbea22d61f5d4c863fe887a0e9a2ee0b0ea17fb86bbdb73b49c0e23b9409",
+            "7160c3ae0fd7859e476bda93766a91aa81a3be2dbadc58a1fe1d9a733f30ea5e",
+            "b8d99b3f6e780f9a051a6affd5fe8bc208a5d19590fd0099e7f34692e29ba014",
+            "8fcfd598ed476dcbda7cd1974a70c02b2a0ecbf5f2963b1c27f1afdeb1fbfcb9"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 2,
+            "noiseChars": 2400,
+            "totalChars": 4800
+          },
+          "retrievalMs": 133,
+          "embeddingDurationMs": 4679,
+          "durationMs": 4812,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "hybrid",
+          "searchQuery": "В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?",
+          "rankedIds": [
+            "55a6bbea22d61f5d4c863fe887a0e9a2ee0b0ea17fb86bbdb73b49c0e23b9409",
+            "7160c3ae0fd7859e476bda93766a91aa81a3be2dbadc58a1fe1d9a733f30ea5e",
+            "b8d99b3f6e780f9a051a6affd5fe8bc208a5d19590fd0099e7f34692e29ba014",
+            "1f72a516242fb334be93f7685cb2a5a1c9bdb667c003a480342abc124698b02d",
+            "8fcfd598ed476dcbda7cd1974a70c02b2a0ecbf5f2963b1c27f1afdeb1fbfcb9"
+          ],
+          "promptSourceIds": [
+            "55a6bbea22d61f5d4c863fe887a0e9a2ee0b0ea17fb86bbdb73b49c0e23b9409",
+            "7160c3ae0fd7859e476bda93766a91aa81a3be2dbadc58a1fe1d9a733f30ea5e",
+            "b8d99b3f6e780f9a051a6affd5fe8bc208a5d19590fd0099e7f34692e29ba014",
+            "1f72a516242fb334be93f7685cb2a5a1c9bdb667c003a480342abc124698b02d"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 2,
+            "noiseCount": 2,
+            "noiseChars": 2400,
+            "totalChars": 4800
+          },
+          "retrievalMs": 104,
+          "embeddingDurationMs": 4679,
+          "durationMs": 4783,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "rewrite",
+          "searchQuery": "в какой отчёт попадёт значение на конечной границе отчётного периода",
+          "rankedIds": [
+            "55a6bbea22d61f5d4c863fe887a0e9a2ee0b0ea17fb86bbdb73b49c0e23b9409",
+            "7160c3ae0fd7859e476bda93766a91aa81a3be2dbadc58a1fe1d9a733f30ea5e",
+            "8fcfd598ed476dcbda7cd1974a70c02b2a0ecbf5f2963b1c27f1afdeb1fbfcb9",
+            "1f72a516242fb334be93f7685cb2a5a1c9bdb667c003a480342abc124698b02d",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31"
+          ],
+          "promptSourceIds": [
+            "55a6bbea22d61f5d4c863fe887a0e9a2ee0b0ea17fb86bbdb73b49c0e23b9409",
+            "7160c3ae0fd7859e476bda93766a91aa81a3be2dbadc58a1fe1d9a733f30ea5e",
+            "8fcfd598ed476dcbda7cd1974a70c02b2a0ecbf5f2963b1c27f1afdeb1fbfcb9",
+            "1f72a516242fb334be93f7685cb2a5a1c9bdb667c003a480342abc124698b02d"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": false,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": false,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 103,
+          "embeddingDurationMs": 7995,
+          "durationMs": 9693,
+          "embeddingInputTokens": 20
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector",
+          "searchQuery": "В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?",
+          "rankedIds": [
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "797a27a5f7abdb55156209375152ee7c5d0994e0be92ad2dc2589105f31e6ba5",
+            "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+            "796fb29e9e7a02e05712214edc40fba6fa2d5c15b7ff22cffe7ed8523ac2953d",
+            "91ab291fae7949aea7c494341bae9791ba8df20d7c441fd00b247caeaba39122"
+          ],
+          "promptSourceIds": [
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "797a27a5f7abdb55156209375152ee7c5d0994e0be92ad2dc2589105f31e6ba5",
+            "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+            "796fb29e9e7a02e05712214edc40fba6fa2d5c15b7ff22cffe7ed8523ac2953d",
+            "91ab291fae7949aea7c494341bae9791ba8df20d7c441fd00b247caeaba39122"
+          ],
+          "ranking": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4156,
+            "totalChars": 5103
+          },
+          "prompt": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4156,
+            "totalChars": 5103
+          },
+          "retrievalMs": 139,
+          "embeddingDurationMs": 4679,
+          "durationMs": 4818,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector_filter",
+          "searchQuery": "В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?",
+          "rankedIds": [
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "797a27a5f7abdb55156209375152ee7c5d0994e0be92ad2dc2589105f31e6ba5",
+            "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+            "796fb29e9e7a02e05712214edc40fba6fa2d5c15b7ff22cffe7ed8523ac2953d",
+            "91ab291fae7949aea7c494341bae9791ba8df20d7c441fd00b247caeaba39122"
+          ],
+          "promptSourceIds": [
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "797a27a5f7abdb55156209375152ee7c5d0994e0be92ad2dc2589105f31e6ba5",
+            "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+            "796fb29e9e7a02e05712214edc40fba6fa2d5c15b7ff22cffe7ed8523ac2953d",
+            "91ab291fae7949aea7c494341bae9791ba8df20d7c441fd00b247caeaba39122"
+          ],
+          "ranking": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4156,
+            "totalChars": 5103
+          },
+          "prompt": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4156,
+            "totalChars": 5103
+          },
+          "retrievalMs": 212,
+          "embeddingDurationMs": 4679,
+          "durationMs": 4891,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "hybrid",
+          "searchQuery": "В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?",
+          "rankedIds": [
+            "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "797a27a5f7abdb55156209375152ee7c5d0994e0be92ad2dc2589105f31e6ba5",
+            "796fb29e9e7a02e05712214edc40fba6fa2d5c15b7ff22cffe7ed8523ac2953d",
+            "d3c40d737c48f85bcf03e19848119108ce390c54c66b54c605ede46f6835529e"
+          ],
+          "promptSourceIds": [
+            "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "797a27a5f7abdb55156209375152ee7c5d0994e0be92ad2dc2589105f31e6ba5",
+            "796fb29e9e7a02e05712214edc40fba6fa2d5c15b7ff22cffe7ed8523ac2953d",
+            "d3c40d737c48f85bcf03e19848119108ce390c54c66b54c605ede46f6835529e"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3953,
+            "totalChars": 4900
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3953,
+            "totalChars": 4900
+          },
+          "retrievalMs": 134,
+          "embeddingDurationMs": 4679,
+          "durationMs": 4813,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "rewrite",
+          "searchQuery": "в какой отчёт попадёт значение на конечной границе отчётного периода",
+          "rankedIds": [
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "797a27a5f7abdb55156209375152ee7c5d0994e0be92ad2dc2589105f31e6ba5",
+            "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+            "bafc9a33f79497eb2593b4848b5da22994eeb161121e1109bbcfa11e89f59513",
+            "d3c40d737c48f85bcf03e19848119108ce390c54c66b54c605ede46f6835529e"
+          ],
+          "promptSourceIds": [
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "797a27a5f7abdb55156209375152ee7c5d0994e0be92ad2dc2589105f31e6ba5",
+            "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+            "bafc9a33f79497eb2593b4848b5da22994eeb161121e1109bbcfa11e89f59513",
+            "d3c40d737c48f85bcf03e19848119108ce390c54c66b54c605ede46f6835529e"
+          ],
+          "ranking": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3942,
+            "totalChars": 4889
+          },
+          "prompt": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3942,
+            "totalChars": 4889
+          },
+          "retrievalMs": 129,
+          "embeddingDurationMs": 7995,
+          "durationMs": 9719,
+          "embeddingInputTokens": 20
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "question": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию?",
+      "rewrite": {
+        "originalQuery": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию?",
+        "searchQuery": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию",
+        "applied": true,
+        "durationMs": 1259,
+        "usage": {
+          "inputTokens": 100,
+          "outputTokens": 199,
+          "totalTokens": 299
+        }
+      },
+      "results": [
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector",
+          "searchQuery": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию?",
+          "rankedIds": [
+            "702a7d791e6ad9645075f4db70527a9e2774aeabc2f3d20c18c6e85103317b0f",
+            "6e5bc1cbdd2771699af5758e9ec14d7acbea00ce6fa824877ab55d7f97a41656",
+            "727da2ef0fecdcbe4b8329cd74563421abde35186df11293fe4240271a684e90",
+            "20a3383e9f3b32b519102e64012abe10cb89b0596827c38fe9d038aa0a22b1a3",
+            "823fb48c1231f9f13836372c3a63a70b0ee02dcea99930698f56c90806b58f37"
+          ],
+          "promptSourceIds": [
+            "702a7d791e6ad9645075f4db70527a9e2774aeabc2f3d20c18c6e85103317b0f",
+            "6e5bc1cbdd2771699af5758e9ec14d7acbea00ce6fa824877ab55d7f97a41656",
+            "727da2ef0fecdcbe4b8329cd74563421abde35186df11293fe4240271a684e90",
+            "20a3383e9f3b32b519102e64012abe10cb89b0596827c38fe9d038aa0a22b1a3"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 130,
+          "embeddingDurationMs": 3592,
+          "durationMs": 3722,
+          "embeddingInputTokens": 29
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector_filter",
+          "searchQuery": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию?",
+          "rankedIds": [
+            "702a7d791e6ad9645075f4db70527a9e2774aeabc2f3d20c18c6e85103317b0f",
+            "6e5bc1cbdd2771699af5758e9ec14d7acbea00ce6fa824877ab55d7f97a41656",
+            "727da2ef0fecdcbe4b8329cd74563421abde35186df11293fe4240271a684e90",
+            "20a3383e9f3b32b519102e64012abe10cb89b0596827c38fe9d038aa0a22b1a3",
+            "823fb48c1231f9f13836372c3a63a70b0ee02dcea99930698f56c90806b58f37"
+          ],
+          "promptSourceIds": [
+            "702a7d791e6ad9645075f4db70527a9e2774aeabc2f3d20c18c6e85103317b0f",
+            "6e5bc1cbdd2771699af5758e9ec14d7acbea00ce6fa824877ab55d7f97a41656",
+            "727da2ef0fecdcbe4b8329cd74563421abde35186df11293fe4240271a684e90",
+            "20a3383e9f3b32b519102e64012abe10cb89b0596827c38fe9d038aa0a22b1a3"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 111,
+          "embeddingDurationMs": 3592,
+          "durationMs": 3703,
+          "embeddingInputTokens": 29
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "hybrid",
+          "searchQuery": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию?",
+          "rankedIds": [
+            "6e5bc1cbdd2771699af5758e9ec14d7acbea00ce6fa824877ab55d7f97a41656",
+            "702a7d791e6ad9645075f4db70527a9e2774aeabc2f3d20c18c6e85103317b0f",
+            "823fb48c1231f9f13836372c3a63a70b0ee02dcea99930698f56c90806b58f37",
+            "20a3383e9f3b32b519102e64012abe10cb89b0596827c38fe9d038aa0a22b1a3",
+            "727da2ef0fecdcbe4b8329cd74563421abde35186df11293fe4240271a684e90"
+          ],
+          "promptSourceIds": [
+            "6e5bc1cbdd2771699af5758e9ec14d7acbea00ce6fa824877ab55d7f97a41656",
+            "702a7d791e6ad9645075f4db70527a9e2774aeabc2f3d20c18c6e85103317b0f",
+            "823fb48c1231f9f13836372c3a63a70b0ee02dcea99930698f56c90806b58f37",
+            "20a3383e9f3b32b519102e64012abe10cb89b0596827c38fe9d038aa0a22b1a3"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 100,
+          "embeddingDurationMs": 3592,
+          "durationMs": 3692,
+          "embeddingInputTokens": 29
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "rewrite",
+          "searchQuery": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию",
+          "rankedIds": [
+            "6e5bc1cbdd2771699af5758e9ec14d7acbea00ce6fa824877ab55d7f97a41656",
+            "702a7d791e6ad9645075f4db70527a9e2774aeabc2f3d20c18c6e85103317b0f",
+            "727da2ef0fecdcbe4b8329cd74563421abde35186df11293fe4240271a684e90",
+            "823fb48c1231f9f13836372c3a63a70b0ee02dcea99930698f56c90806b58f37",
+            "20a3383e9f3b32b519102e64012abe10cb89b0596827c38fe9d038aa0a22b1a3"
+          ],
+          "promptSourceIds": [
+            "6e5bc1cbdd2771699af5758e9ec14d7acbea00ce6fa824877ab55d7f97a41656",
+            "702a7d791e6ad9645075f4db70527a9e2774aeabc2f3d20c18c6e85103317b0f",
+            "727da2ef0fecdcbe4b8329cd74563421abde35186df11293fe4240271a684e90",
+            "823fb48c1231f9f13836372c3a63a70b0ee02dcea99930698f56c90806b58f37"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 94,
+          "embeddingDurationMs": 1759,
+          "durationMs": 3112,
+          "embeddingInputTokens": 28
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector",
+          "searchQuery": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию?",
+          "rankedIds": [
+            "ef1f068735484e374439b4548a0f484cf80a7b163305b2a731d018d5a56d1992",
+            "040412c1b4f7fe69c62a8b2fa45b9d5c993173234ff988ebad31c70202bfe446",
+            "b128e9a65170374c31d5f8a6e12d44edd266f8b0dc623d7b5560b1e14a6bf4fd",
+            "31032b6cbefb6e0aa0f5e524525a4a7f98e8e6a7f59338ca39dd918c03e7985c",
+            "3053b9671e0eb445c5829186d2bbe6e1bf0c9871381843bbc3bbb831cc4f5759"
+          ],
+          "promptSourceIds": [
+            "ef1f068735484e374439b4548a0f484cf80a7b163305b2a731d018d5a56d1992",
+            "040412c1b4f7fe69c62a8b2fa45b9d5c993173234ff988ebad31c70202bfe446",
+            "b128e9a65170374c31d5f8a6e12d44edd266f8b0dc623d7b5560b1e14a6bf4fd",
+            "31032b6cbefb6e0aa0f5e524525a4a7f98e8e6a7f59338ca39dd918c03e7985c",
+            "3053b9671e0eb445c5829186d2bbe6e1bf0c9871381843bbc3bbb831cc4f5759"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3451,
+            "totalChars": 4644
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3451,
+            "totalChars": 4644
+          },
+          "retrievalMs": 138,
+          "embeddingDurationMs": 3592,
+          "durationMs": 3730,
+          "embeddingInputTokens": 29
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector_filter",
+          "searchQuery": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию?",
+          "rankedIds": [
+            "ef1f068735484e374439b4548a0f484cf80a7b163305b2a731d018d5a56d1992",
+            "040412c1b4f7fe69c62a8b2fa45b9d5c993173234ff988ebad31c70202bfe446",
+            "b128e9a65170374c31d5f8a6e12d44edd266f8b0dc623d7b5560b1e14a6bf4fd",
+            "31032b6cbefb6e0aa0f5e524525a4a7f98e8e6a7f59338ca39dd918c03e7985c",
+            "3053b9671e0eb445c5829186d2bbe6e1bf0c9871381843bbc3bbb831cc4f5759"
+          ],
+          "promptSourceIds": [
+            "ef1f068735484e374439b4548a0f484cf80a7b163305b2a731d018d5a56d1992",
+            "040412c1b4f7fe69c62a8b2fa45b9d5c993173234ff988ebad31c70202bfe446",
+            "b128e9a65170374c31d5f8a6e12d44edd266f8b0dc623d7b5560b1e14a6bf4fd",
+            "31032b6cbefb6e0aa0f5e524525a4a7f98e8e6a7f59338ca39dd918c03e7985c",
+            "3053b9671e0eb445c5829186d2bbe6e1bf0c9871381843bbc3bbb831cc4f5759"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3451,
+            "totalChars": 4644
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3451,
+            "totalChars": 4644
+          },
+          "retrievalMs": 140,
+          "embeddingDurationMs": 3592,
+          "durationMs": 3732,
+          "embeddingInputTokens": 29
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "hybrid",
+          "searchQuery": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию?",
+          "rankedIds": [
+            "ef1f068735484e374439b4548a0f484cf80a7b163305b2a731d018d5a56d1992",
+            "040412c1b4f7fe69c62a8b2fa45b9d5c993173234ff988ebad31c70202bfe446",
+            "a2a0b4ac7bc593eda1b8ed3d36854c8ce9e37d62a8838f52d78b9764b3a72e11",
+            "b128e9a65170374c31d5f8a6e12d44edd266f8b0dc623d7b5560b1e14a6bf4fd",
+            "3053b9671e0eb445c5829186d2bbe6e1bf0c9871381843bbc3bbb831cc4f5759"
+          ],
+          "promptSourceIds": [
+            "ef1f068735484e374439b4548a0f484cf80a7b163305b2a731d018d5a56d1992",
+            "040412c1b4f7fe69c62a8b2fa45b9d5c993173234ff988ebad31c70202bfe446",
+            "a2a0b4ac7bc593eda1b8ed3d36854c8ce9e37d62a8838f52d78b9764b3a72e11",
+            "b128e9a65170374c31d5f8a6e12d44edd266f8b0dc623d7b5560b1e14a6bf4fd",
+            "3053b9671e0eb445c5829186d2bbe6e1bf0c9871381843bbc3bbb831cc4f5759"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3282,
+            "totalChars": 4475
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3282,
+            "totalChars": 4475
+          },
+          "retrievalMs": 122,
+          "embeddingDurationMs": 3592,
+          "durationMs": 3714,
+          "embeddingInputTokens": 29
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "rewrite",
+          "searchQuery": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию",
+          "rankedIds": [
+            "ef1f068735484e374439b4548a0f484cf80a7b163305b2a731d018d5a56d1992",
+            "040412c1b4f7fe69c62a8b2fa45b9d5c993173234ff988ebad31c70202bfe446",
+            "a2a0b4ac7bc593eda1b8ed3d36854c8ce9e37d62a8838f52d78b9764b3a72e11",
+            "b128e9a65170374c31d5f8a6e12d44edd266f8b0dc623d7b5560b1e14a6bf4fd",
+            "3053b9671e0eb445c5829186d2bbe6e1bf0c9871381843bbc3bbb831cc4f5759"
+          ],
+          "promptSourceIds": [
+            "ef1f068735484e374439b4548a0f484cf80a7b163305b2a731d018d5a56d1992",
+            "040412c1b4f7fe69c62a8b2fa45b9d5c993173234ff988ebad31c70202bfe446",
+            "a2a0b4ac7bc593eda1b8ed3d36854c8ce9e37d62a8838f52d78b9764b3a72e11",
+            "b128e9a65170374c31d5f8a6e12d44edd266f8b0dc623d7b5560b1e14a6bf4fd",
+            "3053b9671e0eb445c5829186d2bbe6e1bf0c9871381843bbc3bbb831cc4f5759"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3282,
+            "totalChars": 4475
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3282,
+            "totalChars": 4475
+          },
+          "retrievalMs": 123,
+          "embeddingDurationMs": 1759,
+          "durationMs": 3141,
+          "embeddingInputTokens": 28
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "question": "Какие категории памяти включаются независимо от релевантности запросу?",
+      "rewrite": {
+        "originalQuery": "Какие категории памяти включаются независимо от релевантности запросу?",
+        "searchQuery": "Какие категории памяти включаются независимо от релевантности запросу",
+        "applied": true,
+        "durationMs": 1512,
+        "usage": {
+          "inputTokens": 95,
+          "outputTokens": 235,
+          "totalTokens": 330
+        }
+      },
+      "results": [
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector",
+          "searchQuery": "Какие категории памяти включаются независимо от релевантности запросу?",
+          "rankedIds": [
+            "d23cfe7fca35f6a8b36c4f94bf866cee3bcb31308461956192998c3dedbcc4b7",
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a",
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31"
+          ],
+          "promptSourceIds": [
+            "d23cfe7fca35f6a8b36c4f94bf866cee3bcb31308461956192998c3dedbcc4b7",
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a",
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815"
+          ],
+          "ranking": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 129,
+          "embeddingDurationMs": 1714,
+          "durationMs": 1843,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector_filter",
+          "searchQuery": "Какие категории памяти включаются независимо от релевантности запросу?",
+          "rankedIds": [
+            "d23cfe7fca35f6a8b36c4f94bf866cee3bcb31308461956192998c3dedbcc4b7",
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a",
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815",
+            "d35ea7158e10bb9a5d6f7af8a978970b387feae3613206e0818d50b4d166bc31"
+          ],
+          "promptSourceIds": [
+            "d23cfe7fca35f6a8b36c4f94bf866cee3bcb31308461956192998c3dedbcc4b7",
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a",
+            "372f591506787c42d26480cd2e099546e5a9f1e8ad430739083142b21294c377",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815"
+          ],
+          "ranking": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 139,
+          "embeddingDurationMs": 1714,
+          "durationMs": 1853,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "hybrid",
+          "searchQuery": "Какие категории памяти включаются независимо от релевантности запросу?",
+          "rankedIds": [
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815",
+            "614c630d3acdc8751c58170873ea196a261aa8c21f35981fee86b78d433456c1",
+            "958528ef5e960c879859e33202019de12066cefb119f05ffea5ed3ca9bc096a2",
+            "52eb30434337f2952f7d93799f7fb102d3b12407e4b6ce3df128d5cc5fe03b95"
+          ],
+          "promptSourceIds": [
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815",
+            "614c630d3acdc8751c58170873ea196a261aa8c21f35981fee86b78d433456c1",
+            "958528ef5e960c879859e33202019de12066cefb119f05ffea5ed3ca9bc096a2"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 107,
+          "embeddingDurationMs": 1714,
+          "durationMs": 1821,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "rewrite",
+          "searchQuery": "Какие категории памяти включаются независимо от релевантности запросу",
+          "rankedIds": [
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815",
+            "614c630d3acdc8751c58170873ea196a261aa8c21f35981fee86b78d433456c1",
+            "958528ef5e960c879859e33202019de12066cefb119f05ffea5ed3ca9bc096a2",
+            "52eb30434337f2952f7d93799f7fb102d3b12407e4b6ce3df128d5cc5fe03b95"
+          ],
+          "promptSourceIds": [
+            "f537fcd42153691cdc1ecb657d22b4929b0eaa88f4197e9258d897c30990339a",
+            "0cd786e2057e51225a52327b67a668771a5bba850ce815b6cfbc87ccd4d25815",
+            "614c630d3acdc8751c58170873ea196a261aa8c21f35981fee86b78d433456c1",
+            "958528ef5e960c879859e33202019de12066cefb119f05ffea5ed3ca9bc096a2"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 98,
+          "embeddingDurationMs": 673,
+          "durationMs": 2283,
+          "embeddingInputTokens": 24
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector",
+          "searchQuery": "Какие категории памяти включаются независимо от релевантности запросу?",
+          "rankedIds": [
+            "2bd154965b97c905ee77000211822dfbf2aeaa2435df4f55a17ede7aa527608d",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "740cfe33bb1189570db82c459dc766024224e8f6b305fa0ef5fe515b2e7e487b"
+          ],
+          "promptSourceIds": [
+            "2bd154965b97c905ee77000211822dfbf2aeaa2435df4f55a17ede7aa527608d",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "740cfe33bb1189570db82c459dc766024224e8f6b305fa0ef5fe515b2e7e487b"
+          ],
+          "ranking": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3463,
+            "totalChars": 4606
+          },
+          "prompt": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3463,
+            "totalChars": 4606
+          },
+          "retrievalMs": 141,
+          "embeddingDurationMs": 1714,
+          "durationMs": 1855,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector_filter",
+          "searchQuery": "Какие категории памяти включаются независимо от релевантности запросу?",
+          "rankedIds": [
+            "2bd154965b97c905ee77000211822dfbf2aeaa2435df4f55a17ede7aa527608d",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "740cfe33bb1189570db82c459dc766024224e8f6b305fa0ef5fe515b2e7e487b"
+          ],
+          "promptSourceIds": [
+            "2bd154965b97c905ee77000211822dfbf2aeaa2435df4f55a17ede7aa527608d",
+            "125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "740cfe33bb1189570db82c459dc766024224e8f6b305fa0ef5fe515b2e7e487b"
+          ],
+          "ranking": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3463,
+            "totalChars": 4606
+          },
+          "prompt": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3463,
+            "totalChars": 4606
+          },
+          "retrievalMs": 139,
+          "embeddingDurationMs": 1714,
+          "durationMs": 1853,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "hybrid",
+          "searchQuery": "Какие категории памяти включаются независимо от релевантности запросу?",
+          "rankedIds": [
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "37d3f21333cb7efd15b399209044f8c2cbfc1be6794e344ed6f375c232369782",
+            "845fa131b0cd800cda0629146bff2d24a3e6a4a11a6f57592e934ef3cb69227b",
+            "94b27beb79dbbe25a8ed6a2bcb11468018e1c26561e1aff4321655016679f3b5"
+          ],
+          "promptSourceIds": [
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "37d3f21333cb7efd15b399209044f8c2cbfc1be6794e344ed6f375c232369782",
+            "845fa131b0cd800cda0629146bff2d24a3e6a4a11a6f57592e934ef3cb69227b",
+            "94b27beb79dbbe25a8ed6a2bcb11468018e1c26561e1aff4321655016679f3b5"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3332,
+            "totalChars": 4475
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3332,
+            "totalChars": 4475
+          },
+          "retrievalMs": 122,
+          "embeddingDurationMs": 1714,
+          "durationMs": 1836,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "rewrite",
+          "searchQuery": "Какие категории памяти включаются независимо от релевантности запросу",
+          "rankedIds": [
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "37d3f21333cb7efd15b399209044f8c2cbfc1be6794e344ed6f375c232369782",
+            "845fa131b0cd800cda0629146bff2d24a3e6a4a11a6f57592e934ef3cb69227b",
+            "94b27beb79dbbe25a8ed6a2bcb11468018e1c26561e1aff4321655016679f3b5"
+          ],
+          "promptSourceIds": [
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a",
+            "37d3f21333cb7efd15b399209044f8c2cbfc1be6794e344ed6f375c232369782",
+            "845fa131b0cd800cda0629146bff2d24a3e6a4a11a6f57592e934ef3cb69227b",
+            "94b27beb79dbbe25a8ed6a2bcb11468018e1c26561e1aff4321655016679f3b5"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3332,
+            "totalChars": 4475
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3332,
+            "totalChars": 4475
+          },
+          "retrievalMs": 129,
+          "embeddingDurationMs": 673,
+          "durationMs": 2314,
+          "embeddingInputTokens": 24
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "question": "Что вернёт sumUsage для inputTokens, если у одного шага значение равно 100, а у другого отсутствует?",
+      "rewrite": {
+        "originalQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение равно 100, а у другого отсутствует?",
+        "searchQuery": "sumUsage inputTokens: что вернёт при значении 100 и отсутствующем значении",
+        "applied": true,
+        "durationMs": 1618,
+        "usage": {
+          "inputTokens": 103,
+          "outputTokens": 159,
+          "totalTokens": 262
+        }
+      },
+      "results": [
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector",
+          "searchQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение равно 100, а у другого отсутствует?",
+          "rankedIds": [
+            "e49e6e372735b92ccc3adab63e8595ab3e221853162342bac6d95d533b2384eb",
+            "8f59b7ba055744dd04566b85a004adbadadee027137c63f278e26c03f9e1938f",
+            "b0f22d769a39d62896d921f5883b4e54db6ad32648ec8a5e24a58385f44c18ed",
+            "2c8bbca7e28266c91aeb2abf26b272916c630207f29a5b5f66e5d9567549851b",
+            "5d12d576572bb93ff5e4ece0a2a38b0b1afff74998be7be50c903cbfc61818ba"
+          ],
+          "promptSourceIds": [
+            "e49e6e372735b92ccc3adab63e8595ab3e221853162342bac6d95d533b2384eb",
+            "8f59b7ba055744dd04566b85a004adbadadee027137c63f278e26c03f9e1938f",
+            "b0f22d769a39d62896d921f5883b4e54db6ad32648ec8a5e24a58385f44c18ed",
+            "2c8bbca7e28266c91aeb2abf26b272916c630207f29a5b5f66e5d9567549851b",
+            "5d12d576572bb93ff5e4ece0a2a38b0b1afff74998be7be50c903cbfc61818ba"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4522,
+            "totalChars": 5722
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4522,
+            "totalChars": 5722
+          },
+          "retrievalMs": 168,
+          "embeddingDurationMs": 1374,
+          "durationMs": 1542,
+          "embeddingInputTokens": 33
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector_filter",
+          "searchQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение равно 100, а у другого отсутствует?",
+          "rankedIds": [
+            "e49e6e372735b92ccc3adab63e8595ab3e221853162342bac6d95d533b2384eb",
+            "8f59b7ba055744dd04566b85a004adbadadee027137c63f278e26c03f9e1938f",
+            "b0f22d769a39d62896d921f5883b4e54db6ad32648ec8a5e24a58385f44c18ed",
+            "2c8bbca7e28266c91aeb2abf26b272916c630207f29a5b5f66e5d9567549851b",
+            "5d12d576572bb93ff5e4ece0a2a38b0b1afff74998be7be50c903cbfc61818ba"
+          ],
+          "promptSourceIds": [
+            "e49e6e372735b92ccc3adab63e8595ab3e221853162342bac6d95d533b2384eb",
+            "8f59b7ba055744dd04566b85a004adbadadee027137c63f278e26c03f9e1938f",
+            "b0f22d769a39d62896d921f5883b4e54db6ad32648ec8a5e24a58385f44c18ed",
+            "2c8bbca7e28266c91aeb2abf26b272916c630207f29a5b5f66e5d9567549851b",
+            "5d12d576572bb93ff5e4ece0a2a38b0b1afff74998be7be50c903cbfc61818ba"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4522,
+            "totalChars": 5722
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4522,
+            "totalChars": 5722
+          },
+          "retrievalMs": 161,
+          "embeddingDurationMs": 1374,
+          "durationMs": 1535,
+          "embeddingInputTokens": 33
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "hybrid",
+          "searchQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение равно 100, а у другого отсутствует?",
+          "rankedIds": [
+            "e49e6e372735b92ccc3adab63e8595ab3e221853162342bac6d95d533b2384eb"
+          ],
+          "promptSourceIds": [
+            "e49e6e372735b92ccc3adab63e8595ab3e221853162342bac6d95d533b2384eb"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 0,
+            "noiseChars": 0,
+            "totalChars": 1200
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 0,
+            "noiseChars": 0,
+            "totalChars": 1200
+          },
+          "retrievalMs": 123,
+          "embeddingDurationMs": 1374,
+          "durationMs": 1497,
+          "embeddingInputTokens": 33
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "rewrite",
+          "searchQuery": "sumUsage inputTokens: что вернёт при значении 100 и отсутствующем значении",
+          "rankedIds": [
+            "e49e6e372735b92ccc3adab63e8595ab3e221853162342bac6d95d533b2384eb"
+          ],
+          "promptSourceIds": [
+            "e49e6e372735b92ccc3adab63e8595ab3e221853162342bac6d95d533b2384eb"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 0,
+            "noiseChars": 0,
+            "totalChars": 1200
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 0,
+            "noiseChars": 0,
+            "totalChars": 1200
+          },
+          "retrievalMs": 117,
+          "embeddingDurationMs": 1586,
+          "durationMs": 3321,
+          "embeddingInputTokens": 25
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector",
+          "searchQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение равно 100, а у другого отсутствует?",
+          "rankedIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+            "fe8a1b3038cdf5aeab9249e0f8f3383469e95bbcac37257c03544737cd18869c",
+            "e502df0a191a8578b9d69430c526d299f727f30370f6f995a708f29fdb29e040",
+            "37af0c7dd061b48ddf218aa2d7714b1c57f4a7a0aa5d97cfa4f9a186387f4dc1",
+            "8bb41751e22f32251812664514f48bf1006247b587993e34fde6d3d5cf68c515"
+          ],
+          "promptSourceIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+            "fe8a1b3038cdf5aeab9249e0f8f3383469e95bbcac37257c03544737cd18869c",
+            "e502df0a191a8578b9d69430c526d299f727f30370f6f995a708f29fdb29e040",
+            "37af0c7dd061b48ddf218aa2d7714b1c57f4a7a0aa5d97cfa4f9a186387f4dc1",
+            "8bb41751e22f32251812664514f48bf1006247b587993e34fde6d3d5cf68c515"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3096,
+            "totalChars": 4180
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3096,
+            "totalChars": 4180
+          },
+          "retrievalMs": 194,
+          "embeddingDurationMs": 1374,
+          "durationMs": 1568,
+          "embeddingInputTokens": 33
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector_filter",
+          "searchQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение равно 100, а у другого отсутствует?",
+          "rankedIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+            "fe8a1b3038cdf5aeab9249e0f8f3383469e95bbcac37257c03544737cd18869c",
+            "e502df0a191a8578b9d69430c526d299f727f30370f6f995a708f29fdb29e040",
+            "37af0c7dd061b48ddf218aa2d7714b1c57f4a7a0aa5d97cfa4f9a186387f4dc1",
+            "8bb41751e22f32251812664514f48bf1006247b587993e34fde6d3d5cf68c515"
+          ],
+          "promptSourceIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+            "fe8a1b3038cdf5aeab9249e0f8f3383469e95bbcac37257c03544737cd18869c",
+            "e502df0a191a8578b9d69430c526d299f727f30370f6f995a708f29fdb29e040",
+            "37af0c7dd061b48ddf218aa2d7714b1c57f4a7a0aa5d97cfa4f9a186387f4dc1",
+            "8bb41751e22f32251812664514f48bf1006247b587993e34fde6d3d5cf68c515"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3096,
+            "totalChars": 4180
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3096,
+            "totalChars": 4180
+          },
+          "retrievalMs": 204,
+          "embeddingDurationMs": 1374,
+          "durationMs": 1578,
+          "embeddingInputTokens": 33
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "hybrid",
+          "searchQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение равно 100, а у другого отсутствует?",
+          "rankedIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9"
+          ],
+          "promptSourceIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 0,
+            "noiseChars": 0,
+            "totalChars": 1084
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 0,
+            "noiseChars": 0,
+            "totalChars": 1084
+          },
+          "retrievalMs": 144,
+          "embeddingDurationMs": 1374,
+          "durationMs": 1518,
+          "embeddingInputTokens": 33
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "rewrite",
+          "searchQuery": "sumUsage inputTokens: что вернёт при значении 100 и отсутствующем значении",
+          "rankedIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9"
+          ],
+          "promptSourceIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9"
+          ],
+          "ranking": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 0,
+            "noiseChars": 0,
+            "totalChars": 1084
+          },
+          "prompt": {
+            "firstRelevantRank": 1,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 0,
+            "noiseChars": 0,
+            "totalChars": 1084
+          },
+          "retrievalMs": 141,
+          "embeddingDurationMs": 1586,
+          "durationMs": 3345,
+          "embeddingInputTokens": 25
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "question": "В какую сторону должны быть направлены зависимости в чистой архитектуре?",
+      "rewrite": {
+        "originalQuery": "В какую сторону должны быть направлены зависимости в чистой архитектуре?",
+        "searchQuery": "направление зависимостей в чистой архитектуре",
+        "applied": true,
+        "durationMs": 945,
+        "usage": {
+          "inputTokens": 91,
+          "outputTokens": 126,
+          "totalTokens": 217
+        }
+      },
+      "results": [
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector",
+          "searchQuery": "В какую сторону должны быть направлены зависимости в чистой архитектуре?",
+          "rankedIds": [
+            "27583000479b2541301ee8c7da00f37ea3bd3a7791565390112c167a328045a3",
+            "f5cf566cdab905b3abee7b3a049e7282585c4b2c0dddd626a4a8a61bc0c764a4",
+            "b0918f6fa3f3fca1c8dfe10fd9429f67d630bb68c3bb21dd4498402507fffa0e",
+            "661b728f563bea7fd06166f228081d4305f710ed484612caeb07ed9912ba92d1",
+            "eb0b4a8296ce801cffa0d64b5f3757913e98f79922b036f03c26c1997c18c742"
+          ],
+          "promptSourceIds": [
+            "27583000479b2541301ee8c7da00f37ea3bd3a7791565390112c167a328045a3",
+            "f5cf566cdab905b3abee7b3a049e7282585c4b2c0dddd626a4a8a61bc0c764a4",
+            "b0918f6fa3f3fca1c8dfe10fd9429f67d630bb68c3bb21dd4498402507fffa0e",
+            "661b728f563bea7fd06166f228081d4305f710ed484612caeb07ed9912ba92d1"
+          ],
+          "ranking": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 164,
+          "embeddingDurationMs": 1433,
+          "durationMs": 1597,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector_filter",
+          "searchQuery": "В какую сторону должны быть направлены зависимости в чистой архитектуре?",
+          "rankedIds": [
+            "27583000479b2541301ee8c7da00f37ea3bd3a7791565390112c167a328045a3",
+            "f5cf566cdab905b3abee7b3a049e7282585c4b2c0dddd626a4a8a61bc0c764a4",
+            "b0918f6fa3f3fca1c8dfe10fd9429f67d630bb68c3bb21dd4498402507fffa0e",
+            "661b728f563bea7fd06166f228081d4305f710ed484612caeb07ed9912ba92d1",
+            "eb0b4a8296ce801cffa0d64b5f3757913e98f79922b036f03c26c1997c18c742"
+          ],
+          "promptSourceIds": [
+            "27583000479b2541301ee8c7da00f37ea3bd3a7791565390112c167a328045a3",
+            "f5cf566cdab905b3abee7b3a049e7282585c4b2c0dddd626a4a8a61bc0c764a4",
+            "b0918f6fa3f3fca1c8dfe10fd9429f67d630bb68c3bb21dd4498402507fffa0e",
+            "661b728f563bea7fd06166f228081d4305f710ed484612caeb07ed9912ba92d1"
+          ],
+          "ranking": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 149,
+          "embeddingDurationMs": 1433,
+          "durationMs": 1582,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "hybrid",
+          "searchQuery": "В какую сторону должны быть направлены зависимости в чистой архитектуре?",
+          "rankedIds": [
+            "27583000479b2541301ee8c7da00f37ea3bd3a7791565390112c167a328045a3",
+            "b0918f6fa3f3fca1c8dfe10fd9429f67d630bb68c3bb21dd4498402507fffa0e",
+            "f5cf566cdab905b3abee7b3a049e7282585c4b2c0dddd626a4a8a61bc0c764a4",
+            "661b728f563bea7fd06166f228081d4305f710ed484612caeb07ed9912ba92d1",
+            "f69b174f82a5d311af8536998f6ef8248b0d268e6b28f74ec8ac2ae4c60bfd9b"
+          ],
+          "promptSourceIds": [
+            "27583000479b2541301ee8c7da00f37ea3bd3a7791565390112c167a328045a3",
+            "b0918f6fa3f3fca1c8dfe10fd9429f67d630bb68c3bb21dd4498402507fffa0e",
+            "f5cf566cdab905b3abee7b3a049e7282585c4b2c0dddd626a4a8a61bc0c764a4",
+            "661b728f563bea7fd06166f228081d4305f710ed484612caeb07ed9912ba92d1"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 133,
+          "embeddingDurationMs": 1433,
+          "durationMs": 1566,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "rewrite",
+          "searchQuery": "направление зависимостей в чистой архитектуре",
+          "rankedIds": [
+            "5cdd9adba6fc57c2b4d4f09c36cd934dfda5deedc81ee8a3dd0f71bc76440bbd",
+            "c81aa8360a6e69763497ae29d60f8b450a6a0909ce5a9b257af7a23316503d65",
+            "2f5b52a1b59b67dd5694d5a61d74e42b1bb42aa773f3631055bad3ef1bbf783c",
+            "f5cf566cdab905b3abee7b3a049e7282585c4b2c0dddd626a4a8a61bc0c764a4",
+            "f69b174f82a5d311af8536998f6ef8248b0d268e6b28f74ec8ac2ae4c60bfd9b"
+          ],
+          "promptSourceIds": [
+            "5cdd9adba6fc57c2b4d4f09c36cd934dfda5deedc81ee8a3dd0f71bc76440bbd",
+            "c81aa8360a6e69763497ae29d60f8b450a6a0909ce5a9b257af7a23316503d65",
+            "2f5b52a1b59b67dd5694d5a61d74e42b1bb42aa773f3631055bad3ef1bbf783c",
+            "f5cf566cdab905b3abee7b3a049e7282585c4b2c0dddd626a4a8a61bc0c764a4"
+          ],
+          "ranking": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 5,
+            "noiseChars": 6000,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 4800
+          },
+          "retrievalMs": 127,
+          "embeddingDurationMs": 1418,
+          "durationMs": 2490,
+          "embeddingInputTokens": 18
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector",
+          "searchQuery": "В какую сторону должны быть направлены зависимости в чистой архитектуре?",
+          "rankedIds": [
+            "268e64e3cba59fa29df1f9d6d02f42c72da9833e0ab513258eefeb65102e931f",
+            "37ec1ee3e338fd547d46eb16d81740531ac9f00101be03447e9b88e83289fda6",
+            "809b7e33b1f83634e0bdf9191f3d2be7dcc232a2ec6107b9a4cf0154fa044731",
+            "4766f33be6963337bdbc785c30aba0d2494855610358fed5078b364f69d45168",
+            "2afe28afdfc814cbc20d06ad491af75dbb3bd7a78d54dba90c1b94692a97dccd"
+          ],
+          "promptSourceIds": [
+            "268e64e3cba59fa29df1f9d6d02f42c72da9833e0ab513258eefeb65102e931f",
+            "37ec1ee3e338fd547d46eb16d81740531ac9f00101be03447e9b88e83289fda6",
+            "809b7e33b1f83634e0bdf9191f3d2be7dcc232a2ec6107b9a4cf0154fa044731",
+            "4766f33be6963337bdbc785c30aba0d2494855610358fed5078b364f69d45168",
+            "2afe28afdfc814cbc20d06ad491af75dbb3bd7a78d54dba90c1b94692a97dccd"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3809,
+            "totalChars": 4969
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3809,
+            "totalChars": 4969
+          },
+          "retrievalMs": 162,
+          "embeddingDurationMs": 1433,
+          "durationMs": 1595,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector_filter",
+          "searchQuery": "В какую сторону должны быть направлены зависимости в чистой архитектуре?",
+          "rankedIds": [
+            "268e64e3cba59fa29df1f9d6d02f42c72da9833e0ab513258eefeb65102e931f",
+            "37ec1ee3e338fd547d46eb16d81740531ac9f00101be03447e9b88e83289fda6",
+            "809b7e33b1f83634e0bdf9191f3d2be7dcc232a2ec6107b9a4cf0154fa044731",
+            "4766f33be6963337bdbc785c30aba0d2494855610358fed5078b364f69d45168",
+            "2afe28afdfc814cbc20d06ad491af75dbb3bd7a78d54dba90c1b94692a97dccd"
+          ],
+          "promptSourceIds": [
+            "268e64e3cba59fa29df1f9d6d02f42c72da9833e0ab513258eefeb65102e931f",
+            "37ec1ee3e338fd547d46eb16d81740531ac9f00101be03447e9b88e83289fda6",
+            "809b7e33b1f83634e0bdf9191f3d2be7dcc232a2ec6107b9a4cf0154fa044731",
+            "4766f33be6963337bdbc785c30aba0d2494855610358fed5078b364f69d45168",
+            "2afe28afdfc814cbc20d06ad491af75dbb3bd7a78d54dba90c1b94692a97dccd"
+          ],
+          "ranking": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3809,
+            "totalChars": 4969
+          },
+          "prompt": {
+            "firstRelevantRank": 2,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3809,
+            "totalChars": 4969
+          },
+          "retrievalMs": 141,
+          "embeddingDurationMs": 1433,
+          "durationMs": 1574,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "hybrid",
+          "searchQuery": "В какую сторону должны быть направлены зависимости в чистой архитектуре?",
+          "rankedIds": [
+            "268e64e3cba59fa29df1f9d6d02f42c72da9833e0ab513258eefeb65102e931f",
+            "809b7e33b1f83634e0bdf9191f3d2be7dcc232a2ec6107b9a4cf0154fa044731",
+            "37ec1ee3e338fd547d46eb16d81740531ac9f00101be03447e9b88e83289fda6",
+            "8d6c3c2405472d5fe3459491bfa5a0f5bcd174f74f825f2a1f0f37c50324f45a",
+            "4766f33be6963337bdbc785c30aba0d2494855610358fed5078b364f69d45168"
+          ],
+          "promptSourceIds": [
+            "268e64e3cba59fa29df1f9d6d02f42c72da9833e0ab513258eefeb65102e931f",
+            "809b7e33b1f83634e0bdf9191f3d2be7dcc232a2ec6107b9a4cf0154fa044731",
+            "37ec1ee3e338fd547d46eb16d81740531ac9f00101be03447e9b88e83289fda6",
+            "8d6c3c2405472d5fe3459491bfa5a0f5bcd174f74f825f2a1f0f37c50324f45a"
+          ],
+          "ranking": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4123,
+            "totalChars": 5283
+          },
+          "prompt": {
+            "firstRelevantRank": 3,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3270,
+            "totalChars": 4430
+          },
+          "retrievalMs": 119,
+          "embeddingDurationMs": 1433,
+          "durationMs": 1552,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "rewrite",
+          "searchQuery": "направление зависимостей в чистой архитектуре",
+          "rankedIds": [
+            "809b7e33b1f83634e0bdf9191f3d2be7dcc232a2ec6107b9a4cf0154fa044731",
+            "adf01c3dc43aad956196d3480725ef77f72d0e40629cac32ac0e28e41c22735a",
+            "8d6c3c2405472d5fe3459491bfa5a0f5bcd174f74f825f2a1f0f37c50324f45a",
+            "cf4b360122d26e035299d7268a44bb9172a90d4c45d4bde65b64782d2ee56540",
+            "ac82f04a6ba56249f8465e9d1acbfea66f6554cf02ac89f2116751f20f86e054"
+          ],
+          "promptSourceIds": [
+            "809b7e33b1f83634e0bdf9191f3d2be7dcc232a2ec6107b9a4cf0154fa044731",
+            "adf01c3dc43aad956196d3480725ef77f72d0e40629cac32ac0e28e41c22735a",
+            "8d6c3c2405472d5fe3459491bfa5a0f5bcd174f74f825f2a1f0f37c50324f45a",
+            "cf4b360122d26e035299d7268a44bb9172a90d4c45d4bde65b64782d2ee56540"
+          ],
+          "ranking": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 5,
+            "noiseChars": 4757,
+            "totalChars": 4757
+          },
+          "prompt": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 4,
+            "noiseChars": 3985,
+            "totalChars": 3985
+          },
+          "retrievalMs": 126,
+          "embeddingDurationMs": 1418,
+          "durationMs": 2489,
+          "embeddingInputTokens": 18
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "question": "Как Роберт Мартин формулирует принцип единственной ответственности — SRP?",
+      "rewrite": {
+        "originalQuery": "Как Роберт Мартин формулирует принцип единственной ответственности — SRP?",
+        "searchQuery": "Роберт Мартин формулировка принципа единственной ответственности SRP",
+        "applied": true,
+        "durationMs": 1156,
+        "usage": {
+          "inputTokens": 95,
+          "outputTokens": 102,
+          "totalTokens": 197
+        }
+      },
+      "results": [
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector",
+          "searchQuery": "Как Роберт Мартин формулирует принцип единственной ответственности — SRP?",
+          "rankedIds": [
+            "3e8c3e0295e0e459e892e4f27044f50496d09c172a88ab188f4d19237789edbd",
+            "293ffcf8c85774588550c8e1040c8297ef8cef4e70ccd6b3adb8a37ab3711c3b",
+            "0d33a095d43c7c95434d89b649dcf19396c60860a20d9cc4a2a71c3e0c4b743b",
+            "96dc7d27abc90135f81cfb2713fa555cbf5bb3b2e07050696a83c6624682f4ad",
+            "4391e1b10673bc8116729f75dba4d3a9628267bab9e45c69666b0c078606acb1"
+          ],
+          "promptSourceIds": [
+            "3e8c3e0295e0e459e892e4f27044f50496d09c172a88ab188f4d19237789edbd",
+            "293ffcf8c85774588550c8e1040c8297ef8cef4e70ccd6b3adb8a37ab3711c3b",
+            "0d33a095d43c7c95434d89b649dcf19396c60860a20d9cc4a2a71c3e0c4b743b",
+            "96dc7d27abc90135f81cfb2713fa555cbf5bb3b2e07050696a83c6624682f4ad"
+          ],
+          "ranking": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 127,
+          "embeddingDurationMs": 1892,
+          "durationMs": 2019,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "vector_filter",
+          "searchQuery": "Как Роберт Мартин формулирует принцип единственной ответственности — SRP?",
+          "rankedIds": [
+            "3e8c3e0295e0e459e892e4f27044f50496d09c172a88ab188f4d19237789edbd",
+            "293ffcf8c85774588550c8e1040c8297ef8cef4e70ccd6b3adb8a37ab3711c3b",
+            "0d33a095d43c7c95434d89b649dcf19396c60860a20d9cc4a2a71c3e0c4b743b",
+            "96dc7d27abc90135f81cfb2713fa555cbf5bb3b2e07050696a83c6624682f4ad",
+            "4391e1b10673bc8116729f75dba4d3a9628267bab9e45c69666b0c078606acb1"
+          ],
+          "promptSourceIds": [
+            "3e8c3e0295e0e459e892e4f27044f50496d09c172a88ab188f4d19237789edbd",
+            "293ffcf8c85774588550c8e1040c8297ef8cef4e70ccd6b3adb8a37ab3711c3b",
+            "0d33a095d43c7c95434d89b649dcf19396c60860a20d9cc4a2a71c3e0c4b743b",
+            "96dc7d27abc90135f81cfb2713fa555cbf5bb3b2e07050696a83c6624682f4ad"
+          ],
+          "ranking": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 3,
+            "noiseChars": 3600,
+            "totalChars": 4800
+          },
+          "retrievalMs": 105,
+          "embeddingDurationMs": 1892,
+          "durationMs": 1997,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "hybrid",
+          "searchQuery": "Как Роберт Мартин формулирует принцип единственной ответственности — SRP?",
+          "rankedIds": [
+            "3e8c3e0295e0e459e892e4f27044f50496d09c172a88ab188f4d19237789edbd",
+            "83b2ba6355eb234e1004c32ac4040dd7466d1ff15872f21d6c3327a54a1db223",
+            "0d33a095d43c7c95434d89b649dcf19396c60860a20d9cc4a2a71c3e0c4b743b",
+            "8d7597a02da01af81dfec5dc1a1021428ae8a23792c8812fff294da149367899",
+            "4391e1b10673bc8116729f75dba4d3a9628267bab9e45c69666b0c078606acb1"
+          ],
+          "promptSourceIds": [
+            "3e8c3e0295e0e459e892e4f27044f50496d09c172a88ab188f4d19237789edbd",
+            "83b2ba6355eb234e1004c32ac4040dd7466d1ff15872f21d6c3327a54a1db223",
+            "0d33a095d43c7c95434d89b649dcf19396c60860a20d9cc4a2a71c3e0c4b743b",
+            "8d7597a02da01af81dfec5dc1a1021428ae8a23792c8812fff294da149367899"
+          ],
+          "ranking": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 5,
+            "noiseChars": 6000,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 4800
+          },
+          "retrievalMs": 89,
+          "embeddingDurationMs": 1892,
+          "durationMs": 1981,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "fixed",
+          "variant": "rewrite",
+          "searchQuery": "Роберт Мартин формулировка принципа единственной ответственности SRP",
+          "rankedIds": [
+            "3e8c3e0295e0e459e892e4f27044f50496d09c172a88ab188f4d19237789edbd",
+            "83b2ba6355eb234e1004c32ac4040dd7466d1ff15872f21d6c3327a54a1db223",
+            "0d33a095d43c7c95434d89b649dcf19396c60860a20d9cc4a2a71c3e0c4b743b",
+            "8d7597a02da01af81dfec5dc1a1021428ae8a23792c8812fff294da149367899",
+            "4391e1b10673bc8116729f75dba4d3a9628267bab9e45c69666b0c078606acb1"
+          ],
+          "promptSourceIds": [
+            "3e8c3e0295e0e459e892e4f27044f50496d09c172a88ab188f4d19237789edbd",
+            "83b2ba6355eb234e1004c32ac4040dd7466d1ff15872f21d6c3327a54a1db223",
+            "0d33a095d43c7c95434d89b649dcf19396c60860a20d9cc4a2a71c3e0c4b743b",
+            "8d7597a02da01af81dfec5dc1a1021428ae8a23792c8812fff294da149367899"
+          ],
+          "ranking": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 5,
+            "noiseChars": 6000,
+            "totalChars": 6000
+          },
+          "prompt": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 4,
+            "noiseChars": 4800,
+            "totalChars": 4800
+          },
+          "retrievalMs": 90,
+          "embeddingDurationMs": 820,
+          "durationMs": 2066,
+          "embeddingInputTokens": 21
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector",
+          "searchQuery": "Как Роберт Мартин формулирует принцип единственной ответственности — SRP?",
+          "rankedIds": [
+            "5d90352ef83d947d35ee0bb75330942948c5212b155aeea83456bff8d5f0782e",
+            "5c8dddb532440bcc1dd5e75706fc5b0a1ffac0720bef83f4521d13eb174ab225",
+            "2113a71ca9d72cf8042a44cfca1ae006244154cf16f172bdfaee83c5e2631982",
+            "6af6221a47dc8ff2a670ff36bc3b4adfd7dd204b67d0cf443b688192fc2a1b7b",
+            "3550a001c19d36a3776b5de220a91ced995aa53c3cb00c219c7b3b9860f1873e"
+          ],
+          "promptSourceIds": [
+            "5d90352ef83d947d35ee0bb75330942948c5212b155aeea83456bff8d5f0782e",
+            "5c8dddb532440bcc1dd5e75706fc5b0a1ffac0720bef83f4521d13eb174ab225",
+            "2113a71ca9d72cf8042a44cfca1ae006244154cf16f172bdfaee83c5e2631982",
+            "6af6221a47dc8ff2a670ff36bc3b4adfd7dd204b67d0cf443b688192fc2a1b7b",
+            "3550a001c19d36a3776b5de220a91ced995aa53c3cb00c219c7b3b9860f1873e"
+          ],
+          "ranking": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3469,
+            "totalChars": 4614
+          },
+          "prompt": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3469,
+            "totalChars": 4614
+          },
+          "retrievalMs": 125,
+          "embeddingDurationMs": 1892,
+          "durationMs": 2017,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "vector_filter",
+          "searchQuery": "Как Роберт Мартин формулирует принцип единственной ответственности — SRP?",
+          "rankedIds": [
+            "5d90352ef83d947d35ee0bb75330942948c5212b155aeea83456bff8d5f0782e",
+            "5c8dddb532440bcc1dd5e75706fc5b0a1ffac0720bef83f4521d13eb174ab225",
+            "2113a71ca9d72cf8042a44cfca1ae006244154cf16f172bdfaee83c5e2631982",
+            "6af6221a47dc8ff2a670ff36bc3b4adfd7dd204b67d0cf443b688192fc2a1b7b",
+            "3550a001c19d36a3776b5de220a91ced995aa53c3cb00c219c7b3b9860f1873e"
+          ],
+          "promptSourceIds": [
+            "5d90352ef83d947d35ee0bb75330942948c5212b155aeea83456bff8d5f0782e",
+            "5c8dddb532440bcc1dd5e75706fc5b0a1ffac0720bef83f4521d13eb174ab225",
+            "2113a71ca9d72cf8042a44cfca1ae006244154cf16f172bdfaee83c5e2631982",
+            "6af6221a47dc8ff2a670ff36bc3b4adfd7dd204b67d0cf443b688192fc2a1b7b",
+            "3550a001c19d36a3776b5de220a91ced995aa53c3cb00c219c7b3b9860f1873e"
+          ],
+          "ranking": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3469,
+            "totalChars": 4614
+          },
+          "prompt": {
+            "firstRelevantRank": 4,
+            "fullyCovered": true,
+            "relatedCount": 1,
+            "noiseCount": 4,
+            "noiseChars": 3469,
+            "totalChars": 4614
+          },
+          "retrievalMs": 132,
+          "embeddingDurationMs": 1892,
+          "durationMs": 2024,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "hybrid",
+          "searchQuery": "Как Роберт Мартин формулирует принцип единственной ответственности — SRP?",
+          "rankedIds": [
+            "3550a001c19d36a3776b5de220a91ced995aa53c3cb00c219c7b3b9860f1873e",
+            "5c8dddb532440bcc1dd5e75706fc5b0a1ffac0720bef83f4521d13eb174ab225",
+            "5d90352ef83d947d35ee0bb75330942948c5212b155aeea83456bff8d5f0782e",
+            "2113a71ca9d72cf8042a44cfca1ae006244154cf16f172bdfaee83c5e2631982",
+            "9aa5cb96bc9339468b6ab622f329466963f332d601a1db1de75aed8cd984b7f0"
+          ],
+          "promptSourceIds": [
+            "3550a001c19d36a3776b5de220a91ced995aa53c3cb00c219c7b3b9860f1873e",
+            "5c8dddb532440bcc1dd5e75706fc5b0a1ffac0720bef83f4521d13eb174ab225",
+            "5d90352ef83d947d35ee0bb75330942948c5212b155aeea83456bff8d5f0782e",
+            "2113a71ca9d72cf8042a44cfca1ae006244154cf16f172bdfaee83c5e2631982"
+          ],
+          "ranking": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 5,
+            "noiseChars": 4636,
+            "totalChars": 4636
+          },
+          "prompt": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 4,
+            "noiseChars": 3469,
+            "totalChars": 3469
+          },
+          "retrievalMs": 107,
+          "embeddingDurationMs": 1892,
+          "durationMs": 1999,
+          "embeddingInputTokens": 23
+        },
+        {
+          "buildStrategy": "structure",
+          "variant": "rewrite",
+          "searchQuery": "Роберт Мартин формулировка принципа единственной ответственности SRP",
+          "rankedIds": [
+            "5c8dddb532440bcc1dd5e75706fc5b0a1ffac0720bef83f4521d13eb174ab225",
+            "5d90352ef83d947d35ee0bb75330942948c5212b155aeea83456bff8d5f0782e",
+            "3550a001c19d36a3776b5de220a91ced995aa53c3cb00c219c7b3b9860f1873e",
+            "2113a71ca9d72cf8042a44cfca1ae006244154cf16f172bdfaee83c5e2631982",
+            "25b03fc4218ee86d7f73ee49de4d3537a9ca8ce08af73a28ea821a0204e03c14"
+          ],
+          "promptSourceIds": [
+            "5c8dddb532440bcc1dd5e75706fc5b0a1ffac0720bef83f4521d13eb174ab225",
+            "5d90352ef83d947d35ee0bb75330942948c5212b155aeea83456bff8d5f0782e",
+            "3550a001c19d36a3776b5de220a91ced995aa53c3cb00c219c7b3b9860f1873e",
+            "2113a71ca9d72cf8042a44cfca1ae006244154cf16f172bdfaee83c5e2631982",
+            "25b03fc4218ee86d7f73ee49de4d3537a9ca8ce08af73a28ea821a0204e03c14"
+          ],
+          "ranking": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 5,
+            "noiseChars": 4042,
+            "totalChars": 4042
+          },
+          "prompt": {
+            "firstRelevantRank": null,
+            "fullyCovered": false,
+            "relatedCount": 0,
+            "noiseCount": 5,
+            "noiseChars": 4042,
+            "totalChars": 4042
+          },
+          "retrievalMs": 123,
+          "embeddingDurationMs": 820,
+          "durationMs": 2099,
+          "embeddingInputTokens": 21
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "fixed/vector": {
+      "rankingHit": 10,
+      "rankingComplete": 10,
+      "promptHit": 10,
+      "promptComplete": 10,
+      "promptNoise": 29,
+      "promptChunks": 42,
+      "promptNoiseChars": 33904,
+      "promptTotalChars": 49504,
+      "meanDurationMs": 3097
+    },
+    "fixed/vector_filter": {
+      "rankingHit": 10,
+      "rankingComplete": 10,
+      "promptHit": 10,
+      "promptComplete": 10,
+      "promptNoise": 29,
+      "promptChunks": 42,
+      "promptNoiseChars": 33904,
+      "promptTotalChars": 49504,
+      "meanDurationMs": 3086
+    },
+    "fixed/hybrid": {
+      "rankingHit": 9,
+      "rankingComplete": 8,
+      "promptHit": 8,
+      "promptComplete": 7,
+      "promptNoise": 29,
+      "promptChunks": 38,
+      "promptNoiseChars": 34307,
+      "promptTotalChars": 45107,
+      "meanDurationMs": 3061
+    },
+    "fixed/rewrite": {
+      "rankingHit": 8,
+      "rankingComplete": 6,
+      "promptHit": 7,
+      "promptComplete": 5,
+      "promptNoise": 31,
+      "promptChunks": 38,
+      "promptNoiseChars": 36707,
+      "promptTotalChars": 45107,
+      "meanDurationMs": 4062
+    },
+    "structure/vector": {
+      "rankingHit": 10,
+      "rankingComplete": 10,
+      "promptHit": 10,
+      "promptComplete": 10,
+      "promptNoise": 40,
+      "promptChunks": 50,
+      "promptNoiseChars": 34389,
+      "promptTotalChars": 45510,
+      "meanDurationMs": 3101
+    },
+    "structure/vector_filter": {
+      "rankingHit": 10,
+      "rankingComplete": 10,
+      "promptHit": 10,
+      "promptComplete": 10,
+      "promptNoise": 40,
+      "promptChunks": 50,
+      "promptNoiseChars": 34389,
+      "promptTotalChars": 45510,
+      "meanDurationMs": 3107
+    },
+    "structure/hybrid": {
+      "rankingHit": 9,
+      "rankingComplete": 9,
+      "promptHit": 9,
+      "promptComplete": 9,
+      "promptNoise": 33,
+      "promptChunks": 42,
+      "promptNoiseChars": 29197,
+      "promptTotalChars": 39173,
+      "meanDurationMs": 3074
+    },
+    "structure/rewrite": {
+      "rankingHit": 8,
+      "rankingComplete": 8,
+      "promptHit": 8,
+      "promptComplete": 8,
+      "promptNoise": 36,
+      "promptChunks": 44,
+      "promptNoiseChars": 31111,
+      "promptTotalChars": 39927,
+      "meanDurationMs": 4083
+    }
+  }
+}

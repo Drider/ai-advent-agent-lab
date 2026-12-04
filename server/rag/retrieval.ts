@@ -1,7 +1,7 @@
 import { createEmbeddingClient } from './embeddings.ts'
 import { openRagRepository } from './repository.ts'
 import type { ResolvedRagConfig } from './config.ts'
-import type { Chunk, RagReadyBuild } from './types.ts'
+import type { Chunk, RagReadyBuild, Strategy } from './types.ts'
 import type { LanguageModel } from 'ai'
 import { buildAnchoredLexicalQuery, buildLexicalQuery, exactAnchors, filterCandidates, fuseCandidates } from './hybrid.ts'
 import { rewriteRagQuery, type RagQueryRewriteResult } from './query-rewrite.ts'
@@ -70,6 +70,9 @@ export async function retrieveRagContext(input: {
   rewriteModel?: LanguageModel
   strategy?: 'vector' | 'hybrid'
   applyFilter?: boolean
+  buildStrategy?: Strategy
+  searchQueryOverride?: string
+  precomputedEmbedding?: { query: string; vector: number[]; inputTokens?: number }
 }): Promise<RagRetrievalResult> {
   if (!input.query.trim()) throw new Error('RAG search requires a non-empty question.')
   if (input.abortSignal?.aborted) throw input.abortSignal.reason ?? new Error('RAG retrieval aborted.')
@@ -80,7 +83,7 @@ export async function retrieveRagContext(input: {
   const repository = openRagRepository(input.config.databasePath, { readonly: true })
   try {
     const build = repository.findReadyBuild({
-      strategy: 'structure',
+      strategy: input.buildStrategy ?? 'structure',
       endpoint: input.config.embedding.endpoint,
       model: input.config.embedding.model,
       inputVersion: 'chunk-text-v1',
@@ -92,20 +95,19 @@ export async function retrieveRagContext(input: {
       ? await rewriteRagQuery({ query: input.query, model: input.rewriteModel, abortSignal: signal })
       : undefined
     if (signal.aborted) throw signal.reason ?? new Error('RAG retrieval aborted.')
-    const searchQuery = rewrite?.searchQuery ?? input.query
+    const searchQuery = input.searchQueryOverride ?? rewrite?.searchQuery ?? input.query
 
-    const embedded = await createEmbeddingClient(input.config.embedding).embed(
-      [searchQuery],
-      build.profile,
-      { abortSignal: signal },
-    )
+    if (input.precomputedEmbedding && input.precomputedEmbedding.query !== searchQuery) throw new Error('Precomputed RAG embedding does not match the search query.')
+    const embedded = input.precomputedEmbedding
+      ? { items: [{ vector: input.precomputedEmbedding.vector }], inputTokens: input.precomputedEmbedding.inputTokens }
+      : await createEmbeddingClient(input.config.embedding).embed([searchQuery], build.profile, { abortSignal: signal })
     if (signal.aborted) throw signal.reason ?? new Error('RAG retrieval aborted.')
     const scored = rankRagChunks(embedded.items[0]?.vector ?? [], chunks, { topK: chunks.length, minScore: -1 })
     const vector = scored.slice(0, input.config.search.vectorTopK)
     let rankedChunks: RagRetrievalResult['rankedChunks']
     let candidateCounts: RagRetrievalResult['candidateCounts']
     if (input.strategy === 'vector') {
-      rankedChunks = rankRagChunks(embedded.items[0]?.vector ?? [], chunks, { topK: input.config.search.finalTopK, minScore: input.config.search.minSimilarity })
+      rankedChunks = rankRagChunks(embedded.items[0]?.vector ?? [], chunks, { topK: input.config.search.finalTopK, minScore: input.applyFilter === false ? -1 : input.config.search.minSimilarity })
       candidateCounts = { vector: vector.length, lexical: 0, fused: vector.length, filtered: rankedChunks.length }
     } else {
       const anchors = exactAnchors(input.query)
