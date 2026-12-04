@@ -1,0 +1,760 @@
+{
+  "createdAt": "2026-12-04T14:53:38.488Z",
+  "questionsPath": "examples/rag-retrieval-questions.json",
+  "config": {
+    "vectorTopK": 20,
+    "lexicalTopK": 20,
+    "candidateTopK": 40,
+    "finalTopK": 5,
+    "minSimilarity": 0.35,
+    "rewriteEnabled": true
+  },
+  "runs": [
+    {
+      "question": "Что вернёт sumUsage для inputTokens, если у одного шага значение 100, а у другого отсутствует?",
+      "evidence": [
+        "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9"
+      ],
+      "variants": [
+        {
+          "variant": "dense",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение 100, а у другого отсутствует?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 0,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+            "fe8a1b3038cdf5aeab9249e0f8f3383469e95bbcac37257c03544737cd18869c",
+            "e502df0a191a8578b9d69430c526d299f727f30370f6f995a708f29fdb29e040",
+            "37af0c7dd061b48ddf218aa2d7714b1c57f4a7a0aa5d97cfa4f9a186387f4dc1",
+            "8bb41751e22f32251812664514f48bf1006247b587993e34fde6d3d5cf68c515"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+            "fe8a1b3038cdf5aeab9249e0f8f3383469e95bbcac37257c03544737cd18869c",
+            "e502df0a191a8578b9d69430c526d299f727f30370f6f995a708f29fdb29e040",
+            "37af0c7dd061b48ddf218aa2d7714b1c57f4a7a0aa5d97cfa4f9a186387f4dc1",
+            "8bb41751e22f32251812664514f48bf1006247b587993e34fde6d3d5cf68c515"
+          ],
+          "durationMs": 1416,
+          "embeddingInputTokens": 32
+        },
+        {
+          "variant": "hybrid_unfiltered",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение 100, а у другого отсутствует?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+            "fe8a1b3038cdf5aeab9249e0f8f3383469e95bbcac37257c03544737cd18869c",
+            "e502df0a191a8578b9d69430c526d299f727f30370f6f995a708f29fdb29e040",
+            "37af0c7dd061b48ddf218aa2d7714b1c57f4a7a0aa5d97cfa4f9a186387f4dc1",
+            "8bb41751e22f32251812664514f48bf1006247b587993e34fde6d3d5cf68c515"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+            "fe8a1b3038cdf5aeab9249e0f8f3383469e95bbcac37257c03544737cd18869c",
+            "e502df0a191a8578b9d69430c526d299f727f30370f6f995a708f29fdb29e040",
+            "37af0c7dd061b48ddf218aa2d7714b1c57f4a7a0aa5d97cfa4f9a186387f4dc1",
+            "8bb41751e22f32251812664514f48bf1006247b587993e34fde6d3d5cf68c515"
+          ],
+          "durationMs": 1576,
+          "embeddingInputTokens": 32
+        },
+        {
+          "variant": "hybrid",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение 100, а у другого отсутствует?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 20,
+            "filtered": 1
+          },
+          "rankedIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9"
+          ],
+          "durationMs": 1251,
+          "embeddingInputTokens": 32
+        },
+        {
+          "variant": "rewrite",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "sumUsage inputTokens 100 если у другого шага значение отсутствует",
+          "rewrite": {
+            "originalQuery": "Что вернёт sumUsage для inputTokens, если у одного шага значение 100, а у другого отсутствует?",
+            "searchQuery": "sumUsage inputTokens 100 если у другого шага значение отсутствует",
+            "applied": true,
+            "durationMs": 3135,
+            "usage": {
+              "inputTokens": 102,
+              "outputTokens": 195,
+              "totalTokens": 297
+            }
+          },
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 20,
+            "filtered": 1
+          },
+          "rankedIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9"
+          ],
+          "durationMs": 4271,
+          "embeddingInputTokens": 20
+        }
+      ]
+    },
+    {
+      "question": "Где возникает ошибка \"cron must contain five fields\"?",
+      "evidence": [
+        "3c0ab2505e193a459f64a6720af6485bd05a794a8694ff1b2688eb68bc831ec0"
+      ],
+      "variants": [
+        {
+          "variant": "dense",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Где возникает ошибка \"cron must contain five fields\"?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 0,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "3c0ab2505e193a459f64a6720af6485bd05a794a8694ff1b2688eb68bc831ec0",
+            "319046c51268aec64de7c527495b0e3e5c8dbe9b486a3aff3a5f636c878e2f87",
+            "d3c40d737c48f85bcf03e19848119108ce390c54c66b54c605ede46f6835529e",
+            "ef75aa4d36c727cc7e3237361610a713df5cc56fcf33b4f262354f123aca02b7"
+          ],
+          "evidenceRank": 2,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 2,
+          "promptSourceIds": [
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "3c0ab2505e193a459f64a6720af6485bd05a794a8694ff1b2688eb68bc831ec0",
+            "319046c51268aec64de7c527495b0e3e5c8dbe9b486a3aff3a5f636c878e2f87",
+            "d3c40d737c48f85bcf03e19848119108ce390c54c66b54c605ede46f6835529e",
+            "ef75aa4d36c727cc7e3237361610a713df5cc56fcf33b4f262354f123aca02b7"
+          ],
+          "durationMs": 944,
+          "embeddingInputTokens": 15
+        },
+        {
+          "variant": "hybrid_unfiltered",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Где возникает ошибка \"cron must contain five fields\"?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "3c0ab2505e193a459f64a6720af6485bd05a794a8694ff1b2688eb68bc831ec0",
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "319046c51268aec64de7c527495b0e3e5c8dbe9b486a3aff3a5f636c878e2f87",
+            "d3c40d737c48f85bcf03e19848119108ce390c54c66b54c605ede46f6835529e",
+            "ef75aa4d36c727cc7e3237361610a713df5cc56fcf33b4f262354f123aca02b7"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "3c0ab2505e193a459f64a6720af6485bd05a794a8694ff1b2688eb68bc831ec0",
+            "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+            "319046c51268aec64de7c527495b0e3e5c8dbe9b486a3aff3a5f636c878e2f87",
+            "d3c40d737c48f85bcf03e19848119108ce390c54c66b54c605ede46f6835529e",
+            "ef75aa4d36c727cc7e3237361610a713df5cc56fcf33b4f262354f123aca02b7"
+          ],
+          "durationMs": 2780,
+          "embeddingInputTokens": 15
+        },
+        {
+          "variant": "hybrid",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Где возникает ошибка \"cron must contain five fields\"?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 20,
+            "filtered": 1
+          },
+          "rankedIds": [
+            "3c0ab2505e193a459f64a6720af6485bd05a794a8694ff1b2688eb68bc831ec0"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "3c0ab2505e193a459f64a6720af6485bd05a794a8694ff1b2688eb68bc831ec0"
+          ],
+          "durationMs": 1138,
+          "embeddingInputTokens": 15
+        },
+        {
+          "variant": "rewrite",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Где возникает ошибка \"cron must contain five fields\"?",
+          "rewrite": {
+            "originalQuery": "Где возникает ошибка \"cron must contain five fields\"?",
+            "searchQuery": "Где возникает ошибка \"cron must contain five fields\"?",
+            "applied": false,
+            "durationMs": 1878,
+            "usage": {
+              "inputTokens": 89,
+              "outputTokens": 167,
+              "totalTokens": 256
+            }
+          },
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 20,
+            "filtered": 1
+          },
+          "rankedIds": [
+            "3c0ab2505e193a459f64a6720af6485bd05a794a8694ff1b2688eb68bc831ec0"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "3c0ab2505e193a459f64a6720af6485bd05a794a8694ff1b2688eb68bc831ec0"
+          ],
+          "durationMs": 2982,
+          "embeddingInputTokens": 15
+        }
+      ]
+    },
+    {
+      "question": "Какая версия объявлена у composition-mcp?",
+      "evidence": [
+        "cb452b3553b57497ea5b9a3d87767b11e7e854f32f83d3ac7dd7504304945ed5"
+      ],
+      "variants": [
+        {
+          "variant": "dense",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Какая версия объявлена у composition-mcp?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 0,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453"
+          ],
+          "evidenceRank": null,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": null,
+          "promptSourceIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453"
+          ],
+          "durationMs": 711,
+          "embeddingInputTokens": 13
+        },
+        {
+          "variant": "hybrid_unfiltered",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Какая версия объявлена у composition-mcp?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 6,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "86cf5c7c71425080732b9fdaa2222df496d09ec414c92c4bd8e7d1f229b82154",
+            "3d112e8f46fc2145a1b83521055a542c39e2e8f8ee5a03b296c67deecac81019"
+          ],
+          "evidenceRank": null,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": null,
+          "promptSourceIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "86cf5c7c71425080732b9fdaa2222df496d09ec414c92c4bd8e7d1f229b82154",
+            "3d112e8f46fc2145a1b83521055a542c39e2e8f8ee5a03b296c67deecac81019"
+          ],
+          "durationMs": 677,
+          "embeddingInputTokens": 13
+        },
+        {
+          "variant": "hybrid",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Какая версия объявлена у composition-mcp?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 6,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "86cf5c7c71425080732b9fdaa2222df496d09ec414c92c4bd8e7d1f229b82154",
+            "3d112e8f46fc2145a1b83521055a542c39e2e8f8ee5a03b296c67deecac81019"
+          ],
+          "evidenceRank": null,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": null,
+          "promptSourceIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "86cf5c7c71425080732b9fdaa2222df496d09ec414c92c4bd8e7d1f229b82154",
+            "3d112e8f46fc2145a1b83521055a542c39e2e8f8ee5a03b296c67deecac81019"
+          ],
+          "durationMs": 2034,
+          "embeddingInputTokens": 13
+        },
+        {
+          "variant": "rewrite",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "версия composition-mcp",
+          "rewrite": {
+            "originalQuery": "Какая версия объявлена у composition-mcp?",
+            "searchQuery": "версия composition-mcp",
+            "applied": true,
+            "durationMs": 1534,
+            "usage": {
+              "inputTokens": 88,
+              "outputTokens": 132,
+              "totalTokens": 220
+            }
+          },
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 6,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "86cf5c7c71425080732b9fdaa2222df496d09ec414c92c4bd8e7d1f229b82154",
+            "cb452b3553b57497ea5b9a3d87767b11e7e854f32f83d3ac7dd7504304945ed5"
+          ],
+          "evidenceRank": 5,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 5,
+          "promptSourceIds": [
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "86cf5c7c71425080732b9fdaa2222df496d09ec414c92c4bd8e7d1f229b82154",
+            "cb452b3553b57497ea5b9a3d87767b11e7e854f32f83d3ac7dd7504304945ed5"
+          ],
+          "durationMs": 4052,
+          "embeddingInputTokens": 7
+        }
+      ]
+    },
+    {
+      "question": "Когда searchText возвращает INVALID_INPUT?",
+      "evidence": [
+        "88cc957c185da644effc52017006c500b60558d2bfb54dfb649f6d59f4f2ded4",
+        "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75"
+      ],
+      "variants": [
+        {
+          "variant": "dense",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Когда searchText возвращает INVALID_INPUT?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 0,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "2bd154965b97c905ee77000211822dfbf2aeaa2435df4f55a17ede7aa527608d",
+            "14f4dc87235d115bda1f2f8c1218916b5a43aa6d15c675c044b45642e6c8c932",
+            "88cc957c185da644effc52017006c500b60558d2bfb54dfb649f6d59f4f2ded4",
+            "740cfe33bb1189570db82c459dc766024224e8f6b305fa0ef5fe515b2e7e487b"
+          ],
+          "evidenceRank": 4,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 4,
+          "promptSourceIds": [
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "2bd154965b97c905ee77000211822dfbf2aeaa2435df4f55a17ede7aa527608d",
+            "14f4dc87235d115bda1f2f8c1218916b5a43aa6d15c675c044b45642e6c8c932",
+            "88cc957c185da644effc52017006c500b60558d2bfb54dfb649f6d59f4f2ded4",
+            "740cfe33bb1189570db82c459dc766024224e8f6b305fa0ef5fe515b2e7e487b"
+          ],
+          "durationMs": 1800,
+          "embeddingInputTokens": 9
+        },
+        {
+          "variant": "hybrid_unfiltered",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Когда searchText возвращает INVALID_INPUT?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "88cc957c185da644effc52017006c500b60558d2bfb54dfb649f6d59f4f2ded4",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "2bd154965b97c905ee77000211822dfbf2aeaa2435df4f55a17ede7aa527608d",
+            "14f4dc87235d115bda1f2f8c1218916b5a43aa6d15c675c044b45642e6c8c932",
+            "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "88cc957c185da644effc52017006c500b60558d2bfb54dfb649f6d59f4f2ded4",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "2bd154965b97c905ee77000211822dfbf2aeaa2435df4f55a17ede7aa527608d",
+            "14f4dc87235d115bda1f2f8c1218916b5a43aa6d15c675c044b45642e6c8c932",
+            "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75"
+          ],
+          "durationMs": 1153,
+          "embeddingInputTokens": 9
+        },
+        {
+          "variant": "hybrid",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Когда searchText возвращает INVALID_INPUT?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 20,
+            "filtered": 1
+          },
+          "rankedIds": [
+            "88cc957c185da644effc52017006c500b60558d2bfb54dfb649f6d59f4f2ded4"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "88cc957c185da644effc52017006c500b60558d2bfb54dfb649f6d59f4f2ded4"
+          ],
+          "durationMs": 820,
+          "embeddingInputTokens": 9
+        },
+        {
+          "variant": "rewrite",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Когда searchText возвращает INVALID_INPUT?",
+          "rewrite": {
+            "originalQuery": "Когда searchText возвращает INVALID_INPUT?",
+            "searchQuery": "Когда searchText возвращает INVALID_INPUT?",
+            "applied": false,
+            "durationMs": 1453,
+            "usage": {
+              "inputTokens": 86,
+              "outputTokens": 99,
+              "totalTokens": 185
+            }
+          },
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 20,
+            "filtered": 1
+          },
+          "rankedIds": [
+            "88cc957c185da644effc52017006c500b60558d2bfb54dfb649f6d59f4f2ded4"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "88cc957c185da644effc52017006c500b60558d2bfb54dfb649f6d59f4f2ded4"
+          ],
+          "durationMs": 2527,
+          "embeddingInputTokens": 9
+        }
+      ]
+    },
+    {
+      "question": "В какой функции возвращается TOO_LARGE?",
+      "evidence": [
+        "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75"
+      ],
+      "variants": [
+        {
+          "variant": "dense",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "В какой функции возвращается TOO_LARGE?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 0,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "6bf383134d6e5f8370d7aef05d0e2125728b0b7961d4f8bcdcd6ceb37bce3d86",
+            "c851fa89674da24095bcf714421555c0e1bbcd8dd7126df83325137219e8b3c4",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "fda7685dd538f70cfd19587727297c976ac5803d20d699bd0250254f9404fbbc"
+          ],
+          "evidenceRank": null,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": null,
+          "promptSourceIds": [
+            "6bf383134d6e5f8370d7aef05d0e2125728b0b7961d4f8bcdcd6ceb37bce3d86",
+            "c851fa89674da24095bcf714421555c0e1bbcd8dd7126df83325137219e8b3c4",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e",
+            "fda7685dd538f70cfd19587727297c976ac5803d20d699bd0250254f9404fbbc"
+          ],
+          "durationMs": 1131,
+          "embeddingInputTokens": 11
+        },
+        {
+          "variant": "hybrid_unfiltered",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "В какой функции возвращается TOO_LARGE?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 21,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "6bf383134d6e5f8370d7aef05d0e2125728b0b7961d4f8bcdcd6ceb37bce3d86",
+            "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75",
+            "c851fa89674da24095bcf714421555c0e1bbcd8dd7126df83325137219e8b3c4",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e"
+          ],
+          "evidenceRank": 2,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 2,
+          "promptSourceIds": [
+            "6bf383134d6e5f8370d7aef05d0e2125728b0b7961d4f8bcdcd6ceb37bce3d86",
+            "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75",
+            "c851fa89674da24095bcf714421555c0e1bbcd8dd7126df83325137219e8b3c4",
+            "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e"
+          ],
+          "durationMs": 1840,
+          "embeddingInputTokens": 11
+        },
+        {
+          "variant": "hybrid",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "В какой функции возвращается TOO_LARGE?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 21,
+            "filtered": 1
+          },
+          "rankedIds": [
+            "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75"
+          ],
+          "durationMs": 661,
+          "embeddingInputTokens": 11
+        },
+        {
+          "variant": "rewrite",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "В какой функции возвращается TOO_LARGE?",
+          "rewrite": {
+            "originalQuery": "В какой функции возвращается TOO_LARGE?",
+            "searchQuery": "В какой функции возвращается TOO_LARGE?",
+            "applied": false,
+            "durationMs": 1129,
+            "usage": {
+              "inputTokens": 87,
+              "outputTokens": 53,
+              "totalTokens": 140
+            }
+          },
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 1,
+            "fused": 21,
+            "filtered": 1
+          },
+          "rankedIds": [
+            "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75"
+          ],
+          "evidenceRank": 1,
+          "noMatchesCorrect": null,
+          "promptEvidenceRank": 1,
+          "promptSourceIds": [
+            "faa53bd129805a7fa766917e45174f2968624063d0af2406e3d3221dbd01ae75"
+          ],
+          "durationMs": 3133,
+          "embeddingInputTokens": 11
+        }
+      ]
+    },
+    {
+      "question": "Где описана версия 9.9.9 сервера composition-mcp?",
+      "evidence": [],
+      "variants": [
+        {
+          "variant": "dense",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Где описана версия 9.9.9 сервера composition-mcp?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 0,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "d98ef84f5b650815571ca7bfefb2e3a1c9075a04c350d32fe2af093dd9cff824"
+          ],
+          "evidenceRank": null,
+          "noMatchesCorrect": false,
+          "promptEvidenceRank": null,
+          "promptSourceIds": [
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "d98ef84f5b650815571ca7bfefb2e3a1c9075a04c350d32fe2af093dd9cff824"
+          ],
+          "durationMs": 1193,
+          "embeddingInputTokens": 21
+        },
+        {
+          "variant": "hybrid_unfiltered",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Где описана версия 9.9.9 сервера composition-mcp?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 0,
+            "fused": 20,
+            "filtered": 5
+          },
+          "rankedIds": [
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "d98ef84f5b650815571ca7bfefb2e3a1c9075a04c350d32fe2af093dd9cff824"
+          ],
+          "evidenceRank": null,
+          "noMatchesCorrect": false,
+          "promptEvidenceRank": null,
+          "promptSourceIds": [
+            "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+            "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+            "9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398",
+            "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+            "d98ef84f5b650815571ca7bfefb2e3a1c9075a04c350d32fe2af093dd9cff824"
+          ],
+          "durationMs": 1356,
+          "embeddingInputTokens": 21
+        },
+        {
+          "variant": "hybrid",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "Где описана версия 9.9.9 сервера composition-mcp?",
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 0,
+            "fused": 20,
+            "filtered": 0
+          },
+          "rankedIds": [],
+          "evidenceRank": null,
+          "noMatchesCorrect": true,
+          "promptEvidenceRank": null,
+          "promptSourceIds": [],
+          "durationMs": 1130,
+          "embeddingInputTokens": 21
+        },
+        {
+          "variant": "rewrite",
+          "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad",
+          "searchQuery": "composition-mcp 9.9.9 описание версии сервера",
+          "rewrite": {
+            "originalQuery": "Где описана версия 9.9.9 сервера composition-mcp?",
+            "searchQuery": "composition-mcp 9.9.9 описание версии сервера",
+            "applied": true,
+            "durationMs": 1203,
+            "usage": {
+              "inputTokens": 95,
+              "outputTokens": 117,
+              "totalTokens": 212
+            }
+          },
+          "candidateCounts": {
+            "vector": 20,
+            "lexical": 0,
+            "fused": 20,
+            "filtered": 0
+          },
+          "rankedIds": [],
+          "evidenceRank": null,
+          "noMatchesCorrect": true,
+          "promptEvidenceRank": null,
+          "promptSourceIds": [],
+          "durationMs": 2489,
+          "embeddingInputTokens": 16
+        }
+      ]
+    }
+  ],
+  "buildId": "3780cacf-499a-4bb0-869d-1f94ad9d0fad"
+}

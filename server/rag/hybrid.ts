@@ -9,7 +9,7 @@ export type HybridCandidate<T extends HybridChunk = HybridChunk> = {
 }
 
 export function exactAnchors(query: string): string[] {
-  const found = [...query.matchAll(/`([^`]+)`|"([^"]+)"|\b[A-Z][A-Z_]{2,}\b|\b[A-Za-z]+[A-Z][A-Za-z]*\b|\b\d+(?:\.\d+){2,}\b/gu)]
+  const found = [...query.matchAll(/`([^`]+)`|"([^"]+)"|\b[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+\b|\b[A-Z][A-Z_]{2,}\b|\b[A-Za-z]+[A-Z][A-Za-z]*\b|\b\d+(?:\.\d+){2,}\b/gu)]
   return [...new Set(found.map(match => (match[1] ?? match[2] ?? match[0]!).trim()).filter(Boolean))]
 }
 

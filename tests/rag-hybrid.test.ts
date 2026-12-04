@@ -25,6 +25,10 @@ describe('hybrid retrieval', () => {
     expect(buildAnchoredLexicalQuery(['cron must contain five fields', 'sumUsage'])).toBe('"cron must contain five fields" AND "sumUsage"')
   })
 
+  it('recognizes a hyphenated service name as an exact identifier', () => {
+    expect(exactAnchors('Какая версия объявлена у composition-mcp?')).toEqual(['composition-mcp'])
+  })
+
   it('bounds a long lexical query', () => {
     expect(buildLexicalQuery('word '.repeat(1000))?.split(' OR ')).toHaveLength(32)
   })
