@@ -87,7 +87,7 @@ export async function prepareTurnRagContext(input: {
     profile: result.build.profile,
     search: {
       ...input.config.search,
-      queryVersion: 'hybrid-v1',
+      queryVersion: 'hybrid-v2',
       maxEstimatedContextTokens: 6_000,
     },
     context,

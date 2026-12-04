@@ -110,7 +110,7 @@ const saved = await readFile(outputPath, 'utf8').then(text => JSON.parse(text) a
   if (error.code === 'ENOENT') return undefined
   throw error
 })
-if (saved?.version === 2) {
+if (saved?.version === 3) {
   if (saved.pairId !== fixture.pairId || JSON.stringify(saved.buildIds) !== JSON.stringify(fixture.buildIds)
     || JSON.stringify(saved.config) !== JSON.stringify(config.search)
     || saved.runs.some((run, index) => run.id !== fixture.questions[index]?.id || run.question !== fixture.questions[index]?.question)) {
@@ -125,7 +125,7 @@ if (saved?.version === 2) {
     }
   }
   if (runs.length > 0) {
-    await writeFile(outputPath, `${JSON.stringify({ version: 2, status: 'partial', createdAt: new Date().toISOString(), questionsPath: process.argv[2] ?? 'examples/rag-day21-benchmark.json', pairId: fixture.pairId, buildIds: fixture.buildIds, config: config.search, runs }, null, 2)}\n`)
+    await writeFile(outputPath, `${JSON.stringify({ version: 3, status: 'partial', createdAt: new Date().toISOString(), questionsPath: process.argv[2] ?? 'examples/rag-day21-benchmark.json', pairId: fixture.pairId, buildIds: fixture.buildIds, config: config.search, runs }, null, 2)}\n`)
   }
 }
 const embeddingClient = createEmbeddingClient(config.embedding)
@@ -174,6 +174,7 @@ for (const item of fixture.questions) {
         applyFilter: variant !== 'vector',
         ...(variant === 'rewrite' ? { searchQueryOverride: rewrite.searchQuery } : {}),
         precomputedEmbedding: queryEmbedding,
+        ...(variant === 'rewrite' ? { fallbackEmbedding: originalEmbedding } : {}),
       })
       if (result.build.buildId !== fixture.buildIds[buildStrategy]) throw new Error(`Selected a different ${buildStrategy} build during benchmark.`)
       const rankedIds = result.rankedChunks.map(row => row.chunk.chunkId)
@@ -187,14 +188,15 @@ for (const item of fixture.questions) {
         ranking: assessEvidence(rankedIds, chunks, gold.get(item.id)!),
         prompt: assessEvidence(promptSourceIds, chunks, gold.get(item.id)!),
         retrievalMs: result.durationMs,
-        embeddingDurationMs: queryEmbedding.durationMs,
-        durationMs: result.durationMs + queryEmbedding.durationMs + (variant === 'rewrite' ? rewrite.durationMs : 0),
-        ...(queryEmbedding.inputTokens === undefined ? {} : { embeddingInputTokens: queryEmbedding.inputTokens }),
+        embeddingDurationMs: queryEmbedding.durationMs + (variant === 'rewrite' && rewrite.searchQuery !== item.question ? originalEmbedding.durationMs : 0),
+        durationMs: result.durationMs + queryEmbedding.durationMs
+          + (variant === 'rewrite' ? (rewrite.searchQuery !== item.question ? originalEmbedding.durationMs : 0) + rewrite.durationMs : 0),
+        ...(result.embeddingInputTokens === undefined ? {} : { embeddingInputTokens: result.embeddingInputTokens }),
       })
     }
   }
   runs.push({ id: item.id, question: item.question, rewrite, results })
-  await writeFile(outputPath, `${JSON.stringify({ version: 2, status: 'partial', createdAt: new Date().toISOString(), questionsPath: process.argv[2] ?? 'examples/rag-day21-benchmark.json', pairId: fixture.pairId, buildIds: fixture.buildIds, config: config.search, runs }, null, 2)}\n`)
+  await writeFile(outputPath, `${JSON.stringify({ version: 3, status: 'partial', createdAt: new Date().toISOString(), questionsPath: process.argv[2] ?? 'examples/rag-day21-benchmark.json', pairId: fixture.pairId, buildIds: fixture.buildIds, config: config.search, runs }, null, 2)}\n`)
   process.stdout.write(`Evaluated question ${runs.length}/10\n`)
 }
 
@@ -212,6 +214,6 @@ const summary = Object.fromEntries(strategies.flatMap(strategy => variants.map(v
     meanDurationMs: Math.round(rows.reduce((sum, row) => sum + row.durationMs, 0) / rows.length),
   }]
 })))
-await writeFile(outputPath, `${JSON.stringify({ version: 2, status: 'complete', createdAt: new Date().toISOString(), questionsPath: process.argv[2] ?? 'examples/rag-day21-benchmark.json', pairId: fixture.pairId, buildIds: fixture.buildIds, config: config.search, runs, summary }, null, 2)}\n`)
+await writeFile(outputPath, `${JSON.stringify({ version: 3, status: 'complete', createdAt: new Date().toISOString(), questionsPath: process.argv[2] ?? 'examples/rag-day21-benchmark.json', pairId: fixture.pairId, buildIds: fixture.buildIds, config: config.search, runs, summary }, null, 2)}\n`)
 process.stdout.write(`Wrote complete comparison to ${outputPath}\n`)
 process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`)

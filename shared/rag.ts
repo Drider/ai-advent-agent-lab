@@ -14,7 +14,7 @@ export type RagSource = {
     lineEnd?: number
   }>
   score: number
-  retrieval?: { channels: Array<'vector' | 'lexical'>; bm25Score?: number; fusionScore: number; acceptedBy: 'similarity' | 'exact_match' }
+  retrieval?: { channels: Array<'vector' | 'lexical' | 'rewrite'>; bm25Score?: number; fusionScore: number; acceptedBy: 'similarity' }
   text: string
 }
 

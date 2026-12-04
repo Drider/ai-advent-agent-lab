@@ -28,7 +28,7 @@ function location(source: Extract<RagMessageMetadata, { mode: 'on' }>['sources']
             <p class="chat-rag-sources__location">
               {{ source.source }}<template v-if="source.sectionPath.length"> · {{ source.sectionPath.join(' / ') }}</template><template v-if="location(source)"> · {{ location(source) }}</template>
               · similarity {{ numberFormatter.format(source.score) }}
-              <template v-if="source.retrieval"> · {{ source.retrieval.channels.join(' + ') }}<template v-if="source.retrieval.acceptedBy === 'exact_match'"> · точное совпадение</template></template>
+              <template v-if="source.retrieval"> · {{ source.retrieval.channels.join(' + ') }}</template>
             </p>
             <details class="chat-rag-sources__excerpt">
               <summary>Показать переданный фрагмент</summary>

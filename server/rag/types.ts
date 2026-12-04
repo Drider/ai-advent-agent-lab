@@ -200,7 +200,7 @@ export type RagTurnSnapshot =
       candidateCounts: { vector: number; lexical: number; fused: number; filtered: number }
       buildId: string
       profile: EmbeddingProfile
-      search: import('./config.ts').RagSearchOptions & { queryVersion: 'hybrid-v1'; maxEstimatedContextTokens: number }
+      search: import('./config.ts').RagSearchOptions & { queryVersion: 'hybrid-v1' | 'hybrid-v2'; maxEstimatedContextTokens: number }
       context: RagPromptContext
       durationMs: number
       embeddingInputTokens?: number

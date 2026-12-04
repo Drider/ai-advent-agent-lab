@@ -20,7 +20,7 @@ it('combines lexical and vector candidates and keeps an exact error', async () =
     query: 'Where is "cron must contain five fields"?',
     config: resolveRagConfig({ ragDatabasePath: path, ragEmbeddingBaseUrl: fixtureProfile.endpoint, ragEmbeddingModel: fixtureProfile.model, ragEmbeddingApiKey: 'test' }),
   })
-  expect(result.queryVersion).toBe('hybrid-v1')
+  expect(result.queryVersion).toBe('hybrid-v2')
   expect(result.rankedChunks.some(item => item.chunk.text.includes('cron must contain five fields'))).toBe(true)
   expect(result.rankedChunks.find(item => item.chunk.text.includes('cron must contain five fields'))?.retrieval?.channels).toContain('lexical')
   expect(result.candidateCounts?.lexical).toBeGreaterThan(0)
