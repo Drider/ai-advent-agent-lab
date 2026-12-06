@@ -9,6 +9,7 @@ import { parseTaskCommand } from '~/shared/task'
 import { parseInvariantCommand, type InvariantCommand } from '~/shared/invariant'
 import type { RagMessageMetadata, RagMode } from '~/shared/rag'
 import ChatRagSources from '~/components/ChatRagSources.vue'
+import { ragAnswerPresentation, ragCitationPlugin } from '~/utils/rag-presentation'
 
 const props = defineProps<{
   session: SessionDetail
@@ -99,6 +100,10 @@ function invariantCheckSummary(text: string): string {
 
 function invariantCheckBody(text: string): string {
   return splitInvariantCheck(text)?.body ?? ''
+}
+
+function assistantMessageBody(text: string, rag?: RagMessageMetadata): string {
+  return ragAnswerPresentation(hasInvariantCheck(text) ? invariantCheckBody(text) : text, rag).answer
 }
 
 function invariantCheckFailed(text: string): boolean {
@@ -523,16 +528,9 @@ function dismissError(): void {
                 <p class="invariant-check__details">{{ invariantCheckSummary(part.text) }}</p>
               </details>
               <Markdown
-                v-if="hasInvariantCheck(part.text)"
-                :value="invariantCheckBody(part.text)"
+                :value="assistantMessageBody(part.text, message.metadata?.rag)"
                 :components="markdownComponents"
-                :plugins="markdownPlugins"
-              />
-              <Markdown
-                v-else
-                :value="part.text"
-                :components="markdownComponents"
-                :plugins="markdownPlugins"
+                :plugins="[...markdownPlugins, ragCitationPlugin(message.metadata?.rag, message.id)]"
               />
             </template>
             <p v-else-if="isTextUIPart(part)" class="user-message-text">{{ part.text }}</p>
@@ -548,6 +546,8 @@ function dismissError(): void {
           <ChatRagSources
             v-if="message.role === 'assistant' && message.metadata?.rag"
             :rag="message.metadata.rag as RagMessageMetadata"
+            :answer-text="getMessageText(message)"
+            :message-id="message.id"
           />
           <UBadge v-if="message.role === 'assistant' && message.metadata?.invariantViolations?.length" color="error" variant="subtle">
             Заблокировано инвариантом: {{ message.metadata.invariantViolations.join(', ') }}
@@ -628,6 +628,10 @@ function dismissError(): void {
 </template>
 
 <style scoped>
+.message-content :deep(.rag-citation) { display: inline-flex; border-radius: .25rem; padding: 0 .25rem; color: #334155; background: #f1f5f9; font-size: .75em; font-weight: 600; line-height: 1.6; text-decoration: none; vertical-align: baseline; }
+.message-content :deep(.rag-citation:hover) { color: #1d4ed8; background: #eff6ff; }
+.message-content :deep(.rag-citation:focus-visible) { outline: 2px solid #2563eb; outline-offset: 2px; }
+
 .chat-project {
   display: flex;
   align-items: center;

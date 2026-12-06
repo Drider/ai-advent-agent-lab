@@ -15,7 +15,7 @@ import { createSessionRepository } from '../persistence/session-repository'
 import { createTurnRepository, TurnRepositoryError } from '../persistence/turn-repository'
 import { prepareSessionContext } from '../context-compaction/prepare'
 import { classifyAgentStopReason } from '../utils/agent-stop-reason'
-import type { ChatUIMessage } from '../../shared/chat'
+import { validateModelId, type ChatUIMessage } from '../../shared/chat'
 import { startMemoryAwareTurn } from '../memory/start-turn'
 import { toMemoryHttpError } from '../memory/api-errors'
 import type { MemorySnapshot } from '../../shared/memory'
@@ -38,7 +38,7 @@ function getSafeRequestError(error: unknown): string {
 
 export default defineEventHandler(async (event) => {
   const rawBody = await readRawBody(event, 'utf8')
-  const runtimeConfig = useRuntimeConfig(event) as ChatRuntimeConfig & RagRuntimeConfig & { mcpServers?: string }
+  const runtimeConfig = useRuntimeConfig(event) as ChatRuntimeConfig & RagRuntimeConfig & { mcpServers?: string; llmJudgeModel?: string }
 
   let request
   try {
@@ -220,6 +220,7 @@ export default defineEventHandler(async (event) => {
   try {
     return await streamChatAgent({
       model,
+      ragQuoteModel: provider.chat(validateModelId(runtimeConfig.llmJudgeModel?.trim() || chatConfig.modelId)),
       modelId: chatConfig.modelId,
       messages: preparedContext.modelMessages,
       originalMessages: preparedContext.originalMessages,

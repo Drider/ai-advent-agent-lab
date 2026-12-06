@@ -14,8 +14,7 @@ it('combines lexical and vector candidates and keeps an exact error', async () =
   temporary = await mkdtemp(join(tmpdir(), 'rag-retrieve-'))
   const path = join(temporary, 'index.sqlite')
   createRagFixture(path)
-  const vector = [1, 0]
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ data: [{ index: 0, embedding: vector }] }), { status: 200 })))
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ data: [{ index: 0, embedding: [0.8, 0.6] }] }), { status: 200 })))
   const result = await retrieveRagContext({
     query: 'Where is "cron must contain five fields"?',
     config: resolveRagConfig({ ragDatabasePath: path, ragEmbeddingBaseUrl: fixtureProfile.endpoint, ragEmbeddingModel: fixtureProfile.model, ragEmbeddingApiKey: 'test' }),
@@ -41,7 +40,7 @@ it('embeds the rewritten query while preserving the original question', async ()
   const result = await retrieveRagContext({ query: original, config: resolveRagConfig({ ragDatabasePath: path, ragEmbeddingBaseUrl: fixtureProfile.endpoint, ragEmbeddingModel: fixtureProfile.model, ragEmbeddingApiKey: 'test' }), rewriteModel: model })
   expect(result.query).toBe(original)
   expect(result.searchQuery).toBe('sumUsage inputTokens missing')
-  expect(inputs).toEqual(['sumUsage inputTokens missing'])
+  expect(inputs).toEqual(['sumUsage inputTokens missing', original])
 })
 
 it('allows a vector-only baseline without the similarity filter', async () => {

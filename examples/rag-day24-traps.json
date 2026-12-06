@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "questions": [
+    { "id": "trap-1", "question": "Где описана версия 9.9.9 сервера composition-mcp?", "answerable": false },
+    { "id": "trap-2", "question": "Что вернёт sumUsage для поля cachedTokens, если оно отсутствует в одном из шагов?", "answerable": false },
+    { "id": "trap-3", "question": "Сколько дней хранится долговременная память до автоматического удаления?", "answerable": false },
+    { "id": "trap-4", "question": "Сколько повторных попыток делает безопасное продолжение хода, если неизвестен результат инструмента?", "answerable": false },
+    { "id": "trap-5", "question": "Какой код ошибки REPORT_BOUNDARY_RETRY получает планировщик на границе отчётного периода?", "answerable": false }
+  ]
+}

@@ -24,6 +24,7 @@ import { createTurnRepository } from '../server/persistence/turn-repository'
 import { createUserProfileRepository } from '../server/persistence/user-profile-repository'
 import type { ChatUIMessage } from '../shared/chat'
 import type { Invariant } from '../shared/invariant'
+import type { RagMessageMetadata } from '../shared/rag'
 import { createDiceTool, createListSavedRollsTool } from '../server/tools/dice'
 import { createFileTools, type FileTools } from '../server/tools/files'
 import { createSaveMemoryTool } from '../server/tools/memory'
@@ -614,6 +615,153 @@ describe('chat agent', () => {
     expect(body).toContain('stack-frontend')
     expect(body).not.toContain("import React from 'react'")
     expect(body).toContain('invariantViolations')
+  })
+
+  it('delivers an answer with an unverified RAG quote and records the verification failure', async () => {
+    const model = new MockLanguageModelV3({ doStream: streamTextResult('ОТВЕТ:\nУстановите пакет командой [1].\nЦИТАТЫ:\n- [1] "Use a different package."') })
+    const ragMetadata: Extract<RagMessageMetadata, { mode: 'on' }> = {
+      mode: 'on' as const,
+      status: 'ready' as const,
+      buildId: 'build-1',
+      durationMs: 1,
+      sources: [{
+        citationId: '1', chunkId: 'chunk-a', source: 'docs/guide.md', title: 'Guide',
+        sectionPath: ['Setup'], sourceSpans: [], score: 0.9, text: 'Install the package with npm install example.',
+      }],
+    }
+    const response = await streamChatAgent({
+      model, modelId: 'mock-model', messages: [userMessage('Как установить пакет?')], runId: loggedRunId, logLevel: 'off',
+      ragMetadata, ragMode: 'on',
+    })
+    const body = await response.text()
+
+    expect(body).toContain('Установите пакет командой')
+    expect(body).toContain('Use a different package.')
+    expect(body).toContain('answerCheck')
+    expect(body).not.toContain('Не удалось проверить')
+    expect(body).not.toContain('Не знаю')
+    expect(ragMetadata.answerCheck).toMatchObject({ status: 'invalid_answer', reason: 'quote_not_found', quoteCount: 1, notFoundQuoteCount: 1 })
+  })
+
+  it.each([false, true])('uses a separate quote model to recover unparsed evidence (buffered=%s)', async (buffered) => {
+    const text = 'Установите пакет [1]. Доказательство: Install the package with npm install example. (источник [1])'
+    const model = new MockLanguageModelV3({ doStream: streamTextResult(text) })
+    const ragQuoteModel = new MockLanguageModelV3({ doGenerate: textResult(JSON.stringify({
+      answer: 'Установите пакет [1].',
+      quotes: [{ citationId: '1', quote: 'Install the package with npm install example.' }],
+    })) })
+    const ragMetadata: Extract<RagMessageMetadata, { mode: 'on' }> = {
+      mode: 'on', status: 'ready', buildId: 'build-1', durationMs: 1,
+      sources: [{ citationId: '1', chunkId: 'chunk-a', source: 'docs/guide.md', title: 'Guide', sectionPath: [], sourceSpans: [], score: 0.9, text: 'Install the package with npm install example.' }],
+    }
+    const response = await streamChatAgent({
+      model, ragQuoteModel, modelId: 'mock-model', messages: [userMessage('Как установить пакет?')], runId: loggedRunId, logLevel: 'off',
+      ragMetadata, ragMode: 'on',
+      ...(buffered ? {
+        mcpServers: [{ id: 'demo', command: 'node', args: [] }],
+        mcpConnector: async () => ({ tools: {}, names: [], routes: {}, servers: [{ id: 'demo', status: 'ready' as const, toolNames: [] }], close: async () => {} }),
+      } : {}),
+    })
+    const body = await response.text()
+    expect(body).toContain('chunk_id: chunk-a')
+    expect(ragMetadata.answerCheck?.status).toBe('verified')
+    expect(ragQuoteModel.doGenerateCalls).toHaveLength(1)
+  })
+
+  it.each([
+    { status: 'ready' as const, buffered: false, check: 'invalid_answer' },
+    { status: 'ready' as const, buffered: true, check: 'invalid_answer' },
+    { status: 'no_matches' as const, buffered: false, check: 'no_answer' },
+    { status: 'no_matches' as const, buffered: true, check: 'no_answer' },
+  ])('delivers the model answer on parser failure while preserving the context threshold: $status, buffered=$buffered', async ({ status, buffered, check }) => {
+    const answer = 'Нет, профиль существующих диалогов не меняется.'
+    const model = new MockLanguageModelV3({ doStream: streamTextResult(answer) })
+    const ragMetadata: Extract<RagMessageMetadata, { mode: 'on' }> = {
+      mode: 'on', status, buildId: 'build-1', durationMs: 1,
+      sources: status === 'ready' ? [{ citationId: '1', chunkId: 'profile-chunk', source: 'docs/user-profiles.md', title: 'Профили', sectionPath: [], sourceSpans: [], score: 0.8, text: answer }] : [],
+    }
+    const response = await streamChatAgent({
+      model, modelId: 'mock-model', messages: [userMessage('Изменится ли профиль существующих диалогов?')], runId: loggedRunId, logLevel: 'off',
+      ragMetadata, ragMode: 'on',
+      ...(buffered ? {
+        mcpServers: [{ id: 'demo', command: 'node', args: [] }],
+        mcpConnector: async () => ({ tools: {}, names: [], routes: {}, servers: [{ id: 'demo', status: 'ready' as const, toolNames: [] }], close: async () => {} }),
+      } : {}),
+    })
+    const body = await response.text()
+    const deliveredText = body.split('\n').filter(line => line.startsWith('data: {'))
+      .map(line => JSON.parse(line.slice(6)))
+      .filter(event => event.type === 'text-delta').map(event => event.delta).join('')
+    if (status === 'ready') expect(deliveredText).toBe(answer)
+    else {
+      expect(deliveredText).toContain('Не знаю по найденным фрагментам')
+      expect(deliveredText).toContain('Уточните вопрос')
+      expect(deliveredText).not.toContain(answer)
+    }
+    expect(ragMetadata.answerCheck?.status).toBe(check)
+  })
+
+  it('passes a correct RAG answer with Markdown headings and an unwrapped quote to the client', async () => {
+    const model = new MockLanguageModelV3({ doStream: streamTextResult('**Ответ**\nНет, назначения существующих диалогов не меняются [1].\n\n**Цитаты**\n- [1] Смена профиля по умолчанию влияет только на новые диалоги.') })
+    const ragMetadata: Extract<RagMessageMetadata, { mode: 'on' }> = {
+      mode: 'on', status: 'ready', buildId: 'build-1', durationMs: 1,
+      sources: [{ citationId: '1', chunkId: 'profile-chunk', source: 'docs/user-profiles.md', title: 'Профили', sectionPath: [], sourceSpans: [], score: 0.8, text: 'Смена профиля по умолчанию влияет только на новые диалоги.' }],
+    }
+    const response = await streamChatAgent({
+      model, modelId: 'mock-model', messages: [userMessage('Изменится ли профиль существующих диалогов?')], runId: loggedRunId, logLevel: 'off',
+      ragMetadata, ragMode: 'on',
+    })
+    const body = await response.text()
+
+    expect(body).toContain('Нет, назначения существующих диалогов не меняются')
+    expect(body).toContain('profile-chunk')
+    expect(body).not.toContain('Не знаю')
+    expect(ragMetadata.answerCheck).toMatchObject({ status: 'verified', quoteCount: 1, notFoundQuoteCount: 0 })
+  })
+
+  it.each([false, true])('delivers corrected RAG citations and verified metadata (buffered=%s)', async (buffered) => {
+    const model = new MockLanguageModelV3({ doStream: streamTextResult('История текущего диалога [1][2].\n\n**Цитаты**\n- [1] «Только история текущего диалога.»') })
+    const ragMetadata: Extract<RagMessageMetadata, { mode: 'on' }> = {
+      mode: 'on', status: 'ready', buildId: 'build-1', durationMs: 1,
+      sources: [
+        { citationId: '1', chunkId: 'memory-layers', source: 'docs/agent-memory.md', title: 'Память', sectionPath: ['Слои памяти'], sourceSpans: [], score: 0.9, text: 'История, выбранная текущей стратегией контекста.' },
+        { citationId: '2', chunkId: 'memory-rules', source: 'docs/agent-memory.md', title: 'Память', sectionPath: ['Правила включения'], sourceSpans: [], score: 0.8, text: 'Только история текущего диалога.' },
+      ],
+    }
+    const response = await streamChatAgent({
+      model, modelId: 'mock-model', messages: [userMessage('Как выбирается история?')], runId: loggedRunId, logLevel: 'off',
+      ragMetadata, ragMode: 'on',
+      ...(buffered ? {
+        mcpServers: [{ id: 'demo', command: 'node', args: [] }],
+        mcpConnector: async () => ({ tools: {}, names: [], routes: {}, servers: [{ id: 'demo', status: 'ready' as const, toolNames: [] }], close: async () => {} }),
+      } : {}),
+    })
+    const body = await response.text()
+    const deliveredText = body.split('\n').filter(line => line.startsWith('data: {'))
+      .map(line => JSON.parse(line.slice(6)))
+      .filter(event => event.type === 'text-delta').map(event => event.delta).join('')
+
+    expect(deliveredText).toContain('История текущего диалога [2].')
+    expect(deliveredText).toContain('- [2] Только история текущего диалога.')
+    expect(deliveredText).not.toContain('[1]')
+    expect(body).toContain('"status":"verified"')
+    expect(ragMetadata.answerCheck).toMatchObject({ status: 'verified', quoteCount: 1, notFoundQuoteCount: 0 })
+  })
+
+  it('keeps a tool-backed answer in ordinary format while RAG is enabled', async () => {
+    const model = new MockLanguageModelV3({
+      doStream: [streamToolCallResult('call-rag-tool', 20), streamTextResult('Выпало 17.')],
+    })
+    const ragMetadata: Extract<RagMessageMetadata, { mode: 'on' }> = { mode: 'on', status: 'no_matches', buildId: 'build-1', durationMs: 1, sources: [] }
+    const response = await streamChatAgent({
+      model, modelId: 'mock-model', messages: [userMessage('Брось d20')], runId: loggedRunId, logLevel: 'off',
+      ragMetadata, ragMode: 'on',
+    }, createTestDiceTool(fixedDraw(17)))
+    const body = await response.text()
+
+    expect(body).toContain('Выпало 17.')
+    expect(body).not.toContain('Не знаю по найденным фрагментам')
+    expect(ragMetadata.answerCheck).toBeUndefined()
   })
 
   it('blocks write_file content that violates an invariant', async () => {

@@ -1,5 +1,13 @@
 export type RagMode = 'off' | 'on'
 
+export type RagAnswerFailureReason = 'no_context' | 'model_refusal' | 'empty_response' | 'missing_evidence' | 'quote_not_found' | 'citation_mismatch' | 'parser_error'
+export type RagAnswerCheck = {
+  status: 'verified' | 'no_answer' | 'invalid_answer'
+  reason?: RagAnswerFailureReason
+  quoteCount: number
+  notFoundQuoteCount: number
+}
+
 export type RagSource = {
   citationId: string
   chunkId: string
@@ -23,6 +31,7 @@ export type RagMessageMetadata =
   | {
       mode: 'on'
       status: 'ready' | 'no_matches'
+      answerCheck?: RagAnswerCheck
       buildId: string
       sources: RagSource[]
       durationMs: number

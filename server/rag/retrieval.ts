@@ -152,7 +152,7 @@ export async function retrieveRagContext(input: {
       candidateCounts = { vector: vector.length, lexical: lexical.length, fused: fused.length, filtered: filtered.length }
     }
     const embeddingUsage = [embedded.inputTokens, fallbackEmbedded?.inputTokens]
-    const embeddingInputTokens = embeddingUsage.reduce((sum, value) => sum + (value ?? 0), 0)
+    const embeddingInputTokens = embeddingUsage.reduce<number>((sum, value) => sum + (value ?? 0), 0)
     return {
       build,
       query: input.query,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAnchoredLexicalQuery, buildLexicalQuery, containsAnchor, fuseCandidates, filterCandidates } from '../server/rag/hybrid'
+import { buildAnchoredLexicalQuery, buildLexicalQuery, containsAnchor, exactAnchors, fuseCandidates, filterCandidates } from '../server/rag/hybrid'
 
 const chunk = (id: string, text: string) => ({ chunkId: id, contentHash: id, text })
 

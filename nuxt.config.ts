@@ -19,6 +19,7 @@ export default defineNuxtConfig({
     llmApiKey: process.env.LLM_API_KEY ?? '',
     llmBaseUrl: process.env.LLM_BASE_URL ?? '',
     llmLogLevel: process.env.LLM_LOG_LEVEL ?? 'basic',
+    llmJudgeModel: process.env.LLM_JUDGE_MODEL ?? '',
     mcpServers: process.env.MCP_SERVERS_JSON ?? '[]',
     schedulerSources: process.env.SCHEDULER_SOURCES_JSON ?? '[{"id":"clock","kind":"clock","allowedQueryKeys":[]}]',
     schedulerMcpServer: process.env.SCHEDULER_MCP_SERVER_JSON ?? '',
@@ -32,7 +33,7 @@ export default defineNuxtConfig({
     ragLexicalTopK: process.env.RAG_LEXICAL_TOP_K ?? '20',
     ragCandidateTopK: process.env.RAG_CANDIDATE_TOP_K ?? '40',
     ragFinalTopK: process.env.RAG_FINAL_TOP_K ?? '5',
-    ragMinSimilarity: process.env.RAG_MIN_SIMILARITY ?? '0.35',
+    ragMinSimilarity: process.env.RAG_MIN_SIMILARITY ?? '0.55',
     ragQueryRewriteEnabled: process.env.RAG_QUERY_REWRITE_ENABLED ?? 'true',
     public: {
       chatDefaultModel: configuredDefaultModel
