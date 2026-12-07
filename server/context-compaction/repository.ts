@@ -127,6 +127,24 @@ export function createCompactionRepository(db: Database.Database) {
     return messages
   }
 
+  async function loadRecentMessages(sessionId: string, input: { afterPosition: number; excludeMessageId: string; limit: number }): Promise<StoredContextMessage[]> {
+    if (!Number.isSafeInteger(input.afterPosition) || input.afterPosition < -1
+      || !Number.isSafeInteger(input.limit) || input.limit < 1) {
+      throw new Error('Recent context message query is invalid.')
+    }
+    const rows = db.prepare(`
+      SELECT id, position, role, status, payload_json, storage_version
+      FROM messages
+      WHERE session_id = ? AND position > ? AND id != ?
+        AND status = 'complete' AND role IN ('user', 'assistant')
+      ORDER BY position DESC
+      LIMIT ?
+    `).all(sessionId, input.afterPosition, input.excludeMessageId, input.limit) as MessageRow[]
+    const messages: StoredContextMessage[] = []
+    for (const row of rows.reverse()) messages.push(await decodeMessage(row))
+    return messages
+  }
+
   function latestCheckpoint(sessionId: string): ContextCheckpoint | null {
     const row = db.prepare(`
       SELECT id, session_id, from_message_position, through_message_position, summary,
@@ -248,5 +266,5 @@ export function createCompactionRepository(db: Database.Database) {
     return rows.map(toAttempt)
   }
 
-  return { loadMessages, latestCheckpoint, beginAttempt, finishAttempt, listAttempts }
+  return { loadMessages, loadRecentMessages, latestCheckpoint, beginAttempt, finishAttempt, listAttempts }
 }

@@ -176,6 +176,7 @@ export type RagPromptContext = {
   sources: import('../../shared/rag').RagSource[]
   contextText: string
   estimatedTokens: number
+  queryInstruction?: string
 }
 
 export type RagTurnSnapshot =
@@ -187,6 +188,23 @@ export type RagTurnSnapshot =
       buildId: string
       profile: EmbeddingProfile
       search: { topK: number; minScore: number; queryVersion: 'plain-v1'; maxEstimatedContextTokens: number }
+      context: RagPromptContext
+      durationMs: number
+      embeddingInputTokens?: number
+    }
+  | {
+      version: 3
+      mode: 'on'
+      query: string
+      searchQuery: string
+      rewrite?: import('./query-rewrite.ts').RagQueryRewriteResult
+      queryResolution?: import('./query-rewrite.ts').RagQueryRewriteResult['resolution']
+      clarificationQuestion?: string
+      comparison?: import('../../shared/rag').RagQueryComparison
+      candidateCounts: { vector: number; lexical: number; fused: number; filtered: number }
+      buildId: string
+      profile: EmbeddingProfile
+      search: import('./config.ts').RagSearchOptions & { queryVersion: 'hybrid-v1' | 'hybrid-v2'; maxEstimatedContextTokens: number }
       context: RagPromptContext
       durationMs: number
       embeddingInputTokens?: number

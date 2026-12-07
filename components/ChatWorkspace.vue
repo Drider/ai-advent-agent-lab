@@ -544,8 +544,8 @@ function dismissError(): void {
             :dialogue-cost-rub="dialogueTotals.get(message.id)"
           />
           <ChatRagSources
-            v-if="message.role === 'assistant' && message.metadata?.rag"
-            :rag="message.metadata.rag as RagMessageMetadata"
+            v-if="message.role === 'assistant' && (message.metadata?.rag as RagMessageMetadata | undefined)?.mode === 'on'"
+            :rag="message.metadata?.rag as RagMessageMetadata | undefined"
             :answer-text="getMessageText(message)"
             :message-id="message.id"
           />

@@ -5,23 +5,35 @@ import type { Chunk, RagReadyBuild, Strategy } from './types.ts'
 import type { LanguageModel } from 'ai'
 import { buildAnchoredLexicalQuery, buildLexicalQuery, exactAnchors, filterCandidates, fuseCandidates } from './hybrid.ts'
 import { rewriteRagQuery, type RagQueryRewriteResult } from './query-rewrite.ts'
+import type { RagQueryHistory } from './query-history.ts'
 
 export const RAG_TOP_K = 5
 export const RAG_MIN_SCORE = 0.55
 export const RAG_CONTEXT_TOKEN_BUDGET = 6_000
 export const RAG_RETRIEVAL_TIMEOUT_MS = 15_000
 
+export type RankedRagChunk = { chunk: Chunk; score: number; retrieval?: { channels: Array<'vector' | 'lexical' | 'rewrite'>; bm25Score?: number; fusionScore: number; acceptedBy: 'similarity' } }
+export type RagSearchPass = {
+  query: string
+  rankedChunks: RankedRagChunk[]
+  candidateCounts?: { vector: number; lexical: number; fused: number; filtered: number }
+  durationMs: number
+  embeddingInputTokens?: number
+}
 export type RagRetrievalResult = {
   build: RagReadyBuild
   query: string
   queryVersion: 'plain-v1' | 'hybrid-v2'
-  rankedChunks: Array<{ chunk: Chunk; score: number; retrieval?: { channels: Array<'vector' | 'lexical' | 'rewrite'>; bm25Score?: number; fusionScore: number; acceptedBy: 'similarity' } }>
+  rankedChunks: RankedRagChunk[]
   searchQuery?: string
   rewrite?: RagQueryRewriteResult
-  candidateCounts?: { vector: number; lexical: number; fused: number; filtered: number }
+  candidateCounts?: RagSearchPass['candidateCounts']
   searchOptions?: ResolvedRagConfig['search']
   durationMs: number
   embeddingInputTokens?: number
+  comparison?: { status: 'ready' | 'unchanged' | 'unavailable'; before?: RagSearchPass; after: RagSearchPass }
+  queryResolution?: RagQueryRewriteResult['resolution']
+  clarificationQuestion?: string
 }
 
 export function rankRagChunks(
@@ -68,6 +80,7 @@ export async function retrieveRagContext(input: {
   config: ResolvedRagConfig
   abortSignal?: AbortSignal
   rewriteModel?: LanguageModel
+  history?: RagQueryHistory
   strategy?: 'vector' | 'hybrid'
   applyFilter?: boolean
   buildStrategy?: Strategy
@@ -93,66 +106,83 @@ export async function retrieveRagContext(input: {
     const chunks = repository.readSearchChunks(build.buildId)
     if (chunks.length === 0) throw new Error(`Готовый RAG-индекс ${build.buildId} не содержит чанков.`)
     const rewrite = input.config.search.rewriteEnabled && input.rewriteModel
-      ? await rewriteRagQuery({ query: input.query, model: input.rewriteModel, abortSignal: signal })
+      ? await rewriteRagQuery({ query: input.query, history: input.history, model: input.rewriteModel, abortSignal: signal })
       : undefined
     if (signal.aborted) throw signal.reason ?? new Error('RAG retrieval aborted.')
     const searchQuery = input.searchQueryOverride ?? rewrite?.searchQuery ?? input.query
-
-    if (input.precomputedEmbedding && input.precomputedEmbedding.query !== searchQuery) throw new Error('Precomputed RAG embedding does not match the search query.')
-    const embedded = input.precomputedEmbedding
-      ? { items: [{ vector: input.precomputedEmbedding.vector }], inputTokens: input.precomputedEmbedding.inputTokens }
-      : await createEmbeddingClient(input.config.embedding).embed([searchQuery], build.profile, { abortSignal: signal })
-    if (input.fallbackEmbedding && input.fallbackEmbedding.query !== input.query) throw new Error('Fallback RAG embedding must match the original query.')
-    const fallbackEmbedded = input.fallbackEmbedding
-      ? { items: [{ vector: input.fallbackEmbedding.vector }], inputTokens: input.fallbackEmbedding.inputTokens }
-      : rewrite?.applied && searchQuery !== input.query
-        ? await createEmbeddingClient(input.config.embedding).embed([input.query], build.profile, { abortSignal: signal })
-        : undefined
-    if (signal.aborted) throw signal.reason ?? new Error('RAG retrieval aborted.')
-    const scored = rankRagChunks(embedded.items[0]?.vector ?? [], chunks, { topK: chunks.length, minScore: -1 })
-    const fallbackScored = fallbackEmbedded
-      ? rankRagChunks(fallbackEmbedded.items[0]?.vector ?? [], chunks, { topK: chunks.length, minScore: -1 })
-      : undefined
-    const vector = (fallbackScored ?? scored).slice(0, input.config.search.vectorTopK)
-    let rankedChunks: RagRetrievalResult['rankedChunks']
-    let candidateCounts: RagRetrievalResult['candidateCounts']
-    if (input.strategy === 'vector') {
-      rankedChunks = rankRagChunks(embedded.items[0]?.vector ?? [], chunks, { topK: input.config.search.finalTopK, minScore: input.applyFilter === false ? -1 : input.config.search.minSimilarity })
-      candidateCounts = { vector: vector.length, lexical: 0, fused: vector.length, filtered: rankedChunks.length }
-    } else {
-      const anchors = exactAnchors(input.query)
-      const match = anchors.length ? buildAnchoredLexicalQuery(anchors) : buildLexicalQuery(`${input.query} ${searchQuery}`)
-      const byId = new Map((fallbackScored ?? scored).map(item => [item.chunk.chunkId, item]))
-      const lexical = match ? repository.searchLexical(build.buildId, match, input.config.search.lexicalTopK)
-        .flatMap(hit => {
-          const item = byId.get(hit.chunkId)
-          return item ? [{ chunk: item.chunk, score: item.score, bm25Score: hit.bm25Score }] : []
-        }) : []
-      const rewriteVector = fallbackScored ? scored.slice(0, input.config.search.vectorTopK) : undefined
-      const fused = fuseCandidates(vector, lexical, input.config.search.candidateTopK, {
-        ...(rewriteVector ? { rewriteVectors: rewriteVector } : {}),
-        preserveVectorCount: Math.min(4, Math.max(0, input.config.search.finalTopK - 1)),
-      })
-      const filtered = input.applyFilter === false ? fused.slice(0, input.config.search.finalTopK)
-        : filterCandidates(fused, input.config.search.minSimilarity, input.config.search.finalTopK)
-      rankedChunks = filtered.map(item => ({
-        chunk: item.chunk,
-        score: item.score,
-        retrieval: {
-          channels: [
-            ...(item.vectorRank === undefined ? [] : ['vector' as const]),
-            ...(item.lexicalRank === undefined ? [] : ['lexical' as const]),
-            ...(item.rewriteRank === undefined ? [] : ['rewrite' as const]),
-          ],
-          ...(item.bm25Score === undefined ? {} : { bm25Score: item.bm25Score }),
-          fusionScore: item.fusionScore,
-          acceptedBy: 'similarity',
-        },
-      }))
-      candidateCounts = { vector: vector.length, lexical: lexical.length, fused: fused.length, filtered: filtered.length }
+    const client = createEmbeddingClient(input.config.embedding)
+    const runSearch = async (query: string, precomputed?: { query: string; vector: number[]; inputTokens?: number }) => {
+      if (precomputed && precomputed.query !== query) throw new Error('Precomputed RAG embedding does not match the search query.')
+      const started = performance.now()
+      const embedded = precomputed
+        ? { items: [{ vector: precomputed.vector }], inputTokens: precomputed.inputTokens }
+        : await client.embed([query], build.profile, { abortSignal: signal })
+      if (signal.aborted) throw signal.reason ?? new Error('RAG retrieval aborted.')
+      const scored = rankRagChunks(embedded.items[0]?.vector ?? [], chunks, { topK: chunks.length, minScore: -1 })
+      const vector = scored.slice(0, input.config.search.vectorTopK)
+      let rankedChunks: RagRetrievalResult['rankedChunks']
+      let candidateCounts: RagRetrievalResult['candidateCounts']
+      if (input.strategy === 'vector') {
+        rankedChunks = rankRagChunks(embedded.items[0]?.vector ?? [], chunks, { topK: input.config.search.finalTopK, minScore: input.applyFilter === false ? -1 : input.config.search.minSimilarity })
+        candidateCounts = { vector: vector.length, lexical: 0, fused: vector.length, filtered: rankedChunks.length }
+      } else {
+        const anchors = exactAnchors(query)
+        const match = anchors.length ? buildAnchoredLexicalQuery(anchors) : buildLexicalQuery(query)
+        const byId = new Map(scored.map(item => [item.chunk.chunkId, item]))
+        const lexical = match ? repository.searchLexical(build.buildId, match, input.config.search.lexicalTopK)
+          .flatMap(hit => {
+            const item = byId.get(hit.chunkId)
+            return item ? [{ chunk: item.chunk, score: item.score, bm25Score: hit.bm25Score }] : []
+          }) : []
+        const fused = fuseCandidates(vector, lexical, input.config.search.candidateTopK, {
+          preserveVectorCount: Math.min(4, Math.max(0, input.config.search.finalTopK - 1)),
+        })
+        const filtered = input.applyFilter === false ? fused.slice(0, input.config.search.finalTopK)
+          : filterCandidates(fused, input.config.search.minSimilarity, input.config.search.finalTopK)
+        rankedChunks = filtered.map(item => ({
+          chunk: item.chunk,
+          score: item.score,
+          retrieval: {
+            channels: [
+              ...(item.vectorRank === undefined ? [] : ['vector' as const]),
+              ...(item.lexicalRank === undefined ? [] : ['lexical' as const]),
+            ],
+            ...(item.bm25Score === undefined ? {} : { bm25Score: item.bm25Score }),
+            fusionScore: item.fusionScore,
+            acceptedBy: 'similarity',
+          },
+        }))
+        candidateCounts = { vector: vector.length, lexical: lexical.length, fused: fused.length, filtered: filtered.length }
+      }
+      return {
+        query,
+        rankedChunks,
+        ...(candidateCounts ? { candidateCounts } : {}),
+        durationMs: Math.round(performance.now() - started),
+        ...(embedded.inputTokens === undefined ? {} : { embeddingInputTokens: embedded.inputTokens }),
+      }
     }
-    const embeddingUsage = [embedded.inputTokens, fallbackEmbedded?.inputTokens]
-    const embeddingInputTokens = embeddingUsage.reduce<number>((sum, value) => sum + (value ?? 0), 0)
+
+    const clarificationRequired = rewrite?.resolution === 'needs_clarification'
+    const after = clarificationRequired
+      ? { query: searchQuery, rankedChunks: [] as RagRetrievalResult['rankedChunks'], candidateCounts: { vector: 0, lexical: 0, fused: 0, filtered: 0 }, durationMs: 0 }
+      : await runSearch(searchQuery, input.precomputedEmbedding)
+    let before: RagSearchPass | undefined
+    let comparisonStatus: 'ready' | 'unchanged' | 'unavailable' = 'unchanged'
+    if (!clarificationRequired && searchQuery !== input.query) {
+      try {
+        if (input.fallbackEmbedding && input.fallbackEmbedding.query !== input.query) throw new Error('Fallback RAG embedding must match the original query.')
+        before = await runSearch(input.query, input.fallbackEmbedding)
+        comparisonStatus = 'ready'
+      } catch (error) {
+        if (input.abortSignal?.aborted) throw error
+        comparisonStatus = 'unavailable'
+      }
+    }
+    const rankedChunks = after.rankedChunks
+    const candidateCounts = after.candidateCounts
+    const embeddingInputTokens = [after.embeddingInputTokens, before?.embeddingInputTokens]
+      .reduce<number>((sum, value) => sum + (value ?? 0), 0)
     return {
       build,
       query: input.query,
@@ -160,10 +190,17 @@ export async function retrieveRagContext(input: {
       searchQuery,
       ...(rewrite ? { rewrite } : {}),
       searchOptions: input.config.search,
-      candidateCounts,
+      ...(candidateCounts ? { candidateCounts } : {}),
       rankedChunks,
       durationMs: Math.round(performance.now() - startedAt),
-      ...(embeddingUsage.some(value => value !== undefined) ? { embeddingInputTokens } : {}),
+      ...(after.embeddingInputTokens !== undefined || before?.embeddingInputTokens !== undefined ? { embeddingInputTokens } : {}),
+      ...(!clarificationRequired ? { comparison: {
+        status: comparisonStatus,
+        ...(before ? { before } : {}),
+        after,
+      } } : {}),
+      ...(rewrite ? { queryResolution: rewrite.resolution } : {}),
+      ...(clarificationRequired && rewrite?.clarificationQuestion ? { clarificationQuestion: rewrite.clarificationQuestion } : {}),
     }
   } finally {
     repository.close()

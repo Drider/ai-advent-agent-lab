@@ -6,14 +6,18 @@ function estimatedTokens(value: unknown): number {
   return Math.ceil(Buffer.byteLength(JSON.stringify(value), 'utf8') / 2)
 }
 
-function contextMessageText(context: Pick<RagPromptContext, 'status' | 'sources'>): string {
-  return `[RAG context]\n${JSON.stringify({ status: context.status, sources: context.sources })}`
+function contextMessageText(context: Pick<RagPromptContext, 'status' | 'sources' | 'queryInstruction'>): string {
+  return `[RAG context]\n${JSON.stringify({ status: context.status, sources: context.sources, ...(context.queryInstruction ? { queryInstruction: context.queryInstruction } : {}) })}`
 }
 
 export function buildRagPromptContext(result: RagRetrievalResult, maxEstimatedTokens = 6_000): RagPromptContext {
   if (!Number.isSafeInteger(maxEstimatedTokens) || maxEstimatedTokens < 1) throw new Error('RAG context token budget must be positive.')
   if (result.rankedChunks.length === 0) {
-    const empty = { status: 'no_matches' as const, sources: [] }
+    const empty = {
+      status: 'no_matches' as const,
+      sources: [],
+      ...(result.clarificationQuestion ? { queryInstruction: `Поисковый запрос неоднозначен. Не отвечай по общим знаниям; задай пользователю этот уточняющий вопрос: ${result.clarificationQuestion}` } : {}),
+    }
     return { ...empty, contextText: contextMessageText(empty), estimatedTokens: estimatedTokens({ role: 'user', parts: [{ type: 'text', text: contextMessageText(empty) }] }) }
   }
 

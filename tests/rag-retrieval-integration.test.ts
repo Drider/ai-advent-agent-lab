@@ -55,18 +55,40 @@ it('allows a vector-only baseline without the similarity filter', async () => {
   expect(filtered.rankedChunks.map(row => row.chunk.chunkId)).toEqual(['usage-chunk'])
 })
 
-it('reuses a matching precomputed query embedding', async () => {
+it('reuses matching precomputed embeddings for both independent searches', async () => {
   temporary = await mkdtemp(join(tmpdir(), 'rag-precomputed-'))
   const path = join(temporary, 'index.sqlite')
   createRagFixture(path)
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
   const config = resolveRagConfig({ ragDatabasePath: path, ragEmbeddingBaseUrl: fixtureProfile.endpoint, ragEmbeddingModel: fixtureProfile.model, ragEmbeddingApiKey: 'test' })
-  const result = await retrieveRagContext({ query: 'original', config, strategy: 'vector', searchQueryOverride: 'rewritten', precomputedEmbedding: { query: 'rewritten', vector: [1, 0] } })
+  const result = await retrieveRagContext({ query: 'original', config, strategy: 'vector', searchQueryOverride: 'rewritten', precomputedEmbedding: { query: 'rewritten', vector: [1, 0] }, fallbackEmbedding: { query: 'original', vector: [0, 1] } })
   expect(result.searchQuery).toBe('rewritten')
   expect(result.rankedChunks[0]?.chunk.chunkId).toBe('usage-chunk')
+  expect(result.comparison?.status).toBe('ready')
+  expect(result.comparison?.before?.rankedChunks[0]?.chunk.chunkId).toBe('error-chunk')
   expect(fetch).not.toHaveBeenCalled()
   await expect(retrieveRagContext({ query: 'original', config, strategy: 'vector', precomputedEmbedding: { query: 'different', vector: [1, 0] } })).rejects.toThrow('does not match')
+})
+
+it('filters hybrid results using the restored query instead of the original embedding', async () => {
+  temporary = await mkdtemp(join(tmpdir(), 'rag-contextual-scores-'))
+  const path = join(temporary, 'index.sqlite')
+  createRagFixture(path)
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  const config = resolveRagConfig({ ragDatabasePath: path, ragEmbeddingBaseUrl: fixtureProfile.endpoint, ragEmbeddingModel: fixtureProfile.model, ragEmbeddingApiKey: 'test', ragMinSimilarity: '0.55' })
+  const result = await retrieveRagContext({
+    query: 'How does it work?',
+    config,
+    searchQueryOverride: 'sumUsage inputTokens missing',
+    precomputedEmbedding: { query: 'sumUsage inputTokens missing', vector: [1, 0] },
+    fallbackEmbedding: { query: 'How does it work?', vector: [0, 1] },
+  })
+  expect(result.rankedChunks.map(row => row.chunk.chunkId)).toEqual(['usage-chunk'])
+  expect(result.rankedChunks[0]?.score).toBe(1)
+  expect(result.comparison?.before?.rankedChunks.map(row => row.chunk.chunkId)).toEqual(['error-chunk'])
+  expect(fetch).not.toHaveBeenCalled()
 })
 
 it('does not spend a rewrite call when the index is missing', async () => {

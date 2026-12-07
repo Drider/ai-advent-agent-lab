@@ -26,6 +26,17 @@ export type RagSource = {
   text: string
 }
 
+export type RagComparisonSource = Pick<RagSource, 'chunkId' | 'source' | 'title' | 'sectionPath' | 'sourceSpans' | 'score'> & {
+  text: string
+  includedInPrompt: boolean
+}
+
+export type RagQueryComparison = {
+  status: 'ready' | 'unchanged' | 'unavailable'
+  before?: { query: string; sources: RagComparisonSource[]; candidateCounts?: { vector: number; lexical: number; fused: number; filtered: number }; durationMs: number; embeddingInputTokens?: number }
+  after: { query: string; sources: RagComparisonSource[]; candidateCounts?: { vector: number; lexical: number; fused: number; filtered: number }; durationMs: number; embeddingInputTokens?: number }
+}
+
 export type RagMessageMetadata =
   | { mode: 'off' }
   | {
@@ -42,6 +53,10 @@ export type RagMessageMetadata =
       rewriteFallbackReason?: string
       rewriteUsage?: { inputTokens?: number; outputTokens?: number; totalTokens?: number }
       candidateCounts?: { vector: number; lexical: number; fused: number; filtered: number }
+      queryResolution?: 'standalone' | 'contextualized' | 'needs_clarification' | 'fallback'
+      clarificationQuestion?: string
+      rewriteDurationMs?: number
+      comparison?: RagQueryComparison
     }
 
 export function validateRagMode(value: unknown): RagMode {

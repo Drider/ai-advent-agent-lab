@@ -1,5 +1,5 @@
 import type { ChatRequestBody } from '../../shared/chat'
-import type { RagMessageMetadata, RagMode } from '../../shared/rag'
+import type { RagMessageMetadata, RagMode, RagQueryComparison } from '../../shared/rag'
 import type { createTurnRepository } from '../persistence/turn-repository'
 import { createRagContextMessage, buildRagPromptContext } from './prompt.ts'
 import { retrieveRagContext } from './retrieval.ts'
@@ -24,13 +24,19 @@ function metadataFromSnapshot(snapshot: RagTurnSnapshot): RagMessageMetadata {
     sources: snapshot.context.sources,
     durationMs: snapshot.durationMs,
     ...(snapshot.embeddingInputTokens === undefined ? {} : { embeddingInputTokens: snapshot.embeddingInputTokens }),
-    ...(snapshot.version === 2 ? {
+    ...(snapshot.version === 2 || snapshot.version === 3 ? {
       originalQuery: snapshot.query,
       searchQuery: snapshot.searchQuery,
       rewriteApplied: snapshot.rewrite?.applied ?? false,
       ...(snapshot.rewrite?.fallbackReason ? { rewriteFallbackReason: snapshot.rewrite.fallbackReason } : {}),
       ...(snapshot.rewrite?.usage ? { rewriteUsage: snapshot.rewrite.usage } : {}),
       candidateCounts: snapshot.candidateCounts,
+      ...(snapshot.version === 3 ? {
+        ...(snapshot.queryResolution ? { queryResolution: snapshot.queryResolution } : {}),
+        ...(snapshot.clarificationQuestion ? { clarificationQuestion: snapshot.clarificationQuestion } : {}),
+        ...(snapshot.rewrite ? { rewriteDurationMs: snapshot.rewrite.durationMs } : {}),
+        ...(snapshot.comparison ? { comparison: snapshot.comparison } : {}),
+      } : {}),
     } : {}),
   }
 }
@@ -43,6 +49,7 @@ export async function prepareTurnRagContext(input: {
   config?: ResolvedRagConfig
   abortSignal?: AbortSignal
   rewriteModel?: import('ai').LanguageModel
+  history?: import('./query-history.ts').RagQueryHistory
 }): Promise<PreparedRagTurn> {
   if (input.request.kind === 'continue') {
     const existing = input.turns.getRagState(input.request.sessionId, input.turnId)
@@ -73,15 +80,65 @@ export async function prepareTurnRagContext(input: {
     config: input.config,
     abortSignal: input.abortSignal,
     rewriteModel: input.rewriteModel,
+    history: input.history,
   })
   if (!input.turns.isTurnRunning(input.turnId)) throw new Error('The turn was stopped while searching the RAG index.')
   const context = buildRagPromptContext(result, 6_000)
+  let comparison: RagQueryComparison | undefined
+  if (result.comparison && result.queryResolution !== 'needs_clarification') {
+    const toSources = (sources: typeof context.sources, included: Set<string>) => sources.map(source => ({
+      chunkId: source.chunkId,
+      source: source.source,
+      title: source.title,
+      sectionPath: source.sectionPath,
+      sourceSpans: source.sourceSpans,
+      score: source.score,
+      text: source.text.slice(0, 400),
+      includedInPrompt: included.has(source.chunkId),
+    }))
+    const afterIds = new Set(context.sources.map(source => source.chunkId))
+    const after = {
+      query: result.comparison.after.query,
+      sources: toSources(context.sources, afterIds),
+      ...(result.comparison.after.candidateCounts ? { candidateCounts: result.comparison.after.candidateCounts } : {}),
+      durationMs: result.comparison.after.durationMs,
+      ...(result.comparison.after.embeddingInputTokens === undefined ? {} : { embeddingInputTokens: result.comparison.after.embeddingInputTokens }),
+    }
+    let before: RagQueryComparison['before']
+    let status = result.comparison.status
+    if (result.comparison.before) {
+      try {
+        const beforeContext = buildRagPromptContext({
+          ...result,
+          query: result.comparison.before.query,
+          searchQuery: result.comparison.before.query,
+          rankedChunks: result.comparison.before.rankedChunks,
+          ...(result.comparison.before.candidateCounts ? { candidateCounts: result.comparison.before.candidateCounts } : {}),
+          durationMs: result.comparison.before.durationMs,
+          ...(result.comparison.before.embeddingInputTokens === undefined ? {} : { embeddingInputTokens: result.comparison.before.embeddingInputTokens }),
+        }, 6_000)
+        before = {
+          query: result.comparison.before.query,
+          sources: toSources(beforeContext.sources, afterIds),
+          ...(result.comparison.before.candidateCounts ? { candidateCounts: result.comparison.before.candidateCounts } : {}),
+          durationMs: result.comparison.before.durationMs,
+          ...(result.comparison.before.embeddingInputTokens === undefined ? {} : { embeddingInputTokens: result.comparison.before.embeddingInputTokens }),
+        }
+      } catch {
+        status = 'unavailable'
+      }
+    }
+    comparison = { status, ...(before ? { before } : {}), after }
+  }
   const snapshot: RagTurnSnapshot = {
-    version: 2,
+    version: 3,
     mode: 'on',
     query: result.query,
     searchQuery: result.searchQuery ?? result.query,
     ...(result.rewrite ? { rewrite: result.rewrite } : {}),
+    ...(result.queryResolution ? { queryResolution: result.queryResolution } : {}),
+    ...(result.clarificationQuestion ? { clarificationQuestion: result.clarificationQuestion } : {}),
+    ...(comparison ? { comparison } : {}),
     candidateCounts: result.candidateCounts ?? { vector: 0, lexical: 0, fused: 0, filtered: result.rankedChunks.length },
     buildId: result.build.buildId,
     profile: result.build.profile,

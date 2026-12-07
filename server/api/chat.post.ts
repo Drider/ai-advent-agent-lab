@@ -13,6 +13,7 @@ import { getChatDatabase } from '../persistence/db'
 import { createDiceRollRepository } from '../persistence/dice-roll-repository'
 import { createSessionRepository } from '../persistence/session-repository'
 import { createTurnRepository, TurnRepositoryError } from '../persistence/turn-repository'
+import { createCompactionRepository } from '../context-compaction/repository'
 import { prepareSessionContext } from '../context-compaction/prepare'
 import { classifyAgentStopReason } from '../utils/agent-stop-reason'
 import { validateModelId, type ChatUIMessage } from '../../shared/chat'
@@ -31,6 +32,7 @@ import { prepareTurnRagContext } from '../rag/turn-context'
 import { ragPreparationErrorMessage } from '../rag/errors'
 import type { RagMode } from '../../shared/rag'
 import type { PreparedRagTurn } from '../rag/turn-context'
+import { buildRagQueryHistory } from '../rag/query-history'
 
 function getSafeRequestError(error: unknown): string {
   return error instanceof Error ? error.message : 'Invalid chat request'
@@ -142,14 +144,29 @@ export default defineEventHandler(async (event) => {
   let promptOverheadTokens = 2_000
   const abortSignal = event.web?.request?.signal
   try {
+    const ragConfig = request.kind === 'message' && ragMode === 'on' ? resolveRagConfig(runtimeConfig) : undefined
+    const compactionRepository = ragConfig?.search.rewriteEnabled ? createCompactionRepository(db) : undefined
+    const checkpoint = compactionRepository?.latestCheckpoint(request.sessionId) ?? null
+    const ragHistory = compactionRepository
+      ? buildRagQueryHistory({
+          messages: await compactionRepository.loadRecentMessages(request.sessionId, {
+            afterPosition: checkpoint?.throughMessagePosition ?? -1,
+            excludeMessageId: request.message.id,
+            limit: 13,
+          }),
+          currentMessageId: request.message.id,
+          checkpoint,
+        })
+      : undefined
     preparedRagContext = await prepareTurnRagContext({
       request,
       turnId,
       mode: ragMode,
       turns,
-      ...(request.kind === 'message' && ragMode === 'on' ? { config: resolveRagConfig(runtimeConfig) } : {}),
+      ...(ragConfig ? { config: ragConfig } : {}),
       abortSignal,
       ...(request.kind === 'message' && ragMode === 'on' ? { rewriteModel: model } : {}),
+      ...(ragHistory ? { history: ragHistory } : {}),
     })
     if (abortSignal?.aborted || !turns.isTurnRunning(turnId)) {
       turns.markStopped(turnId)
@@ -159,6 +176,11 @@ export default defineEventHandler(async (event) => {
     promptOverheadTokens = typeof instructions === 'string'
       ? Math.ceil(Buffer.byteLength(instructions, 'utf8') / 2) + 2_000
       : 2_000
+    if (preparedRagContext.metadata.mode === 'on' && preparedRagContext.metadata.queryResolution === 'needs_clarification') {
+      promptOverheadTokens += 256
+    } else if (preparedRagContext.metadata.mode === 'on' && preparedRagContext.metadata.queryResolution === 'contextualized') {
+      promptOverheadTokens += Math.ceil(Buffer.byteLength(preparedRagContext.metadata.searchQuery ?? '', 'utf8') / 2) + 128
+    }
     preparedContext = await prepareSessionContext({
       db,
       sessionId: request.sessionId,
@@ -239,6 +261,7 @@ export default defineEventHandler(async (event) => {
       ragMetadata: preparedRagContext.metadata,
       ragMode,
       disableMutatingTools: request.kind === 'continue',
+      disableTools: preparedRagContext.metadata.mode === 'on' && preparedRagContext.metadata.queryResolution === 'needs_clarification',
       saveMemoryTool: createSaveMemoryTool({ db, sessionId: request.sessionId, projectId: session.projectId }),
       forgetMemoryTool: createForgetMemoryTool({ db, sessionId: request.sessionId, projectId: session.projectId }),
       modelConfigurationTools: createModelConfigurationTools({ db }),
