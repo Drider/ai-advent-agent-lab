@@ -1,8 +1,8 @@
 {
   "version": 1,
   "sources": [
-    { "sourceId": "docs-agent-memory", "path": "docs/agent-memory.md", "group": "docs", "sourceType": "markdown", "title": "Память агента", "language": "ru" },
-    { "sourceId": "docs-chat-context-compaction", "path": "docs/chat-context-compaction.md", "group": "docs", "sourceType": "markdown", "title": "Сжатие контекста чата", "language": "ru" },
+    { "sourceId": "docs-agent-memory", "path": "docs/agent-memory/agent-memory.md", "group": "docs", "sourceType": "markdown", "title": "Память агента", "language": "ru" },
+    { "sourceId": "docs-chat-context-compaction", "path": "docs/context-strategies/chat-context-compaction.md", "group": "docs", "sourceType": "markdown", "title": "Сжатие контекста чата", "language": "ru" },
     { "sourceId": "docs-chat-session-persistence", "path": "docs/chat-session-persistence.md", "group": "docs", "sourceType": "markdown", "title": "Сохранение сессий чата", "language": "ru" },
     { "sourceId": "docs-mcp-composition", "path": "docs/mcp-composition.md", "group": "docs", "sourceType": "markdown", "title": "Композиция MCP-инструментов", "language": "ru" },
     { "sourceId": "docs-scheduler", "path": "docs/scheduler.md", "group": "docs", "sourceType": "markdown", "title": "Планировщик", "language": "ru" },

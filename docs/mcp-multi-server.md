@@ -18,7 +18,7 @@ Time закреплён на опубликованной версии `2026.11.
 MCP_SERVERS_JSON='[{"id":"git","command":"node","args":["<repo>/scripts/git-mcp-server.mjs","<repo>"]},{"id":"composition","command":"node","args":["<repo>/scripts/composition-mcp-server.mjs","<repo>/examples/composition-corpus.json","<repo>/data/composition-output"]},{"id":"time","command":"uvx","args":["mcp-server-time==2026.11.27","--local-timezone=Europe/Moscow"]}]'
 ```
 
-Например, в этом checkout значение `<repo>` — `/Users/igorfrantsev/Developer/learn/ai-advent-challenge/ai-advent-agent-lab`. При первом запуске `uvx` скачает Time MCP. Пакет можно прогреть до запуска Nuxt:
+Значение `<repo>` — абсолютный путь к вашей рабочей копии проекта. При первом запуске `uvx` скачает Time MCP. Пакет можно прогреть до запуска Nuxt:
 
 ```bash
 uvx mcp-server-time==2026.11.27 --local-timezone=Europe/Moscow --help

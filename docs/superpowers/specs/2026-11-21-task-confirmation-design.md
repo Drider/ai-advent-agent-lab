@@ -3,7 +3,7 @@
 ## Основание и фактическое состояние
 
 Основание: приложенный пользователем разбор инцидента «Три отдельных дефекта…»,
-`docs/task-lifecycle.md` и текущая незакоммиченная реализация на `master`.
+`docs/task-lifecycle/task-lifecycle.md` и текущая незакоммиченная реализация на `master`.
 
 В реализации есть `/task approve`: команда разбирается в `shared/task.ts`,
 перехватывается в `ChatWorkspace.vue`, вызывает `PATCH /api/sessions/:id/task` и

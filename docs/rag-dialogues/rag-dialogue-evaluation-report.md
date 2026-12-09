@@ -182,11 +182,11 @@
 
 Проверка: `invalid_answer / citation_mismatch`. Источники текущего prompt:
 
-- [1] `docs/chat-context-compaction.md` — Сжатие контекста диалога; chunk `37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc`.
-- [2] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Две версии истории; chunk `710815ac00799102b05c12efa566d215eda19ab7a4b23b63bd1e8fd153ef3a55`.
-- [3] `docs/agent-memory.md` — Память агента / Связанные документы; chunk `782f80ae610321b3f798bd99f8e3cef76ccbd47bdfc762dcfcaf1f74cd3ff695`.
-- [4] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Память вне истории; chunk `79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365`.
-- [5] `docs/agent-memory.md` — Память агента / Слои памяти; chunk `125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf`.
+- [1] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога; chunk `37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc`.
+- [2] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Две версии истории; chunk `710815ac00799102b05c12efa566d215eda19ab7a4b23b63bd1e8fd153ef3a55`.
+- [3] `docs/agent-memory/agent-memory.md` — Память агента / Связанные документы; chunk `782f80ae610321b3f798bd99f8e3cef76ccbd47bdfc762dcfcaf1f74cd3ff695`.
+- [4] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Память вне истории; chunk `79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365`.
+- [5] `docs/agent-memory/agent-memory.md` — Память агента / Слои памяти; chunk `125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf`.
 
 **3. Пользователь — A2**
 
@@ -198,18 +198,18 @@
 - **Старые сообщения не удаляются.** При Summary модель получает «краткую сводку старых сообщений» вместе с недавними [1], но
 
 **Источники**
-- [1] docs/chat-context-compaction.md · Сжатие контекста диалога · chunk_id: 37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc
+- [1] docs/context-strategies/chat-context-compaction.md · Сжатие контекста диалога · chunk_id: 37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc
 
 **Цитаты**
 - [1] Полные исходные сообщения продолжают храниться в SQLite и отображаться в диалоге
 
 Проверка: `verified`. Источники текущего prompt:
 
-- [1] `docs/chat-context-compaction.md` — Сжатие контекста диалога; chunk `37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc`.
-- [2] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Как создаётся и обновляется сводка; chunk `d7fb19f8adc40863986f61d2d4dd8754c45be595dfceb174970db310db2626d1`.
-- [3] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Когда запускается сжатие; chunk `3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9`.
-- [4] `docs/agent-memory.md` — Память агента / Связанные документы; chunk `782f80ae610321b3f798bd99f8e3cef76ccbd47bdfc762dcfcaf1f74cd3ff695`.
-- [5] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Две версии истории; chunk `710815ac00799102b05c12efa566d215eda19ab7a4b23b63bd1e8fd153ef3a55`.
+- [1] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога; chunk `37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc`.
+- [2] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Как создаётся и обновляется сводка; chunk `d7fb19f8adc40863986f61d2d4dd8754c45be595dfceb174970db310db2626d1`.
+- [3] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Когда запускается сжатие; chunk `3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9`.
+- [4] `docs/agent-memory/agent-memory.md` — Память агента / Связанные документы; chunk `782f80ae610321b3f798bd99f8e3cef76ccbd47bdfc762dcfcaf1f74cd3ff695`.
+- [5] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Две версии истории; chunk `710815ac00799102b05c12efa566d215eda19ab7a4b23b63bd1e8fd153ef3a55`.
 
 **Исходный ответ до нормализации:**
 
@@ -229,10 +229,10 @@
 
 Проверка: `invalid_answer / citation_mismatch`. Источники текущего prompt:
 
-- [1] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Когда запускается сжатие; chunk `3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9`.
-- [2] `docs/chat-context-compaction.md` — Сжатие контекста диалога; chunk `37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc`.
-- [3] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Настройки; chunk `e3e5dc8ba520de0f2ebb7ae3ae4f40b17d5aa2dd68e4cd5a0358420c320389b4`.
-- [4] `docs/agent-memory.md` — Память агента / Связанные документы; chunk `782f80ae610321b3f798bd99f8e3cef76ccbd47bdfc762dcfcaf1f74cd3ff695`.
+- [1] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Когда запускается сжатие; chunk `3db92d57395f243a5f8e362713ab4669d03f8ebe8db985865988aa69ee7731e9`.
+- [2] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога; chunk `37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc`.
+- [3] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Настройки; chunk `e3e5dc8ba520de0f2ebb7ae3ae4f40b17d5aa2dd68e4cd5a0358420c320389b4`.
+- [4] `docs/agent-memory/agent-memory.md` — Память агента / Связанные документы; chunk `782f80ae610321b3f798bd99f8e3cef76ccbd47bdfc762dcfcaf1f74cd3ff695`.
 - [5] `docs/chat-session-persistence.md` — Как сохраняется сессия чата / Путь сообщения до полного ответа / Что происходит на каждом этапе; chunk `d2e845e8618147a78a44a69917ec5bdca6330713957e407898246f975c61b63b`.
 
 **7. Пользователь — A4**
@@ -247,11 +247,11 @@
 
 Проверка: `invalid_answer / citation_mismatch`. Источники текущего prompt:
 
-- [1] `docs/chat-context-compaction.md` — Сжатие контекста диалога; chunk `37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc`.
-- [2] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Защита контекстного окна и ошибки; chunk `a55c6004ce20fd8639effb8816e34b7cb87dc850e614d34021aff17899cc8fe8`.
+- [1] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога; chunk `37c57e0bd3dc45978246323b88088e97213ef5f7be9d234ac809a03b371948cc`.
+- [2] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Защита контекстного окна и ошибки; chunk `a55c6004ce20fd8639effb8816e34b7cb87dc850e614d34021aff17899cc8fe8`.
 - [3] `docs/chat-session-persistence.md` — Как сохраняется сессия чата / Путь сообщения до полного ответа / Что происходит на каждом этапе; chunk `d2e845e8618147a78a44a69917ec5bdca6330713957e407898246f975c61b63b`.
-- [4] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Защита контекстного окна и ошибки; chunk `6bf383134d6e5f8370d7aef05d0e2125728b0b7961d4f8bcdcd6ceb37bce3d86`.
-- [5] `docs/agent-memory.md` — Память агента / Связанные документы; chunk `782f80ae610321b3f798bd99f8e3cef76ccbd47bdfc762dcfcaf1f74cd3ff695`.
+- [4] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Защита контекстного окна и ошибки; chunk `6bf383134d6e5f8370d7aef05d0e2125728b0b7961d4f8bcdcd6ceb37bce3d86`.
+- [5] `docs/agent-memory/agent-memory.md` — Память агента / Связанные документы; chunk `782f80ae610321b3f798bd99f8e3cef76ccbd47bdfc762dcfcaf1f74cd3ff695`.
 
 **9. Пользователь — A5**
 
@@ -263,11 +263,11 @@
 
 Проверка: `invalid_answer / citation_mismatch`. Источники текущего prompt:
 
-- [1] `docs/agent-memory.md` — Память агента; chunk `d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b`.
-- [2] `docs/agent-memory.md` — Память агента / Слои памяти; chunk `125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf`.
-- [3] `docs/agent-memory.md` — Память агента / Правила включения и бюджеты; chunk `34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a`.
-- [4] `docs/agent-memory.md` — Память агента / Явное сохранение; chunk `bafc9a33f79497eb2593b4848b5da22994eeb161121e1109bbcfa11e89f59513`.
-- [5] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Память вне истории; chunk `79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365`.
+- [1] `docs/agent-memory/agent-memory.md` — Память агента; chunk `d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b`.
+- [2] `docs/agent-memory/agent-memory.md` — Память агента / Слои памяти; chunk `125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf`.
+- [3] `docs/agent-memory/agent-memory.md` — Память агента / Правила включения и бюджеты; chunk `34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a`.
+- [4] `docs/agent-memory/agent-memory.md` — Память агента / Явное сохранение; chunk `bafc9a33f79497eb2593b4848b5da22994eeb161121e1109bbcfa11e89f59513`.
+- [5] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Память вне истории; chunk `79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365`.
 
 **11. Пользователь — A6**
 
@@ -283,11 +283,11 @@
 
 Проверка: `invalid_answer / citation_mismatch`. Источники текущего prompt:
 
-- [1] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Память вне истории; chunk `79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365`.
-- [2] `docs/agent-memory.md` — Память агента / Правила включения и бюджеты; chunk `34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a`.
-- [3] `docs/agent-memory.md` — Память агента / Слои памяти; chunk `125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf`.
-- [4] `docs/agent-memory.md` — Память агента / Правила включения и бюджеты; chunk `77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e`.
-- [5] `docs/agent-memory.md` — Память агента; chunk `d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b`.
+- [1] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Память вне истории; chunk `79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365`.
+- [2] `docs/agent-memory/agent-memory.md` — Память агента / Правила включения и бюджеты; chunk `34bd25efd41e1095756f5d1622498f3b01e322aaf9ce4c34a0abb34392570f3a`.
+- [3] `docs/agent-memory/agent-memory.md` — Память агента / Слои памяти; chunk `125214021251c67c2f6c4d63a5fa9585a2340515a6d433f1747f99987814aaaf`.
+- [4] `docs/agent-memory/agent-memory.md` — Память агента / Правила включения и бюджеты; chunk `77d5cf0295c32d7d7b61579ba6f0b0fa1002a88ec042873b88a6f0ecdcc0449e`.
+- [5] `docs/agent-memory/agent-memory.md` — Память агента; chunk `d940e44a8ce8fe0ff9d45cbc772f83cc838e51b365ecb3acf1bf7c2ed95cf91b`.
 
 **13. Пользователь — A7**
 
@@ -299,10 +299,10 @@
 
 Проверка: `invalid_answer / citation_mismatch`. Источники текущего prompt:
 
-- [1] `docs/agent-memory.md` — Память агента / Страница управления; chunk `94b27beb79dbbe25a8ed6a2bcb11468018e1c26561e1aff4321655016679f3b5`.
-- [2] `docs/chat-context-compaction.md` — Сжатие контекста диалога / Память вне истории; chunk `79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365`.
-- [3] `docs/agent-memory.md` — Память агента / Явное сохранение; chunk `bafc9a33f79497eb2593b4848b5da22994eeb161121e1109bbcfa11e89f59513`.
-- [4] `docs/agent-memory.md` — Память агента / Обновление и конфликты / Как обновляется факт; chunk `79acb05e283a2db590414c883954f0c8ae6798bc1b964f1c60e87e0e65d31eab`.
+- [1] `docs/agent-memory/agent-memory.md` — Память агента / Страница управления; chunk `94b27beb79dbbe25a8ed6a2bcb11468018e1c26561e1aff4321655016679f3b5`.
+- [2] `docs/context-strategies/chat-context-compaction.md` — Сжатие контекста диалога / Память вне истории; chunk `79c014ea9a8d163e1133bd4beb4e6d2ea629627792f88dfd2f439bff61476365`.
+- [3] `docs/agent-memory/agent-memory.md` — Память агента / Явное сохранение; chunk `bafc9a33f79497eb2593b4848b5da22994eeb161121e1109bbcfa11e89f59513`.
+- [4] `docs/agent-memory/agent-memory.md` — Память агента / Обновление и конфликты / Как обновляется факт; chunk `79acb05e283a2db590414c883954f0c8ae6798bc1b964f1c60e87e0e65d31eab`.
 
 ### Сценарий 2. Памятка о надёжной работе отчётов и MCP-пайплайна
 
@@ -412,4 +412,4 @@
 Проверка: `invalid_answer / citation_mismatch`. Источники текущего prompt:
 
 - [1] `docs/mcp-composition.md` — MCP-пайплайн: поиск, сводка и сохранение / Как проходит вызов; chunk `9d609edbec118a0b2220171ff6ad6138fc1029143369505bf644b3afca701398`.
-- [2] `docs/agent-memory.md` — Память агента / Явное сохранение; chunk `bafc9a33f79497eb2593b4848b5da22994eeb161121e1109bbcfa11e89f59513`.
+- [2] `docs/agent-memory/agent-memory.md` — Память агента / Явное сохранение; chunk `bafc9a33f79497eb2593b4848b5da22994eeb161121e1109bbcfa11e89f59513`.

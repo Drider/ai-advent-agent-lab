@@ -37,7 +37,7 @@
 
 ### Task 2: Диагностика, предпросмотр и документация
 
-**Files:** `server/persistence/migrations.ts`, `server/memory/usage-repository.ts`, `server/memory/statistics.ts`, `server/api/memory/preview.get.ts`, `components/MemoryBudgetSettings.vue`, `components/MemoryStatistics.vue`, `docs/agent-memory.md`, `tests/memory-usage.test.ts`, `tests/memory-settings.test.ts`.
+**Files:** `server/persistence/migrations.ts`, `server/memory/usage-repository.ts`, `server/memory/statistics.ts`, `server/api/memory/preview.get.ts`, `components/MemoryBudgetSettings.vue`, `components/MemoryStatistics.vue`, `docs/agent-memory/agent-memory.md`, `tests/memory-usage.test.ts`, `tests/memory-settings.test.ts`.
 
 **Interfaces:** `MemoryUsageEvent.exclusions`; миграция 12 добавляет `exclusions_json` с пустым массивом по умолчанию.
 

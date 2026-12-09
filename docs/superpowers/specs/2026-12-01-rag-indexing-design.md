@@ -34,8 +34,8 @@
 
 ### Документация: шесть файлов
 
-- `docs/agent-memory.md`
-- `docs/chat-context-compaction.md`
+- `docs/agent-memory/agent-memory.md`
+- `docs/context-strategies/chat-context-compaction.md`
 - `docs/chat-session-persistence.md`
 - `docs/mcp-composition.md`
 - `docs/scheduler.md`

@@ -180,7 +180,7 @@
 
 ### Task 9: Проверка всей функции и документация
 
-**Files:** Create `docs/agent-memory.md`. Modify `README.md`, `docs/chat-context-compaction.md`, `docs/chat-branching.md`, `docs/token-accounting.md`, `docs/agent-memory-roadmap.md`, при необходимости интеграционные тесты из предыдущих задач.
+**Files:** Create `docs/agent-memory/agent-memory.md`. Modify `README.md`, `docs/context-strategies/chat-context-compaction.md`, `docs/chat-branching.md`, `docs/token-accounting.md`, `docs/agent-memory/agent-memory-roadmap.md`, при необходимости интеграционные тесты из предыдущих задач.
 
 **Interfaces:** Consumes завершённую функцию Tasks 1–8. Новых продуктовых контрактов не добавляет.
 

@@ -38,7 +38,7 @@
 - `server/context-compaction/facts.ts`, `server/context-compaction/facts-repository.ts`: structured extraction, snapshots, usage, and Sticky Facts assembly.
 - `server/persistence/branch-repository.ts`, `server/api/sessions/[id]/branches.post.ts`: transactional fork creation and branch links.
 - `components/ChatSettingsModal.vue`, `components/ChatSessionList.vue`, `components/ChatWorkspace.vue`, `pages/chat/[id].vue`: modal, value summary, facts view, and fork navigation.
-- `scripts/compare-context-strategies.mjs`, `docs/context-strategy-comparison.md`: reproducible scenario and measured report.
+- `scripts/compare-context-strategies.mjs`, `docs/context-strategies/context-strategy-comparison.md`: reproducible scenario and measured report.
 
 ### Task 1: Settings contract and persistence
 
@@ -97,7 +97,7 @@
 
 ### Task 6: Scenario, measurement, and final verification
 
-**Files:** Create `scripts/compare-context-strategies.mjs`, `docs/context-strategy-comparison.md`; modify `README.md`, `docs/chat-context-compaction.md`, `docs/chat-compaction-manual-test.md`; test only new scoring logic if it has nontrivial branches.
+**Files:** Create `scripts/compare-context-strategies.mjs`, `docs/context-strategies/context-strategy-comparison.md`; modify `README.md`, `docs/context-strategies/chat-context-compaction.md`, `docs/context-strategies/chat-compaction-manual-test.md`; test only new scoring logic if it has nontrivial branches.
 
 **Interfaces:** Runner starts three fresh sessions, sends the same 15 prompts sequentially, stores five answers and provider usage, counts assistant and maintenance calls, and writes a reproducible result table. Complexity is counted as nonblank noncomment lines of strategy-specific source; shared code is separate.
 

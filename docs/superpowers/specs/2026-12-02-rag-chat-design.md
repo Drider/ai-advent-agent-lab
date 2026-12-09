@@ -97,4 +97,4 @@ RAG-бюджет 4000 — верхняя граница добавки, не г�
 - [AI SDK: createAgentUIStreamResponse](https://ai-sdk.dev/docs/reference/ai-sdk-core/create-agent-ui-stream-response) — существующий streaming endpoint можно сохранить.
 - [AI SDK: Loop Control](https://ai-sdk.dev/docs/agents/loop-control) — `prepareStep` и управление сообщениями; повторное добавление RAG на каждом шаге не нужно.
 - [Qwen3 Embedding 8B: официальная карточка](https://huggingface.co/Qwen/Qwen3-Embedding-8B) — особенности embedding-модели и query instruction; качество конкретного endpoint проверяется на текущем корпусе.
-- Локальные основания: `docs/rag-indexing.md`, `docs/rag-indexing-report.md`, `server/rag/{repository,embeddings,types}.ts`, `server/api/chat.post.ts`, `server/context-compaction/{prepare,policy,step-guard}.ts`.
+- Локальные основания: `docs/rag-indexing/rag-indexing.md`, `docs/rag-indexing/rag-indexing-report.md`, `server/rag/{repository,embeddings,types}.ts`, `server/api/chat.post.ts`, `server/context-compaction/{prepare,policy,step-guard}.ts`.

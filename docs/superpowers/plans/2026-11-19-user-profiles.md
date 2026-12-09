@@ -152,7 +152,7 @@
 **Files:**
 - Modify: `README.md`
 - Modify: `server/tools/README.md`
-- Modify: `docs/agent-memory.md` only if needed to clarify that user profiles are independent of memory.
+- Modify: `docs/agent-memory/agent-memory.md` only if needed to clarify that user profiles are independent of memory.
 
 - [ ] Document profile management, per-dialogue assignment, default behavior for new dialogues, and agent tools/skill in the README.
 - [ ] Run `npm test`, `npm run typecheck`, and `npm run build`.

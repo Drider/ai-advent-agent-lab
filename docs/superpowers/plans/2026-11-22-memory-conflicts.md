@@ -1,4 +1,4 @@
-> Статус: реализация и ручной прогон с реальной моделью завершены в текущей ветке `master`; отчёт сохранён в `docs/memory-conflicts-report-2026-11-22.md`.
+> Статус: реализация и ручной прогон с реальной моделью завершены в текущей ветке `master`; отчёт сохранён в `docs/memory-conflicts/memory-conflicts-report-2026-11-22.md`.
 
 # Устаревание и конфликты памяти
 
@@ -113,10 +113,10 @@ CREATE INDEX IF NOT EXISTS memory_changes_changed_at_idx ON memory_changes (chan
   Перезагрузка вместе со статистикой после правок.
 
 ### 8. Документация
-- `docs/agent-memory.md`: раздел «Обновление и конфликты» (таблица правил, приоритет
+- `docs/agent-memory/agent-memory.md`: раздел «Обновление и конфликты» (таблица правил, приоритет
   по времени, журнал, очистка по задаче), убрать фразу «даты в блоки не входят»,
   обновить «Ограничения первой версии».
-- `docs/memory-conflicts-scenario.md`: сценарий ручной проверки + таблица результатов (ниже).
+- `docs/memory-conflicts/memory-conflicts-scenario.md`: сценарий ручной проверки + таблица результатов (ниже).
 
 ## Проверка
 
@@ -148,7 +148,7 @@ CREATE INDEX IF NOT EXISTS memory_changes_changed_at_idx ON memory_changes (chan
 8. Завершить задачу (довести FSM до финала или отменить) → на `/memory` рабочий слой
    пуст, в журнале `task_cleanup`, долговременное решение «БД — SQLite» на месте.
 
-Результаты записать в `docs/memory-conflicts-scenario.md`.
+Результаты записать в `docs/memory-conflicts/memory-conflicts-scenario.md`.
 
 ## После одобрения
 Сохранить план в `docs/superpowers/plans/2026-11-22-memory-conflicts.md` со статусом

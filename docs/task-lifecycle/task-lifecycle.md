@@ -156,9 +156,9 @@ rm -f data/chat.sqlite data/chat.sqlite-wal data/chat.sqlite-shm
 
 ## Основные файлы
 
-- [`shared/task.ts`](../shared/task.ts) — шаблоны, типы, guard и разбор команд;
-- [`server/persistence/task-repository.ts`](../server/persistence/task-repository.ts) — SQLite и транзакционные действия;
-- [`server/tasks/onboarding.ts`](../server/tasks/onboarding.ts) — профиль и автостарт анкеты;
-- [`server/tools/tasks/`](../server/tools/tasks/) — инструменты агента;
-- [`components/TaskPanel.vue`](../components/TaskPanel.vue) — панель автомата;
-- [`server/api/sessions/[id]/task.post.ts`](../server/api/sessions/%5Bid%5D/task.post.ts) и [`task.patch.ts`](../server/api/sessions/%5Bid%5D/task.patch.ts) — HTTP API.
+- [`shared/task.ts`](../../shared/task.ts) — шаблоны, типы, guard и разбор команд;
+- [`server/persistence/task-repository.ts`](../../server/persistence/task-repository.ts) — SQLite и транзакционные действия;
+- [`server/tasks/onboarding.ts`](../../server/tasks/onboarding.ts) — профиль и автостарт анкеты;
+- [`server/tools/tasks/`](../../server/tools/tasks) — инструменты агента;
+- [`components/TaskPanel.vue`](../../components/TaskPanel.vue) — панель автомата;
+- [`server/api/sessions/[id]/task.post.ts`](../../server/api/sessions/%5Bid%5D/task.post.ts) и [`task.patch.ts`](../../server/api/sessions/%5Bid%5D/task.patch.ts) — HTTP API.

@@ -6,7 +6,7 @@
 
 ## Исходные данные и параметры
 
-Манифест [examples/rag-corpus.json](../examples/rag-corpus.json) включает 12 файлов. Документация, книга и код анализируются отдельно, чтобы большой объём книги не скрывал результат на других источниках.
+Манифест [examples/rag-corpus.json](../../examples/rag-corpus.json) включает 12 файлов. Документация, книга и код анализируются отдельно, чтобы большой объём книги не скрывал результат на других источниках.
 
 | Группа | Состав | Объём |
 |---|---|---|
@@ -163,7 +163,7 @@ Endpoint взят из сохранённого профиля сборки. З�
 
 ### Функция: validateDocuments
 
-Источник: [scripts/composition-mcp-server.mjs](../scripts/composition-mcp-server.mjs). Диапазон структуры: 767–1938; граница `fixed`: 1200.
+Источник: [scripts/composition-mcp-server.mjs](../../scripts/composition-mcp-server.mjs). Диапазон структуры: 767–1938; граница `fixed`: 1200.
 
 ```text
 ize limit')
@@ -179,7 +179,7 @@ ize limit')
 
 ### Таблица: docs/user-profiles.md
 
-Источник: [docs/user-profiles.md](../docs/user-profiles.md). Диапазон структуры: 2200–2789; граница `fixed`: 2400.
+Источник: [docs/user-profiles.md](../user-profiles.md). Диапазон структуры: 2200–2789; граница `fixed`: 2400.
 
 ```text
 Следующее сообщение использует выбранный профиль. Во время генерации выбор недоступен. |
@@ -188,9 +188,9 @@ ize limit')
 
 Фиксированный чанк: `702a7d791e6ad9645075f4db70527a9e2774aeabc2f3d20c18c6e85103317b0f`. Структурный чанк `ef1f068735484e374439b4548a0f484cf80a7b163305b2a731d018d5a56d1992` целиком содержит эту структуру; длина чанка — 1193 символов.
 
-### Список: docs/agent-memory.md
+### Список: docs/agent-memory/agent-memory.md
 
-Источник: [docs/agent-memory.md](../docs/agent-memory.md). Диапазон структуры: 5314–6404; граница `fixed`: 6000.
+Источник: [docs/agent-memory/agent-memory.md](../agent-memory/agent-memory.md). Диапазон структуры: 5314–6404; граница `fixed`: 6000.
 
 ```text
 я нового события (`recordedAt`) с `updated_at` текущей записи. Более раннее событие получает статус │`stale` и не меняет запись. Событие с тем же или более поздним временем заменяет значение; если врем
@@ -198,11 +198,11 @@ ize limit')
 
 Фиксированный чанк: `614c630d3acdc8751c58170873ea196a261aa8c21f35981fee86b78d433456c1`. Структурный чанк `91ab291fae7949aea7c494341bae9791ba8df20d7c441fd00b247caeaba39122` целиком содержит эту структуру; длина чанка — 1116 символов.
 
-Для продолжения проверки используйте [review-sample.md](../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/review-sample.md). В нём есть обычные чанки и обнаруженные дефекты, причины включения, соседний текст и место для пометок «подтверждено» или «ложная тревога».
+Для продолжения проверки используйте [review-sample.md](../../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/review-sample.md). В нём есть обычные чанки и обнаруженные дефекты, причины включения, соседний текст и место для пометок «подтверждено» или «ложная тревога».
 
 ## Сохранение обеих версий индекса
 
-Готовые индексы находятся в одной локальной базе [data/rag/index.sqlite](../data/rag/index.sqlite). Сборки объединены общим `pair_id`, совпадающими хэшем корпуса и профилем эмбеддингов:
+Готовые индексы находятся в одной локальной базе [data/rag/index.sqlite](../../data/rag/index.sqlite). Сборки объединены общим `pair_id`, совпадающими хэшем корпуса и профилем эмбеддингов:
 
 - Пара: `df4cbf8f-c23d-4c21-a65e-424b9e315777`.
 - Хэш корпуса: `cda3f5f1645ca7e510f2141a788ca0976dda9b9bb054c44b93df6104c5cd0fed`.
@@ -247,12 +247,12 @@ npm run rag:inspect -- --build 3780cacf-499a-4bb0-869d-1f94ad9d0fad --chunk 694a
 | Артефакт | Назначение |
 |---|---|
 | [Руководство](rag-indexing.md) | Устройство пайплайна, настройка, запуск и описание метаданных |
-| [Локальная SQLite](../data/rag/index.sqlite) | Обе готовые версии индекса, тексты, метаданные и настоящие векторы |
-| [comparison.md](../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/comparison.md) | Исходный автоматический отчёт этого запуска |
-| [comparison.json](../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/comparison.json) | Машиночитаемые метрики, флаги и ID примеров |
-| [fixed.chunks.jsonl](../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/fixed.chunks.jsonl) | Фиксированная нарезка и метаданные без массивов векторов |
-| [structure.chunks.jsonl](../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/structure.chunks.jsonl) | Структурная нарезка и метаданные без массивов векторов |
-| [review-sample.md](../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/review-sample.md) | Выборка для ручной проверки |
+| [Локальная SQLite](../../data/rag/index.sqlite) | Обе готовые версии индекса, тексты, метаданные и настоящие векторы |
+| [comparison.md](../../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/comparison.md) | Исходный автоматический отчёт этого запуска |
+| [comparison.json](../../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/comparison.json) | Машиночитаемые метрики, флаги и ID примеров |
+| [fixed.chunks.jsonl](../../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/fixed.chunks.jsonl) | Фиксированная нарезка и метаданные без массивов векторов |
+| [structure.chunks.jsonl](../../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/structure.chunks.jsonl) | Структурная нарезка и метаданные без массивов векторов |
+| [review-sample.md](../../data/rag/reports/df4cbf8f-c23d-4c21-a65e-424b9e315777/review-sample.md) | Выборка для ручной проверки |
 
 ## Выводы по заданию
 

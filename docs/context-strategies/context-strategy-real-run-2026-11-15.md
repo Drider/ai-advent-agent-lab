@@ -6,7 +6,7 @@
 
 - Время завершения: 15 ноября 2026 года, 16:27 МСК (13:27 UTC).
 - Стенд: локальный Nuxt-сервер, модель `deepseek/deepseek-v4.1-flash` через настроенный провайдер `polza.ai`.
-- Скрипт: [`scripts/compare-context-strategies.mjs`](../scripts/compare-context-strategies.mjs). Он создаёт отдельную сессию для каждой стратегии, последовательно отправляет 15 одинаковых реплик и сверяет ответы на реплики 11–15.
+- Скрипт: [`scripts/compare-context-strategies.mjs`](../../scripts/compare-context-strategies.mjs). Он создаёт отдельную сессию для каждой стратегии, последовательно отправляет 15 одинаковых реплик и сверяет ответы на реплики 11–15.
 - Sliding Window и Sticky Facts получают окно из последних 10 сообщений. Summary создаёт сводку при пороге 20 сообщений. Явный лимит `CONTEXT_WINDOW_TOKENS` не задавался.
 - Инструменты агента оставались включёнными, как в обычном стенде. Это существенно для интерпретации результатов ниже.
 - Проведён один прогон на стратегию без повторов. Цены модели не задавались, поэтому рублёвая стоимость не вычислялась.
@@ -83,7 +83,7 @@
 
 ## Сложность реализации и выводы
 
-Подсчёт кода охватывает только специализированные модули текущей реализации: [`sliding-window.ts`](../server/context-compaction/sliding-window.ts) — 6 строк; [`facts.ts`](../server/context-compaction/facts.ts) и [`facts-repository.ts`](../server/context-compaction/facts-repository.ts) — 61 + 140 = 201 строка; [`summarizer.ts`](../server/context-compaction/summarizer.ts) и [`policy.ts`](../server/context-compaction/policy.ts) — 97 + 132 = 229 строк. Общий dispatch, SQLite, интерфейс и проверка бюджета в эти числа не входят.
+Подсчёт кода охватывает только специализированные модули текущей реализации: [`sliding-window.ts`](../../server/context-compaction/sliding-window.ts) — 6 строк; [`facts.ts`](../../server/context-compaction/facts.ts) и [`facts-repository.ts`](../../server/context-compaction/facts-repository.ts) — 61 + 140 = 201 строка; [`summarizer.ts`](../../server/context-compaction/summarizer.ts) и [`policy.ts`](../../server/context-compaction/policy.ts) — 97 + 132 = 229 строк. Общий dispatch, SQLite, интерфейс и проверка бюджета в эти числа не входят.
 
 В этом прогоне Summary сохранила все пять деталей и получила наименьший суммарный usage. Sticky Facts сохранила четыре детали в своём словаре и затратила больше всего токенов из-за 15 обновлений. Sliding Window не сохранила ранние детали в окне и не имеет затрат на обслуживание, однако разрешённые инструменты увеличили расход основного агента и позволили найти два факта в журнале.
 

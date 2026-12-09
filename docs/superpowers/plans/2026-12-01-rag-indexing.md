@@ -50,7 +50,7 @@
 | `pipeline.ts` | Снимок корпуса, пара стратегий, cache lookup и публикация готовности |
 | `report.ts` | Markdown/JSON/JSONL и формат одного чанка |
 
-Входная точка - `scripts/rag-index.ts`. Манифест - `examples/rag-corpus.json`. Руководство - `docs/rag-indexing.md`. Изменить только `package.json`, lockfile, `.env.example`, README для запуска/настроек. Fixtures и тесты перечислены в задачах.
+Входная точка - `scripts/rag-index.ts`. Манифест - `examples/rag-corpus.json`. Руководство - `docs/rag-indexing/rag-indexing.md`. Изменить только `package.json`, lockfile, `.env.example`, README для запуска/настроек. Fixtures и тесты перечислены в задачах.
 
 Книга и все результаты идут в уже игнорируемый `data/rag/`; PDF не коммитить. В ходе исполнения коммиты делать только согласно актуальным указаниям пользователя; шаги ниже сами по себе не разрешают push или публикацию.
 
@@ -145,7 +145,7 @@
 
 ## Task 7: Просмотр, документация и приёмка полного корпуса
 
-**Files:** Modify `scripts/rag-index.ts`, `server/rag/report.ts`, `package.json`, `README.md`; Create `docs/rag-indexing.md`, `tests/rag-cli.test.ts`, `tests/rag-live.integration.test.ts`.
+**Files:** Modify `scripts/rag-index.ts`, `server/rag/report.ts`, `package.json`, `README.md`; Create `docs/rag-indexing/rag-indexing.md`, `tests/rag-cli.test.ts`, `tests/rag-live.integration.test.ts`.
 
 **Interfaces:** CLI `inspect --build <build_id> --chunk <chunk_id>` читает готовый индекс без API; `rag:inspect` запускает эту команду. Все команды используют `--manifest <path>` и `--output <directory>` для fixtures; по умолчанию `examples/rag-corpus.json` и `data/rag`. В index нет скрытого пробного усечения книги; fixtures всегда обозначены отдельным manifest.
 

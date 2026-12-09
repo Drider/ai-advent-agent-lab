@@ -112,7 +112,7 @@ CREATE UNIQUE INDEX tasks_one_open_per_session ON tasks (session_id) WHERE statu
 
 ## Документация
 
-- `docs/task-lifecycle.md` по образцу `docs/user-profiles.md`: шаблоны, таблица переходов, команды, API, что происходит при паузе, ветвлении и очистке истории. Добавить ссылку из `README.md`.
+- `docs/task-lifecycle/task-lifecycle.md` по образцу `docs/user-profiles.md`: шаблоны, таблица переходов, команды, API, что происходит при паузе, ветвлении и очистке истории. Добавить ссылку из `README.md`.
 - Короткий `server/tools/tasks/README.md` по образцу соседних.
 
 ## Тесты (vitest, `openChatDatabase(':memory:')`, как в `tests/user-profile-turn.test.ts`)

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Nuxt 4, Vue 3 (`<script setup lang="ts">`), TypeScript, `better-sqlite3`, AI SDK tools, Vitest.
 
-**Spec:** [2026-11-21-task-confirmation-design.md](../specs/2026-11-21-task-confirmation-design.md). Исходное поведение: [task-lifecycle.md](../../task-lifecycle.md).
+**Spec:** [2026-11-21-task-confirmation-design.md](../specs/2026-11-21-task-confirmation-design.md). Исходное поведение: [task-lifecycle.md](../../task-lifecycle/task-lifecycle.md).
 
 ## Global Constraints
 
@@ -130,8 +130,8 @@
 ## Финальная проверка
 
 - [ ] `npm test` и `npm run typecheck` проходят после каждой соответствующей фазы.
-- [ ] Ручной сценарий `docs/task-lifecycle-scenario.md`: новый pending, approve/reject, пауза, reload, истечение, правка анкеты, preview, `done` и новый профиль.
-- [ ] Документация `docs/task-lifecycle.md`, `docs/task-lifecycle-scenario.md` и `server/tools/tasks/README.md` описывает фактический контракт и временную совместимость.
+- [ ] Ручной сценарий `docs/task-lifecycle/task-lifecycle-scenario.md`: новый pending, approve/reject, пауза, reload, истечение, правка анкеты, preview, `done` и новый профиль.
+- [ ] Документация `docs/task-lifecycle/task-lifecycle.md`, `docs/task-lifecycle/task-lifecycle-scenario.md` и `server/tools/tasks/README.md` описывает фактический контракт и временную совместимость.
 - [ ] Перед реализацией Task 7 снять базовые показатели; целевое число ходов 2–3 проверять отдельно для формы и чата. Пошаговая анкета закономерно требует больше ходов.
 
 ## Порядок и границы

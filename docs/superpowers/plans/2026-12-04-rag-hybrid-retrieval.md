@@ -62,7 +62,7 @@
 
 Локальная БД: schema `1`, готовая `structure`-сборка `3780cacf-499a-4bb0-869d-1f94ad9d0fad`, 690 чанков. Профиль: `https://polza.ai/api/v1`, `qwen/qwen3-embedding-8b`, 4096 измерений. Значение endpoint по умолчанию в коде — OpenRouter; эксперимент должен использовать совместимый профиль, а не случайный default.
 
-Исторический [отчёт](../../rag-evaluation-report.md) содержит 9/10 правильных ответов с RAG и 4/10 без RAG. Повторный поиск нашёл evidence в top-5 для всех десяти вопросов. Для SRP нужный чанк занял место 4, но не вошёл в исторический бюджет **4000** токенов. Текущий код использует **6000**; старые 9/10 не являются измерением новой конфигурации. В [rag-chat.md](../../rag-chat.md) также осталось устаревшее утверждение, что сравнение off/on ещё не проводилось.
+Исторический [отчёт](../../rag-evaluation/rag-evaluation-report.md) содержит 9/10 правильных ответов с RAG и 4/10 без RAG. Повторный поиск нашёл evidence в top-5 для всех десяти вопросов. Для SRP нужный чанк занял место 4, но не вошёл в исторический бюджет **4000** токенов. Текущий код использует **6000**; старые 9/10 не являются измерением новой конфигурации. В [rag-chat.md](../../rag-chat.md) также осталось устаревшее утверждение, что сравнение off/on ещё не проводилось.
 
 ### Проверенные существующие API и patterns
 
@@ -143,7 +143,7 @@ RRF: `fusionScore(d) = Σ 1 / (60 + rank_channel(d))`, ранги с 1, вкла
 | `components/ChatRagSources.vue` | Исходный/поисковый запрос и раздельные метрики в существующем раскрытии источников |
 | Новые `scripts/rag-evaluate.ts`, `server/rag/evaluation.ts`, `examples/rag-retrieval-questions.json` | Воспроизводимый запуск, чистые расчёты метрик и размеченный набор |
 | Новые `tests/rag-*.test.ts` | Тесты соответствующих новых алгоритмов и контрактов |
-| `docs/rag-chat.md`, `docs/rag-indexing.md`, новый `docs/rag-retrieval-evaluation-day23.md`, `README.md` | Настройки, миграция и фактический отчёт |
+| `docs/rag-chat.md`, `docs/rag-indexing/rag-indexing.md`, новый `docs/rag-day23/rag-retrieval-evaluation-day23.md`, `README.md` | Настройки, миграция и фактический отчёт |
 
 ## Фаза 1. Зафиксировать baseline и единый контракт настроек
 
@@ -249,7 +249,7 @@ filterRagCandidates(candidates: RagCandidate[], options: RagSearchOptions, exact
 
 ## Фаза 6. Сравнить варианты и откалибровать параметры
 
-**Файлы:** новые `server/rag/evaluation.ts`, `scripts/rag-evaluate.ts`, `examples/rag-retrieval-questions.json`, `tests/rag-evaluation.test.ts`, `docs/rag-retrieval-evaluation-day23.md`; `package.json`, `docs/rag-chat.md`, `docs/rag-indexing.md`, `README.md`.
+**Файлы:** новые `server/rag/evaluation.ts`, `scripts/rag-evaluate.ts`, `examples/rag-retrieval-questions.json`, `tests/rag-evaluation.test.ts`, `docs/rag-day23/rag-retrieval-evaluation-day23.md`; `package.json`, `docs/rag-chat.md`, `docs/rag-indexing/rag-indexing.md`, `README.md`.
 
 **Новый script:** `rag:evaluate` запускает новый runner. Флаги runner: `--build`, `--questions`, `--output`, `--offline`; пути БД/endpoint/model берутся тем же config resolver. `--build` фиксирует одну совместимую ready-сборку, не переключается на latest между вопросами. Offline использует ранее сохранённые rewrite/векторы и проверяет profile/cache keys, без сети; при отсутствии данных завершается с понятной ошибкой. `server/rag/evaluation.ts` экспортирует чистый `evaluateRanking` для расчёта метрик на заданном ranking и evidence-разметке.
 
@@ -282,7 +282,7 @@ filterRagCandidates(candidates: RagCandidate[], options: RagSearchOptions, exact
 Сравнивать C/D попарно при одинаковых K/пороге. Оба используют один зафиксированный индекс и бюджет 6000. Дополнительный диагностический replay SRP при 4000 показывать отдельно; не смешивать с основной таблицей. Для нового сравнения ответов модели создавать независимую сессию на вопрос, одинаково ограничить инструменты и memory, использовать одну chat-модель. Retrieval-оценка не требует генерации ответов для всех режимов.
 
 - [ ] Написать тесты `evaluateRanking` на заранее заданных рангах: MRR, доля найденного evidence, составной ответ, false positives на отрицательных вопросах и потери evidence только на этапе prompt. Проверить, что отсутствие ответа в корпусе не записывается как провал Recall положительных вопросов.
-- [ ] Выполнить `npm test -- tests/rag-evaluation.test.ts`, получить ожидаемый RED; затем реализовать чистые метрики и runner. Сохранять JSON в `data/rag/evaluation/`, краткий проверяемый отчёт — в `docs/rag-retrieval-evaluation-day23.md`.
+- [ ] Выполнить `npm test -- tests/rag-evaluation.test.ts`, получить ожидаемый RED; затем реализовать чистые метрики и runner. Сохранять JSON в `data/rag/evaluation/`, краткий проверяемый отчёт — в `docs/rag-day23/rag-retrieval-evaluation-day23.md`.
 - [ ] Runner сохраняет build/profile/corpus identity, hash набора вопросов, настройки и версии алгоритмов, original/rewrite, полные промежуточные rankings по ID, оценки и причины исключений, финальные prompt sources, usage/timings. Query-векторы/rewrite кэшировать по полному входу и профилю; в offline проверять соответствие, не считать неизвестный usage нулём.
 - [ ] До online-прогона проверить рабочий Node binding, FTS5 и совместимый endpoint. Добавляемые команды `rag:migrate`/`rag:evaluate` пока отсутствуют; запускать только после реализации. Не изменять старый JSON исторической оценки.
 - [ ] На копии существующей БД выполнить `npm run rag:migrate -- --database data/rag-eval/index.sqlite`, затем online evaluation по фиксированному build и тому же пути через `RAG_DATABASE_PATH`. Проверить offline replay: `npm run rag:evaluate -- --build 3780cacf-499a-4bb0-869d-1f94ad9d0fad --questions examples/rag-retrieval-questions.json --output data/rag/evaluation --offline`.
@@ -291,7 +291,7 @@ filterRagCandidates(candidates: RagCandidate[], options: RagSearchOptions, exact
 - [ ] Если минимум два реальных exact-запроса показывают промах/низкий ранг dense и улучшение hybrid, описать их с фактическими ID/рангами. Если такого эффекта нет, честно указать результат и расширить корпус сложными близкими идентификаторами с разметкой; не выдавать выдуманный сбой за измеренный.
 - [ ] Обновить руководства и ссылку на отчёт, исправить устаревшее off/on-утверждение. Запустить весь `npm test`, `npm run typecheck`, `npm run build`; сохранить итоговый коммит.
 
-**Опора:** существующий `docs/rag-evaluation-results.json` как источник исходных вопросов/фактов и текущий prompt builder как единственный способ проверить доставку контекста. **Ограничение:** `server/rag/comparison.ts` сравнивает chunking, не превращать его в несвязанный retrieval runner.
+**Опора:** существующий `docs/rag-evaluation/rag-evaluation-results.json` как источник исходных вопросов/фактов и текущий prompt builder как единственный способ проверить доставку контекста. **Ограничение:** `server/rag/comparison.ts` сравнивает chunking, не превращать его в несвязанный retrieval runner.
 
 ## Критерии готовности
 
