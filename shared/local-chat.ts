@@ -1,6 +1,6 @@
 export type LocalRequestStatus = 'running' | 'completed' | 'stopped' | 'failed' | 'interrupted'
 
-export type LocalPhase = 'checking' | 'loading' | 'generating' | 'stopping'
+export type LocalPhase = 'checking' | 'loading' | 'thinking' | 'generating' | 'stopping'
 
 export type LocalChatErrorCode =
   | 'OLLAMA_UNAVAILABLE'
@@ -39,6 +39,9 @@ export interface LocalSession {
   id: string
   title: string
   modelId: string
+  contextTokens: number
+  maxOutputTokens: number
+  thinkEnabled: boolean
   createdAt: string
   updatedAt: string
 }

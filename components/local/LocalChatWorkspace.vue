@@ -20,15 +20,27 @@ const emit = defineEmits<{
 }>()
 
 const draft = shallowRef('')
-const phase = shallowRef<'checking' | 'loading' | 'generating' | 'stopping' | null>(null)
+const phase = shallowRef<'checking' | 'loading' | 'thinking' | 'generating' | 'stopping' | null>(null)
 const localError = shallowRef<LocalChatError | null>(null)
 const cancelError = shallowRef<string | null>(null)
 const isCancelling = shallowRef(false)
 const activeRequestId = shallowRef<string | null>(null)
 const messagesElement = ref<HTMLElement | null>(null)
 const followLatestMessage = shallowRef(true)
+const contextTokensDraft = ref(String(props.session.session.contextTokens))
+const maxOutputTokensDraft = ref(String(props.session.session.maxOutputTokens))
+const thinkEnabledDraft = ref(props.session.session.thinkEnabled)
+const savingSettings = shallowRef(false)
+const settingsError = shallowRef<string | null>(null)
+const settingsSaved = shallowRef(false)
 let localErrorIsPersisted = false
 let pendingSend: { text: string; baselineIds: Set<string> } | null = null
+
+watch(() => props.session.session, (session) => {
+  contextTokensDraft.value = String(session.contextTokens)
+  maxOutputTokensDraft.value = String(session.maxOutputTokens)
+  thinkEnabledDraft.value = session.thinkEnabled
+}, { immediate: true })
 
 function toUIMessage(message: LocalSessionDetail['messages'][number]): LocalChatUIMessage {
   const parts: LocalChatUIMessage['parts'] = []
@@ -120,10 +132,24 @@ const isBusy = computed(() => isCancelling.value
   || status.value === 'submitted'
   || status.value === 'streaming'
   || props.session.lastRequest?.status === 'running')
+const parsedContextTokens = computed(() => contextTokensDraft.value.trim() ? Number(contextTokensDraft.value) : Number.NaN)
+const parsedMaxOutputTokens = computed(() => maxOutputTokensDraft.value.trim() ? Number(maxOutputTokensDraft.value) : Number.NaN)
+const settingsAreValid = computed(() => Number.isSafeInteger(parsedContextTokens.value)
+  && parsedContextTokens.value >= 1_024
+  && parsedContextTokens.value <= 131_072
+  && Number.isSafeInteger(parsedMaxOutputTokens.value)
+  && parsedMaxOutputTokens.value >= 1
+  && parsedMaxOutputTokens.value <= 8_192
+  && parsedMaxOutputTokens.value < parsedContextTokens.value)
+const settingsAreDirty = computed(() => parsedContextTokens.value !== props.session.session.contextTokens
+  || parsedMaxOutputTokens.value !== props.session.session.maxOutputTokens
+  || thinkEnabledDraft.value !== props.session.session.thinkEnabled)
+const settingsSummary = computed(() => `Контекст: ${new Intl.NumberFormat('ru-RU').format(props.session.session.contextTokens)} токенов · Ответ: до ${new Intl.NumberFormat('ru-RU').format(props.session.session.maxOutputTokens)} токенов · Размышления: ${props.session.session.thinkEnabled ? 'вкл.' : 'выкл.'}`)
 const phaseLabel = computed(() => {
   if (isCancelling.value || phase.value === 'stopping') return 'Останавливаю генерацию…'
   if (phase.value === 'checking') return 'Проверяю модель…'
   if (phase.value === 'loading') return 'Загружаю модель в память…'
+  if (phase.value === 'thinking') return 'Модель размышляет…'
   if (phase.value === 'generating') return 'Генерирую ответ…'
   if (props.session.lastRequest?.status === 'running') return 'Запрос выполняется; его можно остановить.'
   if (status.value === 'submitted') return 'Подключаюсь к локальной модели…'
@@ -138,6 +164,33 @@ watch(() => props.session, (session) => {
     localErrorIsPersisted = false
   }
 }, { deep: false })
+
+function clearSettingsFeedback(): void {
+  settingsError.value = null
+  settingsSaved.value = false
+}
+
+async function saveSettings(): Promise<void> {
+  if (isBusy.value || savingSettings.value || !settingsAreValid.value || !settingsAreDirty.value) return
+  savingSettings.value = true
+  clearSettingsFeedback()
+  try {
+    await $fetch(`/api/local/sessions/${props.session.session.id}/settings`, {
+      method: 'PATCH',
+      body: {
+        contextTokens: parsedContextTokens.value,
+        maxOutputTokens: parsedMaxOutputTokens.value,
+        thinkEnabled: thinkEnabledDraft.value,
+      },
+    })
+    settingsSaved.value = true
+    emit('updated')
+  } catch (caughtError) {
+    settingsError.value = getErrorMessage(caughtError)
+  } finally {
+    savingSettings.value = false
+  }
+}
 
 function getErrorMessage(error: unknown): string {
   if (typeof error === 'object' && error !== null && 'data' in error) {
@@ -253,8 +306,60 @@ defineExpose({ cancelRequest })
             {{ model.id }}
           </option>
         </select>
+        <span class="local-workspace__settings-summary">{{ settingsSummary }}</span>
       </label>
     </header>
+
+    <details class="local-workspace__settings">
+      <summary>Настройки модели</summary>
+      <div class="local-workspace__settings-fields">
+        <label>
+          <span>Размер контекста, токенов</span>
+          <input
+            v-model="contextTokensDraft"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            :disabled="isBusy || savingSettings"
+            @input="clearSettingsFeedback"
+          >
+          <small>От 1 024 до 131 072. Больше контекста требует больше памяти.</small>
+        </label>
+        <label>
+          <span>Ограничение ответа, токенов</span>
+          <input
+            v-model="maxOutputTokensDraft"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            :disabled="isBusy || savingSettings"
+            @input="clearSettingsFeedback"
+          >
+          <small>От 1 до 8 192, значение должно быть меньше размера контекста.</small>
+        </label>
+        <label class="local-workspace__thinking-setting">
+          <input
+            v-model="thinkEnabledDraft"
+            type="checkbox"
+            :disabled="isBusy || savingSettings"
+            @change="clearSettingsFeedback"
+          >
+          <span>
+            <strong>Включить режим размышлений</strong>
+            <small>Работает для моделей, которые поддерживают размышления. В интерфейсе виден только статус; содержимое размышлений не сохраняется.</small>
+          </span>
+        </label>
+        <div class="local-workspace__settings-footer">
+          <p v-if="settingsError" class="local-workspace__settings-error" role="alert">{{ settingsError }}</p>
+          <p v-else-if="settingsSaved" class="local-workspace__settings-success" role="status">Настройки сохранены.</p>
+          <p v-else-if="!settingsAreValid" class="local-workspace__settings-error" role="alert">Проверьте диапазоны значений.</p>
+          <span v-else class="local-workspace__settings-hint">Настройки сохраняются для этого диалога.</span>
+          <button type="button" class="local-workspace__save-settings" :disabled="isBusy || savingSettings || !settingsAreValid || !settingsAreDirty" @click="saveSettings">
+            {{ savingSettings ? 'Сохраняю…' : 'Сохранить настройки' }}
+          </button>
+        </div>
+      </div>
+    </details>
 
     <p v-if="props.modelError" class="local-workspace__notice" role="alert">{{ props.modelError }}</p>
     <p v-else-if="props.models.length && !props.models.some(model => model.id === props.modelId)" class="local-workspace__notice" role="status">
@@ -306,6 +411,24 @@ defineExpose({ cancelRequest })
 .local-workspace__model { display: grid; min-width: min(17rem, 50%); gap: 0.3rem; color: #475569; font-size: 0.75rem; }
 .local-workspace__model select, .local-workspace__composer textarea { border: 1px solid #cbd5e1; border-radius: 0.5rem; background: white; color: #172033; font: inherit; }
 .local-workspace__model select { min-width: 0; padding: 0.55rem 0.65rem; }
+.local-workspace__settings-summary { color: #64748b; font-size: 0.7rem; line-height: 1.4; }
+.local-workspace__settings { border-bottom: 1px solid #e2e8f0; padding: 0.65rem 1.5rem; color: #334155; }
+.local-workspace__settings summary { width: fit-content; color: #334155; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.local-workspace__settings-fields { display: grid; max-width: 58rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 1rem 0 0.35rem; }
+.local-workspace__settings-fields > label { display: grid; align-content: start; gap: 0.35rem; color: #475569; font-size: 0.75rem; }
+.local-workspace__settings-fields input[type="text"] { width: 100%; min-height: 2.4rem; border: 1px solid #cbd5e1; border-radius: 0.45rem; padding: 0.45rem 0.6rem; color: #172033; font: inherit; }
+.local-workspace__settings-fields small { color: #64748b; font-size: 0.7rem; line-height: 1.4; }
+.local-workspace__thinking-setting { display: flex !important; grid-column: 1 / -1; align-items: flex-start; gap: 0.6rem !important; }
+.local-workspace__thinking-setting input { margin-top: 0.15rem; accent-color: #1e293b; }
+.local-workspace__thinking-setting span { display: grid; gap: 0.2rem; }
+.local-workspace__thinking-setting strong { color: #334155; font-size: 0.75rem; }
+.local-workspace__settings-footer { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.local-workspace__settings-footer p { margin: 0; font-size: 0.75rem; }
+.local-workspace__settings-hint { color: #64748b; font-size: 0.75rem; }
+.local-workspace__settings-error { color: #991b1b; }
+.local-workspace__settings-success { color: #166534; }
+.local-workspace__save-settings { min-height: 2.35rem; border: 0; border-radius: 0.45rem; padding: 0.45rem 0.8rem; background: #334155; color: #fff; font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+.local-workspace__save-settings:disabled { cursor: not-allowed; opacity: 0.55; }
 .local-workspace__notice, .local-workspace__phase, .local-workspace__error { margin: 0; border-bottom: 1px solid #e2e8f0; padding: 0.65rem 1.5rem; font-size: 0.875rem; line-height: 1.45; }
 .local-workspace__notice { color: #9a3412; background: #fff7ed; }
 .local-workspace__phase { color: #334155; background: #f8fafc; }
@@ -325,6 +448,10 @@ defineExpose({ cancelRequest })
 @media (max-width: 600px) {
   .local-workspace__header { align-items: flex-start; flex-direction: column; padding: 0.9rem 1rem; }
   .local-workspace__model { width: 100%; }
+  .local-workspace__settings { padding-right: 1rem; padding-left: 1rem; }
+  .local-workspace__settings-fields { grid-template-columns: minmax(0, 1fr); }
+  .local-workspace__thinking-setting, .local-workspace__settings-footer { grid-column: auto; }
+  .local-workspace__settings-footer { align-items: flex-start; flex-direction: column; }
   .local-workspace__messages, .local-workspace__composer { padding-right: 1rem; padding-left: 1rem; }
   .local-workspace__composer-footer { align-items: flex-end; }
   .local-workspace__composer-footer span { max-width: 11rem; }

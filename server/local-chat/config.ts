@@ -16,7 +16,11 @@ export const LOCAL_CHAT_LIMITS = {
   cancellationIntentTtlMs: 30_000,
   maxCancellationIntents: 100,
   contextWindowTokens: 8_192,
+  minContextWindowTokens: 1_024,
+  maxContextWindowTokens: 131_072,
   maxOutputTokens: 1_024,
+  minOutputTokens: 1,
+  maxOutputLimitTokens: 8_192,
   modelKeepAlive: '5m',
 } as const
 

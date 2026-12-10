@@ -5,10 +5,16 @@ import { LocalChatServiceError, localChatError, toLocalChatServiceError } from '
 import type { OllamaClient } from './ollama-client'
 import type { LocalChatRepository } from './repository'
 import type { LocalRequestHandle } from './request-registry'
+import type { LocalPromptMessage } from '../../shared/local-chat'
 
 const SYSTEM_PROMPT = 'Ты полезный ассистент. Отвечай ясно и по существу.'
 
-function buildPrompt(repository: LocalChatRepository, input: LocalChatSendRequest): Array<{ role: 'system' | 'user' | 'assistant'; content: string }> {
+function buildPrompt(repository: LocalChatRepository, input: LocalChatSendRequest): {
+  messages: LocalPromptMessage[]
+  contextTokens: number
+  maxOutputTokens: number
+  thinkEnabled: boolean
+} {
   const detail = repository.getSession(input.sessionId)
   if (!detail) throw new LocalChatServiceError('SESSION_NOT_FOUND', 'Local session not found.', 404)
 
@@ -27,13 +33,14 @@ function buildPrompt(repository: LocalChatRepository, input: LocalChatSendReques
   }
   history.push({ role: 'user', content: input.message.text })
 
-  const prompt = [{ role: 'system' as const, content: SYSTEM_PROMPT }, ...history]
+  const prompt: LocalPromptMessage[] = [{ role: 'system', content: SYSTEM_PROMPT }, ...history]
   const promptBytes = prompt.reduce((sum, item) => sum + Buffer.byteLength(item.content, 'utf8') + 32, 0)
-  const inputBudget = LOCAL_CHAT_LIMITS.contextWindowTokens - LOCAL_CHAT_LIMITS.maxOutputTokens
+  const { contextTokens, maxOutputTokens, thinkEnabled } = detail.session
+  const inputBudget = contextTokens - maxOutputTokens
   if (promptBytes > inputBudget) {
     throw new LocalChatServiceError('CONTEXT_LIMIT', 'The prompt exceeds the configured context window.', 422)
   }
-  return prompt
+  return { messages: prompt, contextTokens, maxOutputTokens, thinkEnabled }
 }
 
 function errorFromAbort(handle: LocalRequestHandle, timedOut: LocalChatServiceError | null): LocalChatServiceError | null {
@@ -67,7 +74,7 @@ export function createLocalChatStream(input: {
       const safeWrite = (chunk: Parameters<typeof writer.write>[0]) => {
         try { writer.write(chunk) } catch { /* client may have disconnected */ }
       }
-      const setStatus = (phase: 'checking' | 'loading' | 'generating' | 'stopping') => {
+      const setStatus = (phase: 'checking' | 'loading' | 'thinking' | 'generating' | 'stopping') => {
         safeWrite({ type: 'data-local-status', data: { requestId: request.requestId, phase }, transient: true })
       }
       const timeout = (code: 'REQUEST_TIMEOUT', message: string, ms: number) => setTimeout(() => {
@@ -93,21 +100,33 @@ export function createLocalChatStream(input: {
         const prompt = buildPrompt(repository, request)
 
         setStatus('loading')
-        await client.preloadModel(request.modelId, handle.signal)
+        await client.preloadModel(request.modelId, prompt.contextTokens, handle.signal)
         if (handle.signal.aborted) throw handle.signal.reason
 
         setStatus('generating')
         firstChunkTimer = timeout('REQUEST_TIMEOUT', 'The model did not produce its first text chunk in time.', LOCAL_CHAT_LIMITS.firstChunkTimeoutMs)
 
         let sawDone = false
-        for await (const chunk of client.streamChat({ modelId: request.modelId, messages: prompt, signal: handle.signal })) {
+        for await (const chunk of client.streamChat({
+          modelId: request.modelId,
+          messages: prompt.messages,
+          contextTokens: prompt.contextTokens,
+          maxOutputTokens: prompt.maxOutputTokens,
+          thinkEnabled: prompt.thinkEnabled,
+          signal: handle.signal,
+        })) {
           if (handle.signal.aborted) throw handle.signal.reason
           if (chunk.type === 'activity') {
+            if (firstChunkTimer) clearTimeout(firstChunkTimer)
+            firstChunkTimer = undefined
+            setStatus('thinking')
+            startIdleTimer()
             continue
           }
           if (chunk.type === 'delta') {
             if (firstChunkTimer) clearTimeout(firstChunkTimer)
             firstChunkTimer = undefined
+            setStatus('generating')
             startIdleTimer()
             text += chunk.text
             safeWrite({ type: 'text-delta', id: assistantId, delta: chunk.text })

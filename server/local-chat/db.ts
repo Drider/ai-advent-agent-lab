@@ -22,7 +22,7 @@ export function openLocalChatDatabase(filePath: string): Database.Database {
   db.pragma('synchronous = FULL')
 
   const version = Number(db.pragma('user_version', { simple: true }))
-  if (version > 1) {
+  if (version > 2) {
     db.close()
     throw new Error(`Unsupported local chat schema version: ${version}`)
   }
@@ -77,6 +77,20 @@ export function openLocalChatDatabase(filePath: string): Database.Database {
         ON local_sessions(updated_at DESC, id DESC);
 
       PRAGMA user_version = 1;
+      COMMIT;
+    `)
+  }
+  const updatedVersion = Number(db.pragma('user_version', { simple: true }))
+  if (updatedVersion === 1) {
+    db.exec(`
+      BEGIN;
+      ALTER TABLE local_sessions ADD COLUMN context_tokens INTEGER NOT NULL DEFAULT 8192
+        CHECK (context_tokens BETWEEN 1024 AND 131072);
+      ALTER TABLE local_sessions ADD COLUMN max_output_tokens INTEGER NOT NULL DEFAULT 1024
+        CHECK (max_output_tokens BETWEEN 1 AND 8192);
+      ALTER TABLE local_sessions ADD COLUMN think_enabled INTEGER NOT NULL DEFAULT 0
+        CHECK (think_enabled IN (0, 1));
+      PRAGMA user_version = 2;
       COMMIT;
     `)
   }

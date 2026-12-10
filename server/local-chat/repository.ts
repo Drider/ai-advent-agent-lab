@@ -16,6 +16,9 @@ interface SessionRow {
   id: string
   title: string
   model_id: string
+  context_tokens: number
+  max_output_tokens: number
+  think_enabled: number
   created_at: string
   updated_at: string
 }
@@ -53,7 +56,16 @@ export class LocalChatRepositoryError extends Error {
 }
 
 function sessionFromRow(row: SessionRow): LocalSession {
-  return { id: row.id, title: row.title, modelId: row.model_id, createdAt: row.created_at, updatedAt: row.updated_at }
+  return {
+    id: row.id,
+    title: row.title,
+    modelId: row.model_id,
+    contextTokens: row.context_tokens,
+    maxOutputTokens: row.max_output_tokens,
+    thinkEnabled: row.think_enabled === 1,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
 }
 
 function requestFromRow(row: RequestRow): LocalRequest {
@@ -115,6 +127,7 @@ function requestHash(input: LocalChatSendRequest): string {
 
 export interface LocalChatRepository {
   createSession(input: { modelId: string }): LocalSession
+  updateSessionSettings(input: { id: string; contextTokens: number; maxOutputTokens: number; thinkEnabled: boolean }): LocalSession
   listSessions(input: { limit: number; cursor?: string }): LocalSessionPage
   getSession(id: string): LocalSessionDetail | null
   getRequest(sessionId: string, requestId: string): LocalRequest | null
@@ -139,6 +152,19 @@ export function createLocalChatRepository(db: Database.Database): LocalChatRepos
     db.prepare(`INSERT INTO local_sessions (id, title, model_id, created_at, updated_at)
       VALUES (?, 'Новый локальный диалог', ?, ?, ?)`).run(id, input.modelId, now, now)
     return sessionFromRow(db.prepare('SELECT * FROM local_sessions WHERE id = ?').get(id) as SessionRow)
+  }
+
+  function updateSessionSettings(input: { id: string; contextTokens: number; maxOutputTokens: number; thinkEnabled: boolean }): LocalSession {
+    return runTransaction(() => {
+      const sessionExists = db.prepare('SELECT 1 FROM local_sessions WHERE id = ?').get(input.id)
+      if (!sessionExists) throw new LocalChatRepositoryError('SESSION_NOT_FOUND', 'Local session not found.')
+      const running = db.prepare("SELECT 1 FROM local_requests WHERE session_id = ? AND status = 'running' LIMIT 1").get(input.id)
+      if (running) throw new LocalChatRepositoryError('LOCAL_MODEL_BUSY', 'Local model settings cannot change during a request.')
+
+      db.prepare(`UPDATE local_sessions SET context_tokens = ?, max_output_tokens = ?, think_enabled = ?, updated_at = ?
+        WHERE id = ?`).run(input.contextTokens, input.maxOutputTokens, input.thinkEnabled ? 1 : 0, new Date().toISOString(), input.id)
+      return sessionFromRow(db.prepare('SELECT * FROM local_sessions WHERE id = ?').get(input.id) as SessionRow)
+    })
   }
 
   function listSessions(input: { limit: number; cursor?: string }): LocalSessionPage {
@@ -272,5 +298,5 @@ export function createLocalChatRepository(db: Database.Database): LocalChatRepos
     })
   }
 
-  return { createSession, listSessions, getSession, getRequest, beginRequest, savePartial, finishRequest, recoverRunningRequests, hasSession }
+  return { createSession, updateSessionSettings, listSessions, getSession, getRequest, beginRequest, savePartial, finishRequest, recoverRunningRequests, hasSession }
 }

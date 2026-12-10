@@ -68,8 +68,15 @@ async function readError(response: Response): Promise<string> {
 export interface OllamaClient {
   listModels(signal: AbortSignal): Promise<LocalModel[]>
   assertLocalCompletionModel(modelId: string, signal: AbortSignal): Promise<LocalModel>
-  preloadModel(modelId: string, signal: AbortSignal): Promise<void>
-  streamChat(input: { modelId: string; messages: LocalPromptMessage[]; signal: AbortSignal }): AsyncIterable<OllamaChunk>
+  preloadModel(modelId: string, contextTokens: number, signal: AbortSignal): Promise<void>
+  streamChat(input: {
+    modelId: string
+    messages: LocalPromptMessage[]
+    contextTokens: number
+    maxOutputTokens: number
+    thinkEnabled: boolean
+    signal: AbortSignal
+  }): AsyncIterable<OllamaChunk>
 }
 
 export function createOllamaClient(input: { baseURL: string; fetch?: typeof globalThis.fetch }): OllamaClient {
@@ -158,7 +165,7 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
     }
   }
 
-  async function preloadModel(modelId: string, signal: AbortSignal): Promise<void> {
+  async function preloadModel(modelId: string, contextTokens: number, signal: AbortSignal): Promise<void> {
     try {
       await requestJSON('/api/chat', {
         signal,
@@ -168,7 +175,7 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
           messages: [],
           stream: false,
           keep_alive: LOCAL_CHAT_LIMITS.modelKeepAlive,
-          options: { num_ctx: LOCAL_CHAT_LIMITS.contextWindowTokens },
+          options: { num_ctx: contextTokens },
         },
       })
     } catch (error) {
@@ -183,7 +190,14 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
     }
   }
 
-  async function* streamChat(input: { modelId: string; messages: LocalPromptMessage[]; signal: AbortSignal }): AsyncIterable<OllamaChunk> {
+  async function* streamChat(input: {
+    modelId: string
+    messages: LocalPromptMessage[]
+    contextTokens: number
+    maxOutputTokens: number
+    thinkEnabled: boolean
+    signal: AbortSignal
+  }): AsyncIterable<OllamaChunk> {
     if (input.signal.aborted) throw input.signal.reason ?? new DOMException('Request aborted.', 'AbortError')
     let response: Response
     try {
@@ -196,10 +210,10 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
           messages: input.messages,
           stream: true,
           keep_alive: LOCAL_CHAT_LIMITS.modelKeepAlive,
-          think: false,
+          think: input.thinkEnabled,
           truncate: false,
           shift: false,
-          options: { num_ctx: LOCAL_CHAT_LIMITS.contextWindowTokens, num_predict: LOCAL_CHAT_LIMITS.maxOutputTokens },
+          options: { num_ctx: input.contextTokens, num_predict: input.maxOutputTokens },
         }),
       })
     } catch (error) {
