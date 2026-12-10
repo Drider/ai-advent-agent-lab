@@ -40,6 +40,10 @@ export function localChatError(code: LocalChatErrorCode): LocalChatError {
   return { code, message: userMessages[code] }
 }
 
+export function isOutOfMemoryMessage(message: string): boolean {
+  return /(?:out of memory|(?:not enough|insufficient|low) (?:system )?memory|(?:failed|unable|cannot|can't) to allocate|memory allocation|requires more system memory|too large for system memory)/iu.test(message)
+}
+
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error ?? '')
 }
@@ -71,7 +75,7 @@ export function toLocalChatServiceError(error: unknown): LocalChatServiceError {
   if (status === 400 && /(?:context|prompt is too long|input length|num_ctx)/iu.test(message)) {
     return new LocalChatServiceError('CONTEXT_LIMIT', userMessages.CONTEXT_LIMIT, 422, message)
   }
-  if (/(?:out of memory|not enough memory|failed to allocate|memory allocation)/iu.test(message)) {
+  if (isOutOfMemoryMessage(message)) {
     return new LocalChatServiceError('MODEL_OUT_OF_MEMORY', userMessages.MODEL_OUT_OF_MEMORY, 503, message)
   }
   if (code === 'ECONNREFUSED' || code === 'ECONNRESET' || code === 'ENOTFOUND' || code === 'EHOSTUNREACH') {

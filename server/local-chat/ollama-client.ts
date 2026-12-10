@@ -1,5 +1,5 @@
 import { LOCAL_CHAT_LIMITS } from './config'
-import { LocalChatServiceError } from './errors'
+import { isOutOfMemoryMessage, LocalChatServiceError } from './errors'
 import type { LocalModel, LocalPromptMessage, OllamaChunk } from '../../shared/local-chat'
 
 interface OllamaModelRow {
@@ -182,7 +182,7 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
     } catch (error) {
       if (signal.aborted || error instanceof LocalChatServiceError && error.code === 'MODEL_NOT_FOUND') throw error
       const detail = error instanceof LocalChatServiceError ? error.detail ?? error.message : error instanceof Error ? error.message : String(error)
-      if (/(?:out of memory|not enough memory|failed to allocate|memory allocation)/iu.test(detail)) {
+      if (isOutOfMemoryMessage(detail)) {
         throw new LocalChatServiceError('MODEL_OUT_OF_MEMORY', 'Ollama could not allocate enough memory to load the model.', 503, detail)
       }
       if (error instanceof LocalChatServiceError && error.code === 'REQUEST_TIMEOUT') throw error
@@ -226,7 +226,7 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
       const detail = await readError(response)
       if (response.status === 404) throw new LocalChatServiceError('MODEL_NOT_FOUND', 'The requested model is not installed.', 404, detail)
       if (/context|prompt is too long|num_ctx/iu.test(detail)) throw new LocalChatServiceError('CONTEXT_LIMIT', 'The prompt exceeded the model context window.', 422, detail)
-      if (/(?:out of memory|not enough memory|failed to allocate|memory allocation)/iu.test(detail)) {
+      if (isOutOfMemoryMessage(detail)) {
         throw new LocalChatServiceError('MODEL_OUT_OF_MEMORY', 'Ollama could not allocate enough memory.', 503, detail)
       }
       throw new LocalChatServiceError('GENERATION_FAILED', 'Ollama rejected the generation request.', response.status >= 500 ? 502 : 422, detail)
@@ -251,7 +251,7 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
       const item = raw as OllamaStreamRow
       if (typeof item.error === 'string') {
         const detail = item.error
-        if (/(?:out of memory|not enough memory|failed to allocate|memory allocation)/iu.test(detail)) {
+        if (isOutOfMemoryMessage(detail)) {
           throw new LocalChatServiceError('MODEL_OUT_OF_MEMORY', 'Ollama ran out of memory during generation.', 503, detail)
         }
         if (/context|prompt is too long|num_ctx/iu.test(detail)) throw new LocalChatServiceError('CONTEXT_LIMIT', 'The prompt exceeded the model context window.', 422, detail)
