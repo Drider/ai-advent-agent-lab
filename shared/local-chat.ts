@@ -67,6 +67,7 @@ export interface LocalRequest {
   status: LocalRequestStatus
   error: LocalChatError | null
   limitReached: boolean
+  promptTokens: number | null
   startedAt: string
   finishedAt: string | null
 }
@@ -97,7 +98,7 @@ export interface LocalPromptMessage {
 export type OllamaChunk =
   | { type: 'delta'; text: string }
   | { type: 'activity' }
-  | { type: 'done'; limitReached: boolean }
+  | { type: 'done'; limitReached: boolean; promptTokens: number | null }
 
 export type LocalChatUIDataTypes = {
   'local-status': { requestId: string; phase: LocalPhase }

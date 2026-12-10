@@ -34,12 +34,7 @@ function buildPrompt(repository: LocalChatRepository, input: LocalChatSendReques
   history.push({ role: 'user', content: input.message.text })
 
   const prompt: LocalPromptMessage[] = [{ role: 'system', content: SYSTEM_PROMPT }, ...history]
-  const promptBytes = prompt.reduce((sum, item) => sum + Buffer.byteLength(item.content, 'utf8') + 32, 0)
   const { contextTokens, maxOutputTokens, thinkEnabled } = detail.session
-  const inputBudget = contextTokens - maxOutputTokens
-  if (promptBytes > inputBudget) {
-    throw new LocalChatServiceError('CONTEXT_LIMIT', 'The prompt exceeds the configured context window.', 422)
-  }
   return { messages: prompt, contextTokens, maxOutputTokens, thinkEnabled }
 }
 
@@ -64,6 +59,7 @@ export function createLocalChatStream(input: {
       let terminalStatus: 'completed' | 'stopped' | 'failed' = 'failed'
       let serviceError: LocalChatServiceError | null = null
       let limitReached = false
+      let promptTokens: number | null = null
       let lastSaveAt = Date.now()
       let timeoutError: LocalChatServiceError | null = null
       let totalTimer: ReturnType<typeof setTimeout> | undefined
@@ -143,6 +139,7 @@ export function createLocalChatStream(input: {
           if (chunk.type === 'done') {
             sawDone = true
             limitReached = chunk.limitReached
+            promptTokens = chunk.promptTokens
             break
           }
         }
@@ -165,6 +162,7 @@ export function createLocalChatStream(input: {
             status: terminalStatus,
             ...(serviceError ? { error: localChatError(serviceError.code) } : {}),
             ...(limitReached ? { limitReached: true } : {}),
+            promptTokens,
           })
         } catch (error) {
           terminalStatus = 'failed'

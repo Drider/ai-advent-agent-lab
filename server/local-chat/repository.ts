@@ -30,6 +30,7 @@ interface RequestRow {
   status: LocalRequestStatus
   error_json: string | null
   limit_reached: number
+  prompt_tokens: number | null
   started_at: string
   finished_at: string | null
 }
@@ -76,6 +77,7 @@ function requestFromRow(row: RequestRow): LocalRequest {
     status: row.status,
     error: row.error_json ? JSON.parse(row.error_json) as LocalChatError : null,
     limitReached: row.limit_reached === 1,
+    promptTokens: row.prompt_tokens,
     startedAt: row.started_at,
     finishedAt: row.finished_at,
   }
@@ -133,7 +135,14 @@ export interface LocalChatRepository {
   getRequest(sessionId: string, requestId: string): LocalRequest | null
   beginRequest(input: LocalChatSendRequest): { request: LocalRequest; assistantMessageId: string }
   savePartial(requestId: string, text: string): boolean
-  finishRequest(input: { requestId: string; text: string; status: Exclude<LocalRequestStatus, 'running'>; error?: LocalChatError; limitReached?: boolean }): LocalRequest
+  finishRequest(input: {
+    requestId: string
+    text: string
+    status: Exclude<LocalRequestStatus, 'running'>
+    error?: LocalChatError
+    limitReached?: boolean
+    promptTokens?: number | null
+  }): LocalRequest
   recoverRunningRequests(): number
   hasSession(id: string): boolean
 }
@@ -258,7 +267,14 @@ export function createLocalChatRepository(db: Database.Database): LocalChatRepos
     })
   }
 
-  function finishRequest(input: { requestId: string; text: string; status: Exclude<LocalRequestStatus, 'running'>; error?: LocalChatError; limitReached?: boolean }): LocalRequest {
+  function finishRequest(input: {
+    requestId: string
+    text: string
+    status: Exclude<LocalRequestStatus, 'running'>
+    error?: LocalChatError
+    limitReached?: boolean
+    promptTokens?: number | null
+  }): LocalRequest {
     const now = new Date().toISOString()
     return runTransaction(() => {
       const request = getRequestRow.get(input.requestId) as RequestRow | undefined
@@ -268,9 +284,9 @@ export function createLocalChatRepository(db: Database.Database): LocalChatRepos
       const messageStatus: LocalMessage['status'] = input.status === 'completed'
         ? 'complete'
         : input.text.length > 0 ? 'partial' : 'interrupted'
-      db.prepare(`UPDATE local_requests SET status = ?, error_json = ?, limit_reached = ?, finished_at = ?
+      db.prepare(`UPDATE local_requests SET status = ?, error_json = ?, limit_reached = ?, prompt_tokens = ?, finished_at = ?
         WHERE id = ? AND status = 'running'`)
-        .run(input.status, input.error ? JSON.stringify(input.error) : null, input.limitReached ? 1 : 0, now, input.requestId)
+        .run(input.status, input.error ? JSON.stringify(input.error) : null, input.limitReached ? 1 : 0, input.promptTokens ?? null, now, input.requestId)
       db.prepare(`UPDATE local_messages SET text = ?, status = ?, error_json = ?, limit_reached = ?, updated_at = ?
         WHERE request_id = ? AND role = 'assistant'`)
         .run(input.text, messageStatus, input.error ? JSON.stringify(input.error) : null, input.limitReached ? 1 : 0, now, input.requestId)

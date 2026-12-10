@@ -145,6 +145,10 @@ const settingsAreDirty = computed(() => parsedContextTokens.value !== props.sess
   || parsedMaxOutputTokens.value !== props.session.session.maxOutputTokens
   || thinkEnabledDraft.value !== props.session.session.thinkEnabled)
 const settingsSummary = computed(() => `Контекст: ${new Intl.NumberFormat('ru-RU').format(props.session.session.contextTokens)} токенов · Ответ: до ${new Intl.NumberFormat('ru-RU').format(props.session.session.maxOutputTokens)} токенов · Размышления: ${props.session.session.thinkEnabled ? 'вкл.' : 'выкл.'}`)
+const lastPromptTokensLabel = computed(() => {
+  const promptTokens = props.session.lastRequest?.promptTokens
+  return typeof promptTokens === 'number' ? new Intl.NumberFormat('ru-RU').format(promptTokens) : null
+})
 const phaseLabel = computed(() => {
   if (isCancelling.value || phase.value === 'stopping') return 'Останавливаю генерацию…'
   if (phase.value === 'checking') return 'Проверяю модель…'
@@ -360,6 +364,9 @@ defineExpose({ cancelRequest })
         </div>
       </div>
     </details>
+    <p v-if="lastPromptTokensLabel !== null" class="local-workspace__context-usage" role="status">
+      В последнем запросе использовано {{ lastPromptTokensLabel }} токенов контекста (по данным Ollama).
+    </p>
 
     <p v-if="props.modelError" class="local-workspace__notice" role="alert">{{ props.modelError }}</p>
     <p v-else-if="props.models.length && !props.models.some(model => model.id === props.modelId)" class="local-workspace__notice" role="status">
@@ -412,6 +419,7 @@ defineExpose({ cancelRequest })
 .local-workspace__model select, .local-workspace__composer textarea { border: 1px solid #cbd5e1; border-radius: 0.5rem; background: white; color: #172033; font: inherit; }
 .local-workspace__model select { min-width: 0; padding: 0.55rem 0.65rem; }
 .local-workspace__settings-summary { color: #64748b; font-size: 0.7rem; line-height: 1.4; }
+.local-workspace__context-usage { margin: 0; border-bottom: 1px solid #e2e8f0; padding: 0.55rem 1.5rem; color: #64748b; font-size: 0.75rem; }
 .local-workspace__settings { border-bottom: 1px solid #e2e8f0; padding: 0.65rem 1.5rem; color: #334155; }
 .local-workspace__settings summary { width: fit-content; color: #334155; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 .local-workspace__settings-fields { display: grid; max-width: 58rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 1rem 0 0.35rem; }
@@ -449,6 +457,7 @@ defineExpose({ cancelRequest })
   .local-workspace__header { align-items: flex-start; flex-direction: column; padding: 0.9rem 1rem; }
   .local-workspace__model { width: 100%; }
   .local-workspace__settings { padding-right: 1rem; padding-left: 1rem; }
+  .local-workspace__context-usage { padding-right: 1rem; padding-left: 1rem; }
   .local-workspace__settings-fields { grid-template-columns: minmax(0, 1fr); }
   .local-workspace__thinking-setting, .local-workspace__settings-footer { grid-column: auto; }
   .local-workspace__settings-footer { align-items: flex-start; flex-direction: column; }

@@ -23,6 +23,7 @@ interface OllamaStreamRow {
   error?: unknown
   done?: unknown
   done_reason?: unknown
+  prompt_eval_count?: unknown
   message?: { content?: unknown; thinking?: unknown } | null
 }
 
@@ -237,9 +238,9 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
     let buffered = ''
     let sawDone = false
 
-    const parseLine = (line: string): OllamaChunk | undefined => {
+    const parseLine = (line: string): OllamaChunk[] => {
       const trimmed = line.trim()
-      if (!trimmed) return undefined
+      if (!trimmed) return []
       let raw: unknown
       try {
         raw = JSON.parse(trimmed)
@@ -256,17 +257,26 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
         if (/context|prompt is too long|num_ctx/iu.test(detail)) throw new LocalChatServiceError('CONTEXT_LIMIT', 'The prompt exceeded the model context window.', 422, detail)
         throw new LocalChatServiceError('GENERATION_FAILED', 'Ollama failed during generation.', 502, detail)
       }
+      const chunks: OllamaChunk[] = []
       if (item.message && typeof item.message.content === 'string' && item.message.content.length > 0) {
-        return { type: 'delta', text: item.message.content }
+        chunks.push({ type: 'delta', text: item.message.content })
       }
       if (item.message && typeof item.message.thinking === 'string' && item.message.thinking.length > 0) {
-        return { type: 'activity' }
+        chunks.push({ type: 'activity' })
       }
       if (item.done === true) {
         sawDone = true
-        return { type: 'done', limitReached: item.done_reason === 'length' }
+        chunks.push({
+          type: 'done',
+          limitReached: item.done_reason === 'length',
+          promptTokens: typeof item.prompt_eval_count === 'number'
+            && Number.isSafeInteger(item.prompt_eval_count)
+            && item.prompt_eval_count >= 0
+            ? item.prompt_eval_count
+            : null,
+        })
       }
-      return undefined
+      return chunks
     }
 
     try {
@@ -279,15 +289,13 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
         while (newline !== -1) {
           const line = buffered.slice(0, newline)
           buffered = buffered.slice(newline + 1)
-          const chunk = parseLine(line)
-          if (chunk) yield chunk
+          for (const chunk of parseLine(line)) yield chunk
           newline = buffered.indexOf('\n')
         }
       }
       buffered += decoder.decode()
       if (buffered.trim()) {
-        const chunk = parseLine(buffered)
-        if (chunk) yield chunk
+        for (const chunk of parseLine(buffered)) yield chunk
       }
       if (!sawDone) throw new LocalChatServiceError('STREAM_INTERRUPTED', 'Ollama closed the stream before completion.', 502)
     } catch (error) {
