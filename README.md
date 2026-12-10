@@ -29,6 +29,20 @@ MCP_SERVERS_JSON=[]
 npm run dev
 ```
 
+## Локальный чат с Ollama
+
+Отдельная страница [`/local`](docs/local-chat.md) работает с установленными локальными текстовыми моделями Ollama. Для неё не нужны `LLM_API_KEY` или облачный провайдер; обычный чат остаётся доступен отдельно. Диалоги локального чата хранятся в `data/local-chat.sqlite`.
+
+Установите и запустите Ollama, скачайте модель, затем откройте `/local`:
+
+```bash
+ollama pull qwen3.5:4b
+```
+
+Приложение получает список моделей через Ollama API и проверяет выбранную модель перед генерацией. Загрузка весов начинается при отправке запроса; интерфейс показывает загрузку, затем выводит ответ частями. Пока модель занята, новая отправка получает понятный отказ, а кнопка отправки превращается в отмену.
+
+Параметры `LOCAL_LLM_BASE_URL`, `LOCAL_LLM_DEFAULT_MODEL` и `LOCAL_CHAT_DATABASE_PATH` описаны в `.env.example`. Политика отмены, ошибок, SQLite и ограничения первой версии — в [руководстве по локальному чату](docs/local-chat.md). RAG в локальный чат не подключён.
+
 ## Учебный индекс RAG
 
 В чате можно включить режим «С RAG»: агент ищет подходящие фрагменты готового учебного индекса и отвечает с источниками. Индекс создаётся отдельно: `analyze` сравнивает разбиение без API, `index` сохраняет две стратегии и эмбеддинги, `inspect` показывает один чанк. Начните с [руководства по индексации](docs/rag-indexing/rag-indexing.md) и [использованию RAG в чате](docs/rag-chat.md).
@@ -325,6 +339,7 @@ cp /путь/к/report.pdf data/documents/report.pdf
 | Функциональность | Основные файлы и каталоги |
 | --- | --- |
 | Интерфейс чата и потоковый ответ | [`pages/chat/[id].vue`](pages/chat/%5Bid%5D.vue), [`components/ChatWorkspace.vue`](components/ChatWorkspace.vue), [`server/api/chat.post.ts`](server/api/chat.post.ts), [`server/agent/chat-agent.ts`](server/agent/chat-agent.ts) |
+| Локальный чат Ollama | [`pages/local.vue`](pages/local.vue), [`components/local/`](components/local/), [`server/local-chat/`](server/local-chat/), [`server/api/local/`](server/api/local/) |
 | Сессии, проекты, ветки и SQLite | [`server/persistence/`](server/persistence/), [`server/api/sessions/`](server/api/sessions/), [`server/api/projects/`](server/api/projects/) |
 | Стратегии контекста и сжатие истории | [`server/context-compaction/`](server/context-compaction/), [`server/api/chat.post.ts`](server/api/chat.post.ts) |
 | Рабочая и долговременная память | [`pages/memory.vue`](pages/memory.vue), [`composables/useMemory.ts`](composables/useMemory.ts), [`server/memory/`](server/memory/), [`server/tools/memory/`](server/tools/memory/) |

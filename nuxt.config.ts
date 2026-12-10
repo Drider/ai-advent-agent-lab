@@ -18,6 +18,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     llmApiKey: process.env.LLM_API_KEY ?? '',
     llmBaseUrl: process.env.LLM_BASE_URL ?? '',
+    localLlmBaseUrl: process.env.LOCAL_LLM_BASE_URL ?? 'http://127.0.0.1:11434',
+    localLlmDefaultModel: process.env.LOCAL_LLM_DEFAULT_MODEL ?? 'qwen3.5:4b',
+    localChatDatabasePath: process.env.LOCAL_CHAT_DATABASE_PATH ?? 'data/local-chat.sqlite',
     llmLogLevel: process.env.LLM_LOG_LEVEL ?? 'basic',
     llmJudgeModel: process.env.LLM_JUDGE_MODEL ?? '',
     mcpServers: process.env.MCP_SERVERS_JSON ?? '[]',

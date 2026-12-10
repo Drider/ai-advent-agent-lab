@@ -1,0 +1,332 @@
+<script setup lang="ts">
+import { DefaultChatTransport } from 'ai'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { useChat } from '@ai-sdk/vue'
+import type { LocalChatError, LocalChatUIMessage, LocalModel, LocalSessionDetail } from '~/shared/local-chat'
+import LocalChatMessage from '~/components/local/LocalChatMessage.vue'
+
+const props = defineProps<{
+  session: LocalSessionDetail
+  models: LocalModel[]
+  modelId: string
+  modelError?: string | null
+  modelLoading?: boolean
+}>()
+
+const emit = defineEmits<{
+  'update:modelId': [value: string]
+  updated: []
+  busyChange: [busy: boolean]
+}>()
+
+const draft = shallowRef('')
+const phase = shallowRef<'checking' | 'loading' | 'generating' | 'stopping' | null>(null)
+const localError = shallowRef<LocalChatError | null>(null)
+const cancelError = shallowRef<string | null>(null)
+const isCancelling = shallowRef(false)
+const activeRequestId = shallowRef<string | null>(null)
+const messagesElement = ref<HTMLElement | null>(null)
+const followLatestMessage = shallowRef(true)
+let localErrorIsPersisted = false
+let pendingSend: { text: string; baselineIds: Set<string> } | null = null
+
+function toUIMessage(message: LocalSessionDetail['messages'][number]): LocalChatUIMessage {
+  const parts: LocalChatUIMessage['parts'] = []
+  if (message.text) parts.push({ type: 'text', text: message.text })
+  if (message.error) parts.push({ type: 'data-local-error', data: message.error })
+  if (message.limitReached) parts.push({ type: 'data-local-limit', data: { reached: true } })
+  return { id: message.id, role: message.role, parts }
+}
+
+const transport = new DefaultChatTransport<LocalChatUIMessage>({
+  api: '/api/local/chat',
+  prepareSendMessagesRequest: ({ messages }) => {
+    const message = messages.at(-1)
+    if (!message || message.role !== 'user') throw new Error('В сообщении нет пользовательского текста.')
+    const text = message.parts
+      .filter((part): part is Extract<LocalChatUIMessage['parts'][number], { type: 'text' }> => part.type === 'text')
+      .map(part => part.text)
+      .join('')
+    if (!activeRequestId.value) throw new Error('Не удалось создать ID локального запроса.')
+    return {
+      body: {
+        sessionId: props.session.session.id,
+        requestId: activeRequestId.value,
+        modelId: props.modelId,
+        message: { id: message.id, text },
+      },
+    }
+  },
+})
+
+const { messages, status, error, sendMessage, stop, clearError } = useChat<LocalChatUIMessage>({
+  id: props.session.session.id,
+  messages: props.session.messages.map(toUIMessage),
+  transport,
+  onData: (part) => {
+    if (part.type === 'data-local-status') phase.value = part.data.phase
+    if (part.type === 'data-local-error') {
+      localError.value = part.data
+      localErrorIsPersisted = true
+    }
+  },
+  onError: (caughtError) => {
+    if (!localError.value) localError.value = { code: 'GENERATION_FAILED', message: getErrorMessage(caughtError) }
+    const body = typeof caughtError === 'object' && caughtError !== null && 'responseBody' in caughtError
+      ? (caughtError as { responseBody?: unknown }).responseBody
+      : undefined
+    if (typeof body === 'string' && pendingSend) {
+      try {
+        const code = (JSON.parse(body) as { error?: { code?: unknown } }).error?.code
+        if (['LOCAL_MODEL_BUSY', 'INVALID_REQUEST', 'SESSION_NOT_FOUND', 'REQUEST_CONFLICT'].includes(String(code))) {
+          messages.value = messages.value.filter(message => pendingSend!.baselineIds.has(message.id))
+          draft.value = pendingSend.text
+        }
+        activeRequestId.value = null
+        phase.value = null
+        pendingSend = null
+        emit('updated')
+      } catch { /* the response may contain a plain-text transport error */ }
+    }
+  },
+  onFinish: () => {
+    phase.value = null
+    activeRequestId.value = null
+    pendingSend = null
+    emit('busyChange', false)
+    emit('updated')
+  },
+})
+
+let remoteRefreshTimer: ReturnType<typeof setInterval> | undefined
+watch(() => props.session.lastRequest?.status === 'running' && status.value !== 'submitted' && status.value !== 'streaming', shouldRefresh => {
+  if (remoteRefreshTimer) clearInterval(remoteRefreshTimer)
+  remoteRefreshTimer = undefined
+  if (shouldRefresh) remoteRefreshTimer = setInterval(() => emit('updated'), 1_500)
+}, { immediate: true })
+
+const latestText = computed(() => messages.value.at(-1)?.parts
+  .filter((part): part is Extract<LocalChatUIMessage['parts'][number], { type: 'text' }> => part.type === 'text')
+  .map(part => part.text)
+  .join('') ?? '')
+watch([() => messages.value.length, latestText], async () => {
+  if (!followLatestMessage.value) return
+  await nextTick()
+  const element = messagesElement.value
+  if (element) element.scrollTop = element.scrollHeight
+}, { flush: 'post' })
+
+const isBusy = computed(() => isCancelling.value
+  || status.value === 'submitted'
+  || status.value === 'streaming'
+  || props.session.lastRequest?.status === 'running')
+const phaseLabel = computed(() => {
+  if (isCancelling.value || phase.value === 'stopping') return 'Останавливаю генерацию…'
+  if (phase.value === 'checking') return 'Проверяю модель…'
+  if (phase.value === 'loading') return 'Загружаю модель в память…'
+  if (phase.value === 'generating') return 'Генерирую ответ…'
+  if (props.session.lastRequest?.status === 'running') return 'Запрос выполняется; его можно остановить.'
+  if (status.value === 'submitted') return 'Подключаюсь к локальной модели…'
+  return ''
+})
+
+watch(isBusy, busy => emit('busyChange', busy), { immediate: true })
+watch(() => props.session, (session) => {
+  if (!isBusy.value) {
+    messages.value = session.messages.map(toUIMessage)
+    if (localErrorIsPersisted && session.lastRequest?.error) localError.value = null
+    localErrorIsPersisted = false
+  }
+}, { deep: false })
+
+function getErrorMessage(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'data' in error) {
+    const data = (error as { data?: { error?: { message?: unknown } } }).data
+    if (typeof data?.error?.message === 'string') return data.error.message
+  }
+  if (typeof error === 'object' && error !== null && 'responseBody' in error) {
+    const body = (error as { responseBody?: unknown }).responseBody
+    if (typeof body === 'string') {
+      try {
+        const parsed = JSON.parse(body) as { error?: { message?: unknown } }
+        if (typeof parsed.error?.message === 'string') return parsed.error.message
+      } catch { /* use the generic error message below */ }
+    }
+  }
+  return error instanceof Error ? error.message : 'Не удалось остановить запрос.'
+}
+
+async function cancelRequest(): Promise<void> {
+  const requestId = activeRequestId.value
+    ?? (props.session.lastRequest?.status === 'running' ? props.session.lastRequest.id : null)
+  if (!requestId || isCancelling.value) return
+
+  isCancelling.value = true
+  cancelError.value = null
+  try {
+    await $fetch(`/api/local/sessions/${props.session.session.id}/stop`, {
+      method: 'POST',
+      body: { requestId },
+    })
+  } catch (caughtError) {
+    cancelError.value = getErrorMessage(caughtError)
+  } finally {
+    if (status.value === 'submitted' || status.value === 'streaming') await stop()
+    isCancelling.value = false
+    emit('updated')
+  }
+}
+
+async function submit(): Promise<void> {
+  const text = draft.value
+  if (!text.trim() || isBusy.value || !props.modelId) return
+  activeRequestId.value = crypto.randomUUID()
+  const messageId = crypto.randomUUID()
+  pendingSend = { text, baselineIds: new Set(messages.value.map(message => message.id)) }
+  localError.value = null
+  localErrorIsPersisted = false
+  cancelError.value = null
+  clearError()
+  draft.value = ''
+  try {
+    await sendMessage({ id: messageId, role: 'user', parts: [{ type: 'text', text }] })
+  } catch (caughtError) {
+    localError.value = { code: 'GENERATION_FAILED', message: getErrorMessage(caughtError) }
+    if (pendingSend) draft.value = pendingSend.text
+    pendingSend = null
+    emit('updated')
+  } finally {
+    activeRequestId.value = null
+  }
+}
+
+function handleKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'Enter' || event.shiftKey) return
+  event.preventDefault()
+  if (!isBusy.value) void submit()
+}
+
+function trackMessageScroll(): void {
+  const element = messagesElement.value
+  if (element) followLatestMessage.value = element.scrollHeight - element.scrollTop - element.clientHeight < 100
+}
+
+function notifyDisconnect(): void {
+  const requestId = activeRequestId.value
+    ?? (props.session.lastRequest?.status === 'running' ? props.session.lastRequest.id : null)
+  if (!requestId || typeof navigator === 'undefined' || !navigator.sendBeacon) return
+  const body = new Blob([JSON.stringify({ requestId })], { type: 'application/json' })
+  navigator.sendBeacon(`/api/local/sessions/${props.session.session.id}/stop`, body)
+}
+
+onBeforeUnmount(() => {
+  if (remoteRefreshTimer) clearInterval(remoteRefreshTimer)
+  notifyDisconnect()
+  if (status.value === 'submitted' || status.value === 'streaming') void stop()
+})
+
+onMounted(async () => {
+  await nextTick()
+  if (messagesElement.value) messagesElement.value.scrollTop = messagesElement.value.scrollHeight
+})
+
+defineExpose({ cancelRequest })
+</script>
+
+<template>
+  <main class="local-workspace">
+    <header class="local-workspace__header">
+      <div class="local-workspace__title">
+        <p>Локальный чат</p>
+        <h1>{{ props.session.session.title }}</h1>
+      </div>
+      <label class="local-workspace__model">
+        <span>Модель Ollama</span>
+        <select
+          :value="props.modelId"
+          :disabled="isBusy || props.modelLoading || props.models.length === 0"
+          aria-label="Выбрать установленную локальную модель"
+          @change="emit('update:modelId', ($event.target as HTMLSelectElement).value)"
+        >
+          <option value="" disabled>Выберите модель</option>
+          <option v-for="model in props.models" :key="model.id" :value="model.id">
+            {{ model.id }}
+          </option>
+        </select>
+      </label>
+    </header>
+
+    <p v-if="props.modelError" class="local-workspace__notice" role="alert">{{ props.modelError }}</p>
+    <p v-else-if="props.models.length && !props.models.some(model => model.id === props.modelId)" class="local-workspace__notice" role="status">
+      Модель этого диалога сейчас не установлена. Выберите другую, чтобы продолжить.
+    </p>
+    <p v-if="phaseLabel" class="local-workspace__phase" role="status" aria-live="polite">{{ phaseLabel }}</p>
+    <p v-if="localError" class="local-workspace__error" role="alert">{{ localError.message }}</p>
+    <p v-if="cancelError" class="local-workspace__error" role="alert">{{ cancelError }}</p>
+    <p v-if="error && !localError" class="local-workspace__error" role="alert">{{ error.message }}</p>
+
+    <section ref="messagesElement" class="local-workspace__messages" aria-label="Сообщения локального диалога" @scroll="trackMessageScroll">
+      <div v-if="messages.length === 0" class="local-workspace__empty">
+        <h2>Начните локальный диалог</h2>
+        <p>Запрос останется на этом компьютере и будет обработан выбранной моделью Ollama.</p>
+      </div>
+      <LocalChatMessage v-for="message in messages" :key="message.id" :message="message" />
+    </section>
+
+    <form class="local-workspace__composer" @submit.prevent="isBusy ? cancelRequest() : submit()">
+      <label class="local-workspace__input-label" for="local-chat-message">Сообщение</label>
+      <textarea
+        id="local-chat-message"
+        v-model="draft"
+        rows="3"
+        maxlength="16384"
+        :disabled="isBusy || !props.modelId || props.models.length === 0"
+        placeholder="Напишите сообщение…"
+        @keydown="handleKeydown"
+      />
+      <div class="local-workspace__composer-footer">
+        <span>Enter — отправить, Shift+Enter — новая строка</span>
+        <button v-if="isBusy" type="button" class="local-workspace__cancel" :disabled="isCancelling" @click="cancelRequest">
+          {{ isCancelling ? 'Отмена…' : 'Отменить' }}
+        </button>
+        <button v-else type="submit" class="local-workspace__send" :disabled="!draft.trim() || !props.modelId || props.models.length === 0">
+          Отправить
+        </button>
+      </div>
+    </form>
+  </main>
+</template>
+
+<style scoped>
+.local-workspace { display: flex; min-width: 0; min-height: 100dvh; flex: 1; flex-direction: column; background: #fff; }
+.local-workspace__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #e2e8f0; padding: 1rem 1.5rem; }
+.local-workspace__title p, .local-workspace__title h1 { margin: 0; }
+.local-workspace__title p { color: #64748b; font-size: 0.8rem; }
+.local-workspace__title h1 { color: #172033; font-size: 1.05rem; font-weight: 650; }
+.local-workspace__model { display: grid; min-width: min(17rem, 50%); gap: 0.3rem; color: #475569; font-size: 0.75rem; }
+.local-workspace__model select, .local-workspace__composer textarea { border: 1px solid #cbd5e1; border-radius: 0.5rem; background: white; color: #172033; font: inherit; }
+.local-workspace__model select { min-width: 0; padding: 0.55rem 0.65rem; }
+.local-workspace__notice, .local-workspace__phase, .local-workspace__error { margin: 0; border-bottom: 1px solid #e2e8f0; padding: 0.65rem 1.5rem; font-size: 0.875rem; line-height: 1.45; }
+.local-workspace__notice { color: #9a3412; background: #fff7ed; }
+.local-workspace__phase { color: #334155; background: #f8fafc; }
+.local-workspace__error { color: #991b1b; background: #fef2f2; }
+.local-workspace__messages { display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 0.85rem; overflow-y: auto; padding: 1.5rem max(1.25rem, calc((100% - 58rem) / 2)); }
+.local-workspace__empty { width: 100%; margin: auto; color: #64748b; text-align: center; }
+.local-workspace__empty h2 { margin: 0 0 0.5rem; color: #334155; font-size: 1rem; }
+.local-workspace__empty p { margin: 0; line-height: 1.5; }
+.local-workspace__composer { display: grid; gap: 0.5rem; border-top: 1px solid #e2e8f0; padding: 1rem max(1.25rem, calc((100% - 58rem) / 2)); }
+.local-workspace__input-label { position: absolute; width: 1px; height: 1px; clip: rect(0, 0, 0, 0); overflow: hidden; }
+.local-workspace__composer textarea { width: 100%; min-height: 4.5rem; max-height: 14rem; resize: vertical; padding: 0.75rem; line-height: 1.5; }
+.local-workspace__composer-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; color: #64748b; font-size: 0.75rem; }
+.local-workspace__send, .local-workspace__cancel { min-height: 2.4rem; border: 0; border-radius: 0.45rem; padding: 0.5rem 0.9rem; color: white; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.local-workspace__send { background: #1e293b; }
+.local-workspace__cancel { background: #9f1239; }
+.local-workspace__send:disabled, .local-workspace__cancel:disabled { cursor: not-allowed; opacity: 0.55; }
+@media (max-width: 600px) {
+  .local-workspace__header { align-items: flex-start; flex-direction: column; padding: 0.9rem 1rem; }
+  .local-workspace__model { width: 100%; }
+  .local-workspace__messages, .local-workspace__composer { padding-right: 1rem; padding-left: 1rem; }
+  .local-workspace__composer-footer { align-items: flex-end; }
+  .local-workspace__composer-footer span { max-width: 11rem; }
+}
+</style>
