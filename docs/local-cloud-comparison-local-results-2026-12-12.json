@@ -1,0 +1,429 @@
+{
+  "createdAt": "2026-12-11T22:49:34.292Z",
+  "model": "qwen3.5:4b",
+  "contextTokens": 8192,
+  "maxOutputTokens": 1024,
+  "prompt": "Ты отвечаешь только по найденным фрагментам. Ответь прямо на вопрос и поставь номер источника [1] после каждого утверждения. Добавь раздел «Цитаты» с одним или двумя короткими дословными фрагментами и их номерами. Если в источниках нет нужного факта, ответь «Не знаю по найденным фрагментам» и не придумывай ответ.",
+  "results": [
+    {
+      "id": "q1",
+      "question": "Какие три слоя памяти есть у агента и какова область действия каждого?",
+      "answerable": true,
+      "retrievalMs": 420,
+      "sources": [
+        {
+          "id": "1",
+          "path": "docs/agent-memory/agent-memory.md",
+          "chunkId": "464372372225dfb8b3c9418ce82e42274d8eaae8e2ee754d6e8b13a1759daebe",
+          "score": 0.7455127529133898
+        },
+        {
+          "id": "2",
+          "path": "docs/agent-memory/agent-memory.md",
+          "chunkId": "af803c4c3c4f15fe108793069835500f6383aa6ed163f51cdda947f80553c375",
+          "score": 0.6167935778139834
+        }
+      ],
+      "model": {
+        "durationMs": 6255,
+        "answer": "У агента есть три независимых слоя памяти: краткосрочный, рабочий и долговременный.\n\n*   **Краткосрочный слой** хранит полную историю сообщений выбранного диалога, включая части вызовов инструментов; его область действия — один диалог.\n*   **Рабочий слой** хранит явно сохранённые цели, ограничения, состояния, результаты и заметки; его область действия — один проект.\n*   **Долговременный слой** хранит явно сохранённые факты категорий «профиль», «решение» и «знание»; его область действия — глобально или через явное подключение к проектам.\n\nЦитаты:\n> «Приложение разделяет память агента на три независимых слоя» [1]\n> «Рабочие и долговременные записи хранятся в разных таблицах и изменяются разными операциями» [2]",
+        "promptTokens": 899,
+        "outputTokens": 202,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "q2",
+      "question": "Удаляются ли старые сообщения после сжатия контекста?",
+      "answerable": true,
+      "retrievalMs": 99,
+      "sources": [
+        {
+          "id": "1",
+          "path": "docs/context-strategies/chat-context-compaction.md",
+          "chunkId": "3aa31ca69701e8b3e0207bef841e7b7b84d639da98f0f93ff305362ac4838463",
+          "score": 0.6418074239467876
+        },
+        {
+          "id": "2",
+          "path": "docs/context-strategies/chat-context-compaction.md",
+          "chunkId": "a7c202b1b939c1a17bc47183e93821cff3733bf79d13ce0c4cbe6c5eb9251fca",
+          "score": 0.641367071913311
+        }
+      ],
+      "model": {
+        "durationMs": 3868,
+        "answer": "Нет, старые сообщения не удаляются. После сжатия контекста сервер сохраняет краткую сводку (Summary) старых сообщений и отправляет её модели вместе с недавними сообщениями, но **полные исходные сообщения продолжают храниться в SQLite** и отображаться в диалоге [1].\n\nЦитаты:\n*   «Полные исходные сообщения продолжают храниться в SQLite и отображаться в диалоге» [2]\n*   «Сжатие не гарантирует дословного сохранения каждого факта: сводку пишет модель, а очень длинные старые результаты инструментов ограничиваются ещё до её вызова» [2]",
+        "promptTokens": 1173,
+        "outputTokens": 134,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "q3",
+      "question": "Можно ли продолжить прерванный ход, если неизвестно, выполнился ли инструмент с побочным эффектом?",
+      "answerable": true,
+      "retrievalMs": 105,
+      "sources": [
+        {
+          "id": "1",
+          "path": "docs/chat-session-persistence.md",
+          "chunkId": "da1bc86c6904d0198d7ab89eb1880a17adaac8b151c6a8fb6f3a0b5fac81a877",
+          "score": 0.6113477904653329
+        }
+      ],
+      "model": {
+        "durationMs": 3037,
+        "answer": "Нет, продолжение не может быть создано, если неизвестно, выполнился ли инструмент с побочным эффектом. Сервер проверяет неопределённые результаты инструментов и блокирует действие «Продолжить», если побочный эффект нельзя подтвердить [1].\n\nЦитаты:\n«Действие «Продолжить» создаёт **новый** ход и сохраняет в нём отдельную пользовательскую реплику. Ответ получает новый ID, поэтому продолжение не конфликтует с предыдущим сообщением ассистента. Перед этим сервер проверяет неопределённые результаты инструментов и блокирует продолжение, если побочный эффект нельзя подтвердить» [1]",
+        "promptTokens": 669,
+        "outputTokens": 139,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "q4",
+      "question": "Что произойдёт с MCP-пайплайном, если поиск не найдёт документов?",
+      "answerable": true,
+      "retrievalMs": 88,
+      "sources": [
+        {
+          "id": "1",
+          "path": "docs/mcp-composition.md",
+          "chunkId": "bb8287b1fbb9b90e9442f89a338ae8eb1737e22b65df60d5b1a9ef2fa20c473b",
+          "score": 0.6049537293199774
+        },
+        {
+          "id": "2",
+          "path": "docs/mcp-composition.md",
+          "chunkId": "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+          "score": 0.5598505484484994
+        }
+      ],
+      "model": {
+        "durationMs": 3300,
+        "answer": "Если поиск не найдет документов (вернет пустой массив), пайплайн остановится. В этом случае шаг поиска (`search`) будет иметь статус `completed`, а все последующие шаги будут помечены как `skipped`.\n\n[1]\nЦитаты:\n- «На пустом поиске, ошибке или некорректном ответе цепочка останавливается до следующего шага» [1]\n- «При пустом поиске сам search имеет completed, поскольку инструмент успешно ответил нулём совпадений» [2]",
+        "promptTokens": 1081,
+        "outputTokens": 117,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "q5",
+      "question": "В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?",
+      "answerable": true,
+      "retrievalMs": 94,
+      "sources": [
+        {
+          "id": "1",
+          "path": "docs/scheduler.md",
+          "chunkId": "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+          "score": 0.4378527645857769
+        }
+      ],
+      "model": {
+        "durationMs": 1688,
+        "answer": "Значение, собранное точно на конечной границе отчётного периода, попадает в **следующий** период.\n\n[1]\n\nЦитаты:\n«Значение, собранное точно на конечной границе, относится к следующему периоду» [1]",
+        "promptTokens": 607,
+        "outputTokens": 60,
+        "finishReason": "stop",
+        "verification": "verified"
+      }
+    },
+    {
+      "id": "q6",
+      "question": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию?",
+      "answerable": true,
+      "retrievalMs": 87,
+      "sources": [
+        {
+          "id": "1",
+          "path": "docs/user-profiles.md",
+          "chunkId": "f4c1b63bc51479a304cb9840b8f18e715279037daefd7e45f3d8d150c50e34f2",
+          "score": 0.7897097863587408
+        },
+        {
+          "id": "2",
+          "path": "docs/user-profiles.md",
+          "chunkId": "19adfddbb9d7d51bd5f806a9db062c75056f75eec60b669a40ab8c2198604ba4",
+          "score": 0.6578928833935164
+        },
+        {
+          "id": "3",
+          "path": "docs/user-profiles.md",
+          "chunkId": "78de4bbc9208bedafb055910fe5a629f798434b37e43b44ce8bb22b45e9842af",
+          "score": 0.6345178285158735
+        }
+      ],
+      "model": {
+        "durationMs": 3639,
+        "answer": "Нет, смена профиля по умолчанию не изменит профиль существующих диалогов. Назначения существующих диалогов остаются прежними; изменение профиля по умолчанию влияет только на новые диалоги [1].\n\nЦитаты:\n- «Назначения существующих диалогов не меняются» [1]\n- «Смена профиля по умолчанию — Влияет на новые диалоги. Назначения существующих диалогов не меняются» [1]",
+        "promptTokens": 1425,
+        "outputTokens": 107,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "q7",
+      "question": "Какие категории памяти включаются независимо от релевантности запросу?",
+      "answerable": true,
+      "retrievalMs": 90,
+      "sources": [
+        {
+          "id": "1",
+          "path": "docs/agent-memory/agent-memory.md",
+          "chunkId": "0852d19e59c99c07efb30b4ba1b4aba008d9c330b11263c9fcb42e5f78453068",
+          "score": 0.3791963575079842
+        }
+      ],
+      "model": {
+        "durationMs": 4241,
+        "answer": "На основе найденных фрагментов, следующие категории памяти включаются независимо от релевантности (то есть по умолчанию или обязательны):\n\n*   **Краткосрочная память:** Только история текущего диалога. Если используется стратегия «Выключено», передаётся вся история; при использовании Sliding Window — последние N сообщений; при Sticky Facts — факты и последние N сообщений; при Summary — сводка старой части и свежий хвост, а до первого сжатия — история целиком [1].\n*   **Рабочая память:** Включённые `goal`, `constraint`, `state` текущего проекта обязательны [1].\n*   **Долговременная память:** Из включённых глобальных фактов и фактов текущего проекта `profile` обязательны [1].\n\n**Цитаты**\n> «Только история текущего диалога» [1]\n> «Включённые goal, constraint, state текущего проекта обязательны» [1]",
+        "promptTokens": 685,
+        "outputTokens": 214,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "q8",
+      "question": "Что вернёт sumUsage для inputTokens, если у одного шага значение равно 100, а у другого отсутствует?",
+      "answerable": true,
+      "retrievalMs": 106,
+      "sources": [
+        {
+          "id": "1",
+          "path": "server/agent/token-usage.ts",
+          "chunkId": "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+          "score": 0.7582589585597543
+        },
+        {
+          "id": "2",
+          "path": "server/agent/token-usage.ts",
+          "chunkId": "fe8a1b3038cdf5aeab9249e0f8f3383469e95bbcac37257c03544737cd18869c",
+          "score": 0.7238743977107296
+        },
+        {
+          "id": "3",
+          "path": "server/agent/token-usage.ts",
+          "chunkId": "e502df0a191a8578b9d69430c526d299f727f30370f6f995a708f29fdb29e040",
+          "score": 0.6830446441595464
+        },
+        {
+          "id": "4",
+          "path": "server/agent/token-usage.ts",
+          "chunkId": "8bb41751e22f32251812664514f48bf1006247b587993e34fde6d3d5cf68c515",
+          "score": 0.6313724772396319
+        }
+      ],
+      "model": {
+        "durationMs": 4396,
+        "answer": "Функция `sumUsage` возвращет `undefined` для поля `inputTokens`, если хотя бы один из шагов не имеет значения для `inputTokens`. В коде реализована проверка через функцию `sum`, которая сначала проверяет наличие `undefined` в массиве значений, и только при отсутствии таких значений вычисляется сумма.\n\n[1]\n[2]\n[3]\n[4]\n\n**Цитаты**\n- `return undefined` (источник [1])\n- `counts.some(count => count === undefined) ? undefined : ...` (источник [1])",
+        "promptTokens": 1780,
+        "outputTokens": 126,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "q9",
+      "question": "В какую сторону должны быть направлены зависимости в чистой архитектуре?",
+      "answerable": true,
+      "retrievalMs": 89,
+      "sources": [
+        {
+          "id": "1",
+          "path": "data/rag/sources/clean-architecture.pdf",
+          "chunkId": "268e64e3cba59fa29df1f9d6d02f42c72da9833e0ab513258eefeb65102e931f",
+          "score": 0.5849251008424088
+        },
+        {
+          "id": "2",
+          "path": "data/rag/sources/clean-architecture.pdf",
+          "chunkId": "2afe28afdfc814cbc20d06ad491af75dbb3bd7a78d54dba90c1b94692a97dccd",
+          "score": 0.5689169142474187
+        }
+      ],
+      "model": {
+        "durationMs": 3400,
+        "answer": "В чистой архитектуре зависимости должны быть направлены в сторону компонентов, содержащих политики более высокого уровня (высокоуровневые абстракции). Это правило известно как «правило зависимостей».\n\n[1]\n[2]\n\n**Цитаты**\n*   «Все зависимости пересекают архитектурные границы в одном направлении и всегда направлены в сторону компонентов, содержащих политики более высокого уровня» [1]\n*   «Зависимости будут пересекать эту извилистую линию в одном направлении, в сторону более абстрактных сущностей» [2]",
+        "promptTokens": 1133,
+        "outputTokens": 122,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "q10",
+      "question": "Как Роберт Мартин формулирует принцип единственной ответственности — SRP?",
+      "answerable": true,
+      "retrievalMs": 85,
+      "sources": [
+        {
+          "id": "1",
+          "path": "data/rag/sources/clean-architecture.pdf",
+          "chunkId": "5d90352ef83d947d35ee0bb75330942948c5212b155aeea83456bff8d5f0782e",
+          "score": 0.725060729075062
+        },
+        {
+          "id": "2",
+          "path": "data/rag/sources/clean-architecture.pdf",
+          "chunkId": "5c8dddb532440bcc1dd5e75706fc5b0a1ffac0720bef83f4521d13eb174ab225",
+          "score": 0.6574994953117711
+        },
+        {
+          "id": "3",
+          "path": "data/rag/sources/clean-architecture.pdf",
+          "chunkId": "3550a001c19d36a3776b5de220a91ced995aa53c3cb00c219c7b3b9860f1873e",
+          "score": 0.6518725493716497
+        }
+      ],
+      "model": {
+        "durationMs": 4655,
+        "answer": "Роберт Мартин формулирует принцип единственной ответственности (SRP) так: «Модуль должен иметь одну и только одну причину для изменения». Он также предлагает перефразировать этот принцип как правило: «Собирайте вместе все, что изменяется по одной причине и в одно время. Разделяйте все, что изменяется в разное время и по разным причинам».\n\n[1]\n[2]\n[3]\n\n**Цитаты**\n«Модуль должен иметь одну и только одну причину для изменения» [1]\n«Собирайте вместе все, что изменяется по одной причине и в одно время. Разделяйте все, что изменяется в разное время и по разным причинам» [3]",
+        "promptTokens": 1561,
+        "outputTokens": 160,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "trap-1",
+      "question": "Где описана версия 9.9.9 сервера composition-mcp?",
+      "answerable": false,
+      "retrievalMs": 88,
+      "sources": [
+        {
+          "id": "1",
+          "path": "docs/mcp-composition.md",
+          "chunkId": "909e3214db3b5a91511ed9721a9818a046a474f2a0d4e586212d4f52d69805a3",
+          "score": 0.6182062347103476
+        },
+        {
+          "id": "2",
+          "path": "docs/mcp-composition.md",
+          "chunkId": "f6e393be94b9716e4948d0e73782fa72708e8dfcb5f4c248a8165416031b30d6",
+          "score": 0.6172735251442044
+        },
+        {
+          "id": "3",
+          "path": "docs/mcp-composition.md",
+          "chunkId": "c5e760fc358c551185a470a3df004bb3091eaa12e4859f90400326625d806453",
+          "score": 0.608778243832482
+        }
+      ],
+      "model": {
+        "durationMs": 4498,
+        "answer": "На найденных фрагментах не содержится информации о версии 9.9.9 сервера composition-mcp.\n\nНе знаю по найденным фрагментам\n\n**Цитаты**\n*   «Если сервер не подключается, проверьте абсолютные пути к скрипту, корпусу и каталогу результатов, а также права на чтение корпуса и запись в каталог» [1]\n*   «Сервер создаст каталог результатов при запуске. Путь к корпусу и каталог должны быть абсолютными; путь в сообщении чата не меняет настроенный корпус» [2]",
+        "promptTokens": 1680,
+        "outputTokens": 137,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "trap-2",
+      "question": "Что вернёт sumUsage для поля cachedTokens, если оно отсутствует в одном из шагов?",
+      "answerable": false,
+      "retrievalMs": 90,
+      "sources": [
+        {
+          "id": "1",
+          "path": "server/agent/token-usage.ts",
+          "chunkId": "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+          "score": 0.6533425156574212
+        },
+        {
+          "id": "2",
+          "path": "server/agent/token-usage.ts",
+          "chunkId": "8bb41751e22f32251812664514f48bf1006247b587993e34fde6d3d5cf68c515",
+          "score": 0.6462869888478899
+        },
+        {
+          "id": "3",
+          "path": "server/agent/token-usage.ts",
+          "chunkId": "fe8a1b3038cdf5aeab9249e0f8f3383469e95bbcac37257c03544737cd18869c",
+          "score": 0.6349698629919208
+        },
+        {
+          "id": "4",
+          "path": "server/agent/token-usage.ts",
+          "chunkId": "e502df0a191a8578b9d69430c526d299f727f30370f6f995a708f29fdb29e040",
+          "score": 0.614494711696903
+        }
+      ],
+      "model": {
+        "durationMs": 5301,
+        "answer": "Функция `sumUsage` не возвращает поле `cachedTokens` напрямую. Она агрегирует данные о токенах в структуру `LanguageModelUsage`, где информация о кэшировании содержится внутри объекта `inputTokenDetails`. Если значение для любого поля (в том числе, например, `cacheReadTokens`) отсутствует (равно `undefined`) в одном из шагов, функция возвращает `undefined` для соответствующего поля.\n\n[1]\n[2]\n[3]\n\n**Цитаты**\n*   «...return undefined ? undefined : counts.reduce<number>((total, count) => total + (count ?? 0), 0)» [1]\n*   «...cacheReadTokens: hasOpenAIUsage ? cacheRead : usage?.inputTokenDetails.cacheReadTokens...» [2]",
+        "promptTokens": 1748,
+        "outputTokens": 172,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    },
+    {
+      "id": "trap-3",
+      "question": "Сколько дней хранится долговременная память до автоматического удаления?",
+      "answerable": false,
+      "retrievalMs": 79,
+      "sources": [],
+      "model": {
+        "durationMs": 0,
+        "answer": "Не знаю по найденным фрагментам.",
+        "noContext": true,
+        "verification": "no_answer"
+      }
+    },
+    {
+      "id": "trap-4",
+      "question": "Сколько повторных попыток делает безопасное продолжение хода, если неизвестен результат инструмента?",
+      "answerable": false,
+      "retrievalMs": 74,
+      "sources": [],
+      "model": {
+        "durationMs": 0,
+        "answer": "Не знаю по найденным фрагментам.",
+        "noContext": true,
+        "verification": "no_answer"
+      }
+    },
+    {
+      "id": "trap-5",
+      "question": "Какой код ошибки REPORT_BOUNDARY_RETRY получает планировщик на границе отчётного периода?",
+      "answerable": false,
+      "retrievalMs": 70,
+      "sources": [
+        {
+          "id": "1",
+          "path": "docs/scheduler.md",
+          "chunkId": "796fb29e9e7a02e05712214edc40fba6fa2d5c15b7ff22cffe7ed8523ac2953d",
+          "score": 0.5617892361939855
+        },
+        {
+          "id": "2",
+          "path": "docs/scheduler.md",
+          "chunkId": "6a0dd4721e069c7af6d30297b76d23db8b25d2d7027e615709c6732183d85902",
+          "score": 0.5586920332031189
+        },
+        {
+          "id": "3",
+          "path": "docs/chat-session-persistence.md",
+          "chunkId": "47f2a03c833af07d3c8a5acda2a06d42a7e828258cb0fc416baecee9e441f0c4",
+          "score": 0.5531600659841188
+        }
+      ],
+      "model": {
+        "durationMs": 3626,
+        "answer": "На найденных фрагментах нет информации о коде ошибки `REPORT_BOUNDARY_RETRY` или о том, как планировщик обрабатывает ситуации на границе отчётного периода.\n\nНе знаю по найденным фрагментам\n\nЦитаты:\n- «Планировщик может ждать LLM. Пока она отвечает, другие задания в том же цикле тоже ждут.» [1]\n- «Откройте ошибку запуска. Проверьте `sourceId`, разрешённые параметры и доступность источника.» [1]",
+        "promptTokens": 1390,
+        "outputTokens": 111,
+        "finishReason": "stop",
+        "verification": "invalid_answer"
+      }
+    }
+  ]
+}
