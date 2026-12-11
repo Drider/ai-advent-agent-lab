@@ -15,6 +15,7 @@ export class LocalChatServiceError extends Error {
 }
 
 const userMessages: Record<LocalChatErrorCode, string> = {
+  RAG_UNAVAILABLE: 'Не удалось выполнить локальный поиск. Проверьте RAG-индекс и установленную embedding-модель в Ollama.',
   OLLAMA_UNAVAILABLE: 'Ollama сейчас недоступна. Убедитесь, что приложение Ollama запущено, и повторите запрос.',
   MODEL_NOT_FOUND: 'Эта модель не установлена в Ollama. Обновите список моделей или выберите другую.',
   MODEL_NOT_LOCAL: 'В локальном чате можно использовать только модель, установленную на этом компьютере.',

@@ -1,7 +1,8 @@
 import { createUIMessageStreamResponse } from 'ai'
 import { defineEventHandler, sendWebResponse } from 'h3'
 import type { LocalChatSendRequest } from '../../../shared/local-chat'
-import { LOCAL_CHAT_LIMITS, resolveLocalChatConfig, type LocalChatRuntimeConfig } from '../../local-chat/config'
+import { LOCAL_CHAT_LIMITS, resolveLocalChatConfig, resolveLocalRagConfig, type LocalChatRuntimeConfig } from '../../local-chat/config'
+import { prepareLocalRagContext } from '../../local-chat/rag'
 import { bindLocalResponseDisconnect } from '../../local-chat/disconnect'
 import { LocalChatServiceError, localChatError, toLocalChatServiceError } from '../../local-chat/errors'
 import { readLocalRequestBody, writeLocalChatError } from '../../local-chat/http'
@@ -92,6 +93,10 @@ export default defineEventHandler(async (event) => {
       handle,
       repository,
       client: createOllamaClient({ baseURL: config.baseURL }),
+      prepareRag: input => prepareLocalRagContext({
+        ...input,
+        config: resolveLocalRagConfig(useRuntimeConfig(event) as LocalChatRuntimeConfig, config),
+      }),
     })
     const response = createUIMessageStreamResponse({
       stream,

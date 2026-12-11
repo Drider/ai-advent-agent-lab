@@ -1,6 +1,10 @@
+import type { RagMessageMetadata, RagMode } from './rag'
+
 export type LocalRequestStatus = 'running' | 'completed' | 'stopped' | 'failed' | 'interrupted'
 
-export type LocalPhase = 'checking' | 'loading' | 'thinking' | 'generating' | 'stopping'
+export type LocalRagMetadata = Extract<RagMessageMetadata, { mode: 'on' }> & { verifiedText?: string }
+
+export type LocalPhase = 'checking' | 'searching' | 'loading' | 'thinking' | 'generating' | 'stopping'
 
 export type LocalChatErrorCode =
   | 'OLLAMA_UNAVAILABLE'
@@ -22,6 +26,7 @@ export type LocalChatErrorCode =
   | 'PERSISTENCE_FAILED'
   | 'INVALID_REQUEST'
   | 'SESSION_NOT_FOUND'
+  | 'RAG_UNAVAILABLE'
 
 export interface LocalChatError {
   code: LocalChatErrorCode
@@ -42,6 +47,7 @@ export interface LocalSession {
   contextTokens: number
   maxOutputTokens: number
   thinkEnabled: boolean
+  ragMode: RagMode
   createdAt: string
   updatedAt: string
 }
@@ -56,6 +62,7 @@ export interface LocalMessage {
   modelId: string
   error?: LocalChatError
   limitReached?: boolean
+  rag?: LocalRagMetadata
   createdAt: string
   updatedAt: string
 }
@@ -104,6 +111,7 @@ export type LocalChatUIDataTypes = {
   'local-status': { requestId: string; phase: LocalPhase }
   'local-error': LocalChatError
   'local-limit': { reached: true }
+  'local-rag': LocalRagMetadata
 }
 import type { UIMessage } from 'ai'
 

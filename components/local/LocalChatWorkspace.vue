@@ -2,8 +2,10 @@
 import { DefaultChatTransport } from 'ai'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useChat } from '@ai-sdk/vue'
-import type { LocalChatError, LocalChatUIMessage, LocalModel, LocalSessionDetail } from '~/shared/local-chat'
+import type { LocalChatError, LocalChatUIMessage, LocalModel, LocalSessionDetail, LocalPhase } from '~/shared/local-chat'
+import type { RagMode } from '~/shared/rag'
 import LocalChatMessage from '~/components/local/LocalChatMessage.vue'
+import LocalRagToggle from '~/components/local/LocalRagToggle.vue'
 
 const props = defineProps<{
   session: LocalSessionDetail
@@ -20,7 +22,9 @@ const emit = defineEmits<{
 }>()
 
 const draft = shallowRef('')
-const phase = shallowRef<'checking' | 'loading' | 'thinking' | 'generating' | 'stopping' | null>(null)
+const phase = shallowRef<LocalPhase | null>(null)
+const ragMode = shallowRef(props.session.session.ragMode)
+const savingRag = shallowRef(false)
 const localError = shallowRef<LocalChatError | null>(null)
 const cancelError = shallowRef<string | null>(null)
 const isCancelling = shallowRef(false)
@@ -37,6 +41,7 @@ let localErrorIsPersisted = false
 let pendingSend: { text: string; baselineIds: Set<string> } | null = null
 
 watch(() => props.session.session, (session) => {
+  ragMode.value = session.ragMode
   contextTokensDraft.value = String(session.contextTokens)
   maxOutputTokensDraft.value = String(session.maxOutputTokens)
   thinkEnabledDraft.value = session.thinkEnabled
@@ -47,6 +52,7 @@ function toUIMessage(message: LocalSessionDetail['messages'][number]): LocalChat
   if (message.text) parts.push({ type: 'text', text: message.text })
   if (message.error) parts.push({ type: 'data-local-error', data: message.error })
   if (message.limitReached) parts.push({ type: 'data-local-limit', data: { reached: true } })
+  if (message.rag) parts.push({ type: 'data-local-rag', data: message.rag })
   return { id: message.id, role: message.role, parts }
 }
 
@@ -152,6 +158,7 @@ const lastPromptTokensLabel = computed(() => {
 const phaseLabel = computed(() => {
   if (isCancelling.value || phase.value === 'stopping') return 'Останавливаю генерацию…'
   if (phase.value === 'checking') return 'Проверяю модель…'
+  if (phase.value === 'searching') return 'Ищу фрагменты в документах…'
   if (phase.value === 'loading') return 'Загружаю модель в память…'
   if (phase.value === 'thinking') return 'Модель размышляет…'
   if (phase.value === 'generating') return 'Генерирую ответ…'
@@ -160,7 +167,7 @@ const phaseLabel = computed(() => {
   return ''
 })
 
-watch(isBusy, busy => emit('busyChange', busy), { immediate: true })
+watch([isBusy, savingRag, savingSettings], ([busy, rag, settings]) => emit('busyChange', busy || rag || settings), { immediate: true })
 watch(() => props.session, (session) => {
   if (!isBusy.value) {
     messages.value = session.messages.map(toUIMessage)
@@ -236,7 +243,7 @@ async function cancelRequest(): Promise<void> {
 
 async function submit(): Promise<void> {
   const text = draft.value
-  if (!text.trim() || isBusy.value || !props.modelId) return
+  if (!text.trim() || isBusy.value || savingRag.value || savingSettings.value || !props.modelId) return
   activeRequestId.value = crypto.randomUUID()
   const messageId = crypto.randomUUID()
   pendingSend = { text, baselineIds: new Set(messages.value.map(message => message.id)) }
@@ -255,6 +262,10 @@ async function submit(): Promise<void> {
   } finally {
     activeRequestId.value = null
   }
+}
+
+function ragModeSaved(mode: RagMode): void {
+  ragMode.value = mode
 }
 
 function handleKeydown(event: KeyboardEvent): void {
@@ -301,7 +312,7 @@ defineExpose({ cancelRequest })
         <span>Модель Ollama</span>
         <select
           :value="props.modelId"
-          :disabled="isBusy || props.modelLoading || props.models.length === 0"
+          :disabled="isBusy || savingRag || savingSettings || props.modelLoading || props.models.length === 0"
           aria-label="Выбрать установленную локальную модель"
           @change="emit('update:modelId', ($event.target as HTMLSelectElement).value)"
         >
@@ -386,13 +397,20 @@ defineExpose({ cancelRequest })
     </section>
 
     <form class="local-workspace__composer" @submit.prevent="isBusy ? cancelRequest() : submit()">
+      <LocalRagToggle
+        :session-id="props.session.session.id"
+        :mode="ragMode"
+        :disabled="isBusy || savingSettings"
+        @saved="ragModeSaved"
+        @busy-change="savingRag = $event"
+      />
       <label class="local-workspace__input-label" for="local-chat-message">Сообщение</label>
       <textarea
         id="local-chat-message"
         v-model="draft"
         rows="3"
         maxlength="16384"
-        :disabled="isBusy || !props.modelId || props.models.length === 0"
+        :disabled="isBusy || savingRag || savingSettings || !props.modelId || props.models.length === 0"
         placeholder="Напишите сообщение…"
         @keydown="handleKeydown"
       />
@@ -401,7 +419,7 @@ defineExpose({ cancelRequest })
         <button v-if="isBusy" type="button" class="local-workspace__cancel" :disabled="isCancelling" @click="cancelRequest">
           {{ isCancelling ? 'Отмена…' : 'Отменить' }}
         </button>
-        <button v-else type="submit" class="local-workspace__send" :disabled="!draft.trim() || !props.modelId || props.models.length === 0">
+        <button v-else type="submit" class="local-workspace__send" :disabled="savingRag || savingSettings || !draft.trim() || !props.modelId || props.models.length === 0">
           Отправить
         </button>
       </div>

@@ -1,4 +1,4 @@
-import { createEmbeddingClient } from './embeddings.ts'
+import { createEmbeddingClient, type EmbeddingClient } from './embeddings.ts'
 import { openRagRepository } from './repository.ts'
 import type { ResolvedRagConfig } from './config.ts'
 import type { Chunk, RagReadyBuild, Strategy } from './types.ts'
@@ -76,6 +76,7 @@ function vectorNorm(vector: number[], label: string): number {
 }
 
 export async function retrieveRagContext(input: {
+  embeddingClient?: EmbeddingClient
   query: string
   config: ResolvedRagConfig
   abortSignal?: AbortSignal
@@ -110,7 +111,7 @@ export async function retrieveRagContext(input: {
       : undefined
     if (signal.aborted) throw signal.reason ?? new Error('RAG retrieval aborted.')
     const searchQuery = input.searchQueryOverride ?? rewrite?.searchQuery ?? input.query
-    const client = createEmbeddingClient(input.config.embedding)
+    const client = input.embeddingClient ?? createEmbeddingClient(input.config.embedding)
     const runSearch = async (query: string, precomputed?: { query: string; vector: number[]; inputTokens?: number }) => {
       if (precomputed && precomputed.query !== query) throw new Error('Precomputed RAG embedding does not match the search query.')
       const started = performance.now()
