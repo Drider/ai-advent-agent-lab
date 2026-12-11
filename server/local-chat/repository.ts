@@ -3,6 +3,7 @@ import type Database from 'better-sqlite3'
 import type {
   LocalChatError,
   LocalChatSendRequest,
+  LocalContextState,
   LocalMessage,
   LocalRagMetadata,
   LocalRequest,
@@ -13,6 +14,7 @@ import type {
 } from '../../shared/local-chat'
 import { LOCAL_CHAT_LIMITS } from './config'
 import { validateRagMode, type RagMessageMetadata, type RagMode } from '../../shared/rag'
+import { validateContextStrategySettings, type ChatContextStrategySettings } from '../../shared/chat'
 
 interface SessionRow {
   id: string
@@ -22,6 +24,8 @@ interface SessionRow {
   max_output_tokens: number
   think_enabled: number
   rag_mode: RagMode
+  context_strategy_json: string
+  context_state_json: string
   created_at: string
   updated_at: string
 }
@@ -69,6 +73,7 @@ function sessionFromRow(row: SessionRow): LocalSession {
     maxOutputTokens: row.max_output_tokens,
     thinkEnabled: row.think_enabled === 1,
     ragMode: row.rag_mode,
+    contextStrategy: validateContextStrategySettings(JSON.parse(row.context_strategy_json)),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -134,6 +139,8 @@ function requestHash(input: LocalChatSendRequest): string {
 }
 
 export interface LocalChatRepository {
+  updateContextStrategy(id: string, settings: ChatContextStrategySettings): LocalSession
+  saveContextState(sessionId: string, requestId: string, state: LocalContextState): void
   updateSessionRagMode(id: string, mode: RagMode): LocalSession
   saveRagMetadata(requestId: string, rag: RagMessageMetadata): void
   createSession(input: { modelId: string }): LocalSession
@@ -159,6 +166,26 @@ export interface LocalChatRepository {
 export function createLocalChatRepository(db: Database.Database): LocalChatRepository {
   const runTransaction = <T>(callback: () => T): T => db.transaction(callback).immediate()
   const getRequestRow = db.prepare('SELECT * FROM local_requests WHERE id = ?')
+
+  function updateContextStrategy(id: string, settings: ChatContextStrategySettings): LocalSession {
+    const validated = validateContextStrategySettings(settings)
+    return runTransaction(() => {
+      if (!hasSession(id)) throw new LocalChatRepositoryError('SESSION_NOT_FOUND', 'Local session not found.')
+      if (db.prepare("SELECT 1 FROM local_requests WHERE session_id = ? AND status = 'running'").get(id)) {
+        throw new LocalChatRepositoryError('LOCAL_MODEL_BUSY', 'Context strategy cannot change during a request.')
+      }
+      db.prepare('UPDATE local_sessions SET context_strategy_json = ?, updated_at = ? WHERE id = ?')
+        .run(JSON.stringify(validated), new Date().toISOString(), id)
+      return sessionFromRow(db.prepare('SELECT * FROM local_sessions WHERE id = ?').get(id) as SessionRow)
+    })
+  }
+
+  function saveContextState(sessionId: string, requestId: string, state: LocalContextState): void {
+    const result = db.prepare(`UPDATE local_sessions SET context_state_json = ? WHERE id = ?
+      AND EXISTS (SELECT 1 FROM local_requests WHERE id = ? AND session_id = ? AND status = 'running')`)
+      .run(JSON.stringify(state), sessionId, requestId, sessionId)
+    if (result.changes !== 1) throw new Error('Local request is no longer running.')
+  }
 
   function updateSessionRagMode(id: string, mode: RagMode): LocalSession {
     validateRagMode(mode)
@@ -229,6 +256,7 @@ export function createLocalChatRepository(db: Database.Database): LocalChatRepos
       session: sessionFromRow(sessionRow),
       messages: messageRows.map(messageFromRow),
       lastRequest: lastRequestRow ? requestFromRow(lastRequestRow) : null,
+      contextState: JSON.parse(sessionRow.context_state_json) as LocalContextState,
     }
   }
 
@@ -346,5 +374,5 @@ export function createLocalChatRepository(db: Database.Database): LocalChatRepos
     })
   }
 
-  return { createSession, updateSessionSettings, updateSessionRagMode, saveRagMetadata, listSessions, getSession, getRequest, beginRequest, savePartial, finishRequest, recoverRunningRequests, hasSession }
+  return { createSession, updateSessionSettings, updateSessionRagMode, updateContextStrategy, saveContextState, saveRagMetadata, listSessions, getSession, getRequest, beginRequest, savePartial, finishRequest, recoverRunningRequests, hasSession }
 }

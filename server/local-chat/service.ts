@@ -1,12 +1,11 @@
 import type { LocalChatUIMessage, LocalChatSendRequest, LocalChatError, LocalPhase } from '../../shared/local-chat'
 import { createUIMessageStream } from 'ai'
 import { LOCAL_CHAT_LIMITS } from './config'
+import { prepareLocalContext } from './context'
 import { LocalChatServiceError, localChatError, toLocalChatServiceError } from './errors'
 import type { OllamaClient } from './ollama-client'
 import type { LocalChatRepository } from './repository'
 import type { LocalRequestHandle } from './request-registry'
-import type { LocalPromptMessage } from '../../shared/local-chat'
-import type { RagMode } from '../../shared/rag'
 import type { LocalRagInput, PreparedLocalRag } from './rag'
 import { validateRagAnswer } from '../rag/answer.ts'
 import { repairLocalRagControlAnswer } from './rag-answer'
@@ -31,37 +30,6 @@ function localRagQuestionHint(query: string): string {
     return '\nЗдесь спрашиваются типы записей, а не названия слоёв. Полный ответ по найденным правилам: goal, constraint и state текущего проекта, а также profile. Цитируй правила для рабочего и долговременного слоёв.'
   }
   return ''
-}
-
-
-function buildPrompt(repository: LocalChatRepository, input: LocalChatSendRequest): {
-  messages: LocalPromptMessage[]
-  contextTokens: number
-  maxOutputTokens: number
-  thinkEnabled: boolean
-  ragMode: RagMode
-} {
-  const detail = repository.getSession(input.sessionId)
-  if (!detail) throw new LocalChatServiceError('SESSION_NOT_FOUND', 'Local session not found.', 404)
-
-  const byRequest = new Map<string, { user?: string; assistant?: string }>()
-  for (const message of detail.messages) {
-    if (message.requestId === input.requestId) continue
-    const pair = byRequest.get(message.requestId) ?? {}
-    pair[message.role] = message.text
-    byRequest.set(message.requestId, pair)
-  }
-
-  const history: Array<{ role: 'user' | 'assistant'; content: string }> = []
-  for (const pair of byRequest.values()) {
-    if (!pair.user?.trim() || !pair.assistant?.trim()) continue
-    history.push({ role: 'user', content: pair.user }, { role: 'assistant', content: pair.assistant })
-  }
-  history.push({ role: 'user', content: input.message.text })
-
-  const prompt: LocalPromptMessage[] = [{ role: 'system', content: SYSTEM_PROMPT }, ...history]
-  const { contextTokens, maxOutputTokens, thinkEnabled } = detail.session
-  return { messages: prompt, contextTokens, maxOutputTokens, thinkEnabled, ragMode: detail.session.ragMode }
 }
 
 function errorFromAbort(handle: LocalRequestHandle, timedOut: LocalChatServiceError | null): LocalChatServiceError | null {
@@ -121,7 +89,11 @@ export function createLocalChatStream(input: {
         setStatus('checking')
         await client.assertLocalCompletionModel(request.modelId, handle.signal)
         if (handle.signal.aborted) throw handle.signal.reason
-        const prompt = buildPrompt(repository, request)
+        const detail = repository.getSession(request.sessionId)
+        if (!detail) throw new LocalChatServiceError('SESSION_NOT_FOUND', 'Local session not found.', 404)
+        const prompt = detail.session
+        let systemPrompt = SYSTEM_PROMPT
+        let currentUserText = request.message.text
 
         if (prompt.ragMode === 'on') {
           setStatus('searching')
@@ -145,13 +117,17 @@ export function createLocalChatStream(input: {
             terminalStatus = 'completed'
             return
           }
-          prompt.messages[0]!.content += `\n${LOCAL_RAG_ANSWER_INSTRUCTIONS}${localRagQuestionHint(request.message.text)}`
-          prompt.messages[prompt.messages.length - 1]!.content = `${rag.context.contextText}\n\nВопрос пользователя:\n${request.message.text}`
+          systemPrompt += `\n${LOCAL_RAG_ANSWER_INSTRUCTIONS}${localRagQuestionHint(request.message.text)}`
+          currentUserText = `${rag.context.contextText}\n\nВопрос пользователя:\n${request.message.text}`
         }
 
         setStatus('loading')
         await client.preloadModel(request.modelId, prompt.contextTokens, handle.signal)
         if (handle.signal.aborted) throw handle.signal.reason
+        const messages = await prepareLocalContext({
+          detail, request, repository, client, signal: handle.signal, systemPrompt, currentUserText,
+          onCompacting: () => setStatus('compacting'),
+        })
 
         setStatus('generating')
         firstChunkTimer = timeout('REQUEST_TIMEOUT', 'The model did not produce its first text chunk in time.', LOCAL_CHAT_LIMITS.firstChunkTimeoutMs)
@@ -159,7 +135,7 @@ export function createLocalChatStream(input: {
         let sawDone = false
         for await (const chunk of client.streamChat({
           modelId: request.modelId,
-          messages: prompt.messages,
+          messages,
           contextTokens: prompt.contextTokens,
           maxOutputTokens: prompt.maxOutputTokens,
           thinkEnabled: prompt.thinkEnabled,

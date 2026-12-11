@@ -100,8 +100,9 @@ describe('local RAG persistence', () => {
     `)
     db.close()
     const upgraded = open(path)
-    expect(upgraded.db.pragma('user_version', { simple: true })).toBe(4)
-    expect(upgraded.repository.getSession('legacy')?.session).toMatchObject({ title: 'Старый диалог', ragMode: 'off' })
+    expect(upgraded.db.pragma('user_version', { simple: true })).toBe(5)
+    expect(upgraded.repository.getSession('legacy')?.session).toMatchObject({ title: 'Старый диалог', ragMode: 'off',
+      contextStrategy: { strategy: 'summary', windowSize: 10, messageThreshold: 20 } })
   })
 })
 

@@ -1,10 +1,11 @@
 import type { RagMessageMetadata, RagMode } from './rag'
+import type { ChatContextStrategySettings } from './chat'
 
 export type LocalRequestStatus = 'running' | 'completed' | 'stopped' | 'failed' | 'interrupted'
 
 export type LocalRagMetadata = Extract<RagMessageMetadata, { mode: 'on' }> & { verifiedText?: string }
 
-export type LocalPhase = 'checking' | 'searching' | 'loading' | 'thinking' | 'generating' | 'stopping'
+export type LocalPhase = 'checking' | 'searching' | 'loading' | 'compacting' | 'thinking' | 'generating' | 'stopping'
 
 export type LocalChatErrorCode =
   | 'OLLAMA_UNAVAILABLE'
@@ -27,6 +28,7 @@ export type LocalChatErrorCode =
   | 'INVALID_REQUEST'
   | 'SESSION_NOT_FOUND'
   | 'RAG_UNAVAILABLE'
+  | 'COMPACTION_FAILED'
 
 export interface LocalChatError {
   code: LocalChatErrorCode
@@ -48,6 +50,7 @@ export interface LocalSession {
   maxOutputTokens: number
   thinkEnabled: boolean
   ragMode: RagMode
+  contextStrategy: ChatContextStrategySettings
   createdAt: string
   updatedAt: string
 }
@@ -83,6 +86,12 @@ export interface LocalSessionDetail {
   session: LocalSession
   messages: LocalMessage[]
   lastRequest: LocalRequest | null
+  contextState: LocalContextState
+}
+
+export interface LocalContextState {
+  summary?: { text: string; throughPosition: number }
+  facts?: { values: Record<string, string>; throughPosition: number }
 }
 
 export interface LocalSessionPage {
