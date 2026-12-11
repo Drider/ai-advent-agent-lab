@@ -1,4 +1,4 @@
-import { createEmbeddingClient } from './embeddings.ts'
+import { createEmbeddingClient, type EmbeddingClient } from './embeddings.ts'
 import { openRagRepository } from './repository.ts'
 import type { ResolvedRagConfig } from './config.ts'
 import type { Chunk, RagReadyBuild, Strategy } from './types.ts'
@@ -12,7 +12,7 @@ export const RAG_MIN_SCORE = 0.55
 export const RAG_CONTEXT_TOKEN_BUDGET = 6_000
 export const RAG_RETRIEVAL_TIMEOUT_MS = 15_000
 
-export type RankedRagChunk = { chunk: Chunk; score: number; retrieval?: { channels: Array<'vector' | 'lexical' | 'rewrite'>; bm25Score?: number; fusionScore: number; acceptedBy: 'similarity' } }
+export type RankedRagChunk = { chunk: Chunk; score: number; retrieval?: { channels: Array<'vector' | 'lexical' | 'rewrite'>; bm25Score?: number; fusionScore: number; acceptedBy: 'similarity' | 'lexical' } }
 export type RagSearchPass = {
   query: string
   rankedChunks: RankedRagChunk[]
@@ -76,6 +76,7 @@ function vectorNorm(vector: number[], label: string): number {
 }
 
 export async function retrieveRagContext(input: {
+  embeddingClient?: EmbeddingClient
   query: string
   config: ResolvedRagConfig
   abortSignal?: AbortSignal
@@ -85,6 +86,7 @@ export async function retrieveRagContext(input: {
   applyFilter?: boolean
   buildStrategy?: Strategy
   searchQueryOverride?: string
+  allowLexicalFallback?: boolean
   precomputedEmbedding?: { query: string; vector: number[]; inputTokens?: number }
   fallbackEmbedding?: { query: string; vector: number[]; inputTokens?: number }
 }): Promise<RagRetrievalResult> {
@@ -110,7 +112,7 @@ export async function retrieveRagContext(input: {
       : undefined
     if (signal.aborted) throw signal.reason ?? new Error('RAG retrieval aborted.')
     const searchQuery = input.searchQueryOverride ?? rewrite?.searchQuery ?? input.query
-    const client = createEmbeddingClient(input.config.embedding)
+    const client = input.embeddingClient ?? createEmbeddingClient(input.config.embedding)
     const runSearch = async (query: string, precomputed?: { query: string; vector: number[]; inputTokens?: number }) => {
       if (precomputed && precomputed.query !== query) throw new Error('Precomputed RAG embedding does not match the search query.')
       const started = performance.now()
@@ -138,7 +140,10 @@ export async function retrieveRagContext(input: {
           preserveVectorCount: Math.min(4, Math.max(0, input.config.search.finalTopK - 1)),
         })
         const filtered = input.applyFilter === false ? fused.slice(0, input.config.search.finalTopK)
-          : filterCandidates(fused, input.config.search.minSimilarity, input.config.search.finalTopK)
+        : filterCandidates(fused, input.config.search.minSimilarity, input.config.search.finalTopK, {
+          query,
+          allowLexicalFallback: input.allowLexicalFallback,
+        })
         rankedChunks = filtered.map(item => ({
           chunk: item.chunk,
           score: item.score,
@@ -149,7 +154,7 @@ export async function retrieveRagContext(input: {
             ],
             ...(item.bm25Score === undefined ? {} : { bm25Score: item.bm25Score }),
             fusionScore: item.fusionScore,
-            acceptedBy: 'similarity',
+            acceptedBy: item.acceptedBy ?? 'similarity',
           },
         }))
         candidateCounts = { vector: vector.length, lexical: lexical.length, fused: fused.length, filtered: filtered.length }

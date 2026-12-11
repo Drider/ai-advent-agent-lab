@@ -2,8 +2,12 @@
 import { DefaultChatTransport } from 'ai'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useChat } from '@ai-sdk/vue'
-import type { LocalChatError, LocalChatUIMessage, LocalModel, LocalSessionDetail } from '~/shared/local-chat'
+import type { LocalChatError, LocalChatUIMessage, LocalModel, LocalSessionDetail, LocalPhase } from '~/shared/local-chat'
+import type { RagMode } from '~/shared/rag'
 import LocalChatMessage from '~/components/local/LocalChatMessage.vue'
+import LocalRagToggle from '~/components/local/LocalRagToggle.vue'
+import LocalContextSettingsModal from '~/components/local/LocalContextSettingsModal.vue'
+import type { ChatContextStrategySettings } from '~/shared/chat'
 
 const props = defineProps<{
   session: LocalSessionDetail
@@ -20,7 +24,9 @@ const emit = defineEmits<{
 }>()
 
 const draft = shallowRef('')
-const phase = shallowRef<'checking' | 'loading' | 'thinking' | 'generating' | 'stopping' | null>(null)
+const phase = shallowRef<LocalPhase | null>(null)
+const ragMode = shallowRef(props.session.session.ragMode)
+const savingRag = shallowRef(false)
 const localError = shallowRef<LocalChatError | null>(null)
 const cancelError = shallowRef<string | null>(null)
 const isCancelling = shallowRef(false)
@@ -33,13 +39,26 @@ const thinkEnabledDraft = ref(props.session.session.thinkEnabled)
 const savingSettings = shallowRef(false)
 const settingsError = shallowRef<string | null>(null)
 const settingsSaved = shallowRef(false)
+const contextSettingsOpen = shallowRef(false)
+const savingContextSettings = shallowRef(false)
+const contextStrategy = shallowRef(props.session.session.contextStrategy)
+const contextStrategyLabel = computed(() => {
+  switch (contextStrategy.value.strategy) {
+    case 'summary': return `Summary · порог ${contextStrategy.value.messageThreshold} сообщений`
+    case 'sliding_window': return `Sliding Window · ${contextStrategy.value.windowSize} сообщений`
+    case 'sticky_facts': return `Sticky Facts · ${contextStrategy.value.windowSize} сообщений`
+    case 'off': return 'Без сжатия'
+  }
+})
 let localErrorIsPersisted = false
 let pendingSend: { text: string; baselineIds: Set<string> } | null = null
 
 watch(() => props.session.session, (session) => {
+  ragMode.value = session.ragMode
   contextTokensDraft.value = String(session.contextTokens)
   maxOutputTokensDraft.value = String(session.maxOutputTokens)
   thinkEnabledDraft.value = session.thinkEnabled
+  contextStrategy.value = session.contextStrategy
 }, { immediate: true })
 
 function toUIMessage(message: LocalSessionDetail['messages'][number]): LocalChatUIMessage {
@@ -47,6 +66,7 @@ function toUIMessage(message: LocalSessionDetail['messages'][number]): LocalChat
   if (message.text) parts.push({ type: 'text', text: message.text })
   if (message.error) parts.push({ type: 'data-local-error', data: message.error })
   if (message.limitReached) parts.push({ type: 'data-local-limit', data: { reached: true } })
+  if (message.rag) parts.push({ type: 'data-local-rag', data: message.rag })
   return { id: message.id, role: message.role, parts }
 }
 
@@ -152,7 +172,9 @@ const lastPromptTokensLabel = computed(() => {
 const phaseLabel = computed(() => {
   if (isCancelling.value || phase.value === 'stopping') return 'Останавливаю генерацию…'
   if (phase.value === 'checking') return 'Проверяю модель…'
+  if (phase.value === 'searching') return 'Ищу фрагменты в документах…'
   if (phase.value === 'loading') return 'Загружаю модель в память…'
+  if (phase.value === 'compacting') return 'Сжимаю контекст локальной моделью…'
   if (phase.value === 'thinking') return 'Модель размышляет…'
   if (phase.value === 'generating') return 'Генерирую ответ…'
   if (props.session.lastRequest?.status === 'running') return 'Запрос выполняется; его можно остановить.'
@@ -160,7 +182,7 @@ const phaseLabel = computed(() => {
   return ''
 })
 
-watch(isBusy, busy => emit('busyChange', busy), { immediate: true })
+watch([isBusy, savingRag, savingSettings, savingContextSettings], ([busy, rag, settings, context]) => emit('busyChange', busy || rag || settings || context), { immediate: true })
 watch(() => props.session, (session) => {
   if (!isBusy.value) {
     messages.value = session.messages.map(toUIMessage)
@@ -175,7 +197,7 @@ function clearSettingsFeedback(): void {
 }
 
 async function saveSettings(): Promise<void> {
-  if (isBusy.value || savingSettings.value || !settingsAreValid.value || !settingsAreDirty.value) return
+  if (isBusy.value || savingSettings.value || savingContextSettings.value || !settingsAreValid.value || !settingsAreDirty.value) return
   savingSettings.value = true
   clearSettingsFeedback()
   try {
@@ -236,7 +258,7 @@ async function cancelRequest(): Promise<void> {
 
 async function submit(): Promise<void> {
   const text = draft.value
-  if (!text.trim() || isBusy.value || !props.modelId) return
+  if (!text.trim() || isBusy.value || savingRag.value || savingSettings.value || savingContextSettings.value || !props.modelId) return
   activeRequestId.value = crypto.randomUUID()
   const messageId = crypto.randomUUID()
   pendingSend = { text, baselineIds: new Set(messages.value.map(message => message.id)) }
@@ -255,6 +277,15 @@ async function submit(): Promise<void> {
   } finally {
     activeRequestId.value = null
   }
+}
+
+function ragModeSaved(mode: RagMode): void {
+  ragMode.value = mode
+}
+
+function contextStrategySaved(settings: ChatContextStrategySettings): void {
+  contextStrategy.value = settings
+  emit('updated')
 }
 
 function handleKeydown(event: KeyboardEvent): void {
@@ -301,7 +332,7 @@ defineExpose({ cancelRequest })
         <span>Модель Ollama</span>
         <select
           :value="props.modelId"
-          :disabled="isBusy || props.modelLoading || props.models.length === 0"
+          :disabled="isBusy || savingRag || savingSettings || savingContextSettings || props.modelLoading || props.models.length === 0"
           aria-label="Выбрать установленную локальную модель"
           @change="emit('update:modelId', ($event.target as HTMLSelectElement).value)"
         >
@@ -314,6 +345,20 @@ defineExpose({ cancelRequest })
       </label>
     </header>
 
+    <div class="local-workspace__context-settings">
+      <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-shrink" :disabled="isBusy || savingSettings || savingRag || savingContextSettings" @click="contextSettingsOpen = true">
+        Сжатие контекста
+      </UButton>
+      <span>{{ contextStrategyLabel }}</span>
+    </div>
+    <LocalContextSettingsModal
+      v-model:open="contextSettingsOpen"
+      :session-id="props.session.session.id"
+      :settings="contextStrategy"
+      @saved="contextStrategySaved"
+      @busy-change="savingContextSettings = $event"
+    />
+
     <details class="local-workspace__settings">
       <summary>Настройки модели</summary>
       <div class="local-workspace__settings-fields">
@@ -324,7 +369,7 @@ defineExpose({ cancelRequest })
             type="text"
             inputmode="numeric"
             pattern="[0-9]*"
-            :disabled="isBusy || savingSettings"
+            :disabled="isBusy || savingSettings || savingContextSettings"
             @input="clearSettingsFeedback"
           >
           <small>От 1 024 до 131 072. Больше контекста требует больше памяти.</small>
@@ -336,7 +381,7 @@ defineExpose({ cancelRequest })
             type="text"
             inputmode="numeric"
             pattern="[0-9]*"
-            :disabled="isBusy || savingSettings"
+            :disabled="isBusy || savingSettings || savingContextSettings"
             @input="clearSettingsFeedback"
           >
           <small>От 1 до 8 192, значение должно быть меньше размера контекста.</small>
@@ -345,7 +390,7 @@ defineExpose({ cancelRequest })
           <input
             v-model="thinkEnabledDraft"
             type="checkbox"
-            :disabled="isBusy || savingSettings"
+            :disabled="isBusy || savingSettings || savingContextSettings"
             @change="clearSettingsFeedback"
           >
           <span>
@@ -358,7 +403,7 @@ defineExpose({ cancelRequest })
           <p v-else-if="settingsSaved" class="local-workspace__settings-success" role="status">Настройки сохранены.</p>
           <p v-else-if="!settingsAreValid" class="local-workspace__settings-error" role="alert">Проверьте диапазоны значений.</p>
           <span v-else class="local-workspace__settings-hint">Настройки сохраняются для этого диалога.</span>
-          <button type="button" class="local-workspace__save-settings" :disabled="isBusy || savingSettings || !settingsAreValid || !settingsAreDirty" @click="saveSettings">
+          <button type="button" class="local-workspace__save-settings" :disabled="isBusy || savingSettings || savingContextSettings || !settingsAreValid || !settingsAreDirty" @click="saveSettings">
             {{ savingSettings ? 'Сохраняю…' : 'Сохранить настройки' }}
           </button>
         </div>
@@ -367,6 +412,18 @@ defineExpose({ cancelRequest })
     <p v-if="lastPromptTokensLabel !== null" class="local-workspace__context-usage" role="status">
       В последнем запросе использовано {{ lastPromptTokensLabel }} токенов контекста (по данным Ollama).
     </p>
+    <details v-if="contextStrategy.strategy === 'summary' && props.session.contextState.summary" class="local-workspace__context-memory">
+      <summary>Сводка сжатого контекста</summary>
+      <p>{{ props.session.contextState.summary.text }}</p>
+    </details>
+    <details v-if="contextStrategy.strategy === 'sticky_facts' && props.session.contextState.facts" class="local-workspace__context-memory">
+      <summary>Ключевые факты</summary>
+      <dl>
+        <template v-for="(value, key) in props.session.contextState.facts.values" :key="key">
+          <dt>{{ key }}</dt><dd>{{ value }}</dd>
+        </template>
+      </dl>
+    </details>
 
     <p v-if="props.modelError" class="local-workspace__notice" role="alert">{{ props.modelError }}</p>
     <p v-else-if="props.models.length && !props.models.some(model => model.id === props.modelId)" class="local-workspace__notice" role="status">
@@ -386,13 +443,20 @@ defineExpose({ cancelRequest })
     </section>
 
     <form class="local-workspace__composer" @submit.prevent="isBusy ? cancelRequest() : submit()">
+      <LocalRagToggle
+        :session-id="props.session.session.id"
+        :mode="ragMode"
+        :disabled="isBusy || savingSettings || savingContextSettings"
+        @saved="ragModeSaved"
+        @busy-change="savingRag = $event"
+      />
       <label class="local-workspace__input-label" for="local-chat-message">Сообщение</label>
       <textarea
         id="local-chat-message"
         v-model="draft"
         rows="3"
         maxlength="16384"
-        :disabled="isBusy || !props.modelId || props.models.length === 0"
+        :disabled="isBusy || savingRag || savingSettings || savingContextSettings || !props.modelId || props.models.length === 0"
         placeholder="Напишите сообщение…"
         @keydown="handleKeydown"
       />
@@ -401,7 +465,7 @@ defineExpose({ cancelRequest })
         <button v-if="isBusy" type="button" class="local-workspace__cancel" :disabled="isCancelling" @click="cancelRequest">
           {{ isCancelling ? 'Отмена…' : 'Отменить' }}
         </button>
-        <button v-else type="submit" class="local-workspace__send" :disabled="!draft.trim() || !props.modelId || props.models.length === 0">
+        <button v-else type="submit" class="local-workspace__send" :disabled="savingRag || savingSettings || savingContextSettings || !draft.trim() || !props.modelId || props.models.length === 0">
           Отправить
         </button>
       </div>
@@ -420,6 +484,12 @@ defineExpose({ cancelRequest })
 .local-workspace__model select { min-width: 0; padding: 0.55rem 0.65rem; }
 .local-workspace__settings-summary { color: #64748b; font-size: 0.7rem; line-height: 1.4; }
 .local-workspace__context-usage { margin: 0; border-bottom: 1px solid #e2e8f0; padding: 0.55rem 1.5rem; color: #64748b; font-size: 0.75rem; }
+.local-workspace__context-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; border-bottom: 1px solid #e2e8f0; padding: 0.65rem 1.5rem; color: #64748b; font-size: 0.75rem; }
+.local-workspace__context-memory { border-bottom: 1px solid #e2e8f0; padding: 0.65rem 1.5rem; color: #475569; font-size: 0.8rem; }
+.local-workspace__context-memory summary { cursor: pointer; font-weight: 600; }
+.local-workspace__context-memory p, .local-workspace__context-memory dl { max-height: 12rem; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; }
+.local-workspace__context-memory dt { font-weight: 600; }
+.local-workspace__context-memory dd { margin: 0 0 0.5rem; }
 .local-workspace__settings { border-bottom: 1px solid #e2e8f0; padding: 0.65rem 1.5rem; color: #334155; }
 .local-workspace__settings summary { width: fit-content; color: #334155; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 .local-workspace__settings-fields { display: grid; max-width: 58rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 1rem 0 0.35rem; }

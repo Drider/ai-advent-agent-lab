@@ -69,6 +69,7 @@ async function readError(response: Response): Promise<string> {
 export interface OllamaClient {
   listModels(signal: AbortSignal): Promise<LocalModel[]>
   assertLocalCompletionModel(modelId: string, signal: AbortSignal): Promise<LocalModel>
+  assertLocalEmbeddingModel(modelId: string, signal: AbortSignal): Promise<LocalModel>
   preloadModel(modelId: string, contextTokens: number, signal: AbortSignal): Promise<void>
   streamChat(input: {
     modelId: string
@@ -89,6 +90,7 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
     const timeout = combineSignal(options.signal, options.timeoutMs ?? LOCAL_CHAT_LIMITS.serviceTimeoutMs)
     try {
       const response = await fetcher(`${baseURL}${path}`, {
+        redirect: 'error',
         method: options.body === undefined ? 'GET' : 'POST',
         signal: timeout.signal,
         headers: options.body === undefined ? undefined : { 'Content-Type': 'application/json' },
@@ -134,7 +136,7 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
     }).sort((a, b) => a.id.localeCompare(b.id))
   }
 
-  async function assertLocalCompletionModel(modelId: string, signal: AbortSignal): Promise<LocalModel> {
+  async function assertLocalModel(modelId: string, signal: AbortSignal, capability: 'completion' | 'embedding'): Promise<LocalModel> {
     if (modelId.length > LOCAL_CHAT_LIMITS.modelIdCharacters || !modelId.trim() || /[\u0000-\u001f\u007f]/u.test(modelId)) {
       throw new LocalChatServiceError('INVALID_REQUEST', 'The model ID is invalid.', 400)
     }
@@ -153,8 +155,8 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
     }
 
     const capabilities = getCapabilities(result.capabilities)
-    if (!capabilities.includes('completion')) {
-      throw new LocalChatServiceError('MODEL_UNSUPPORTED', 'The requested model does not support completion.', 422)
+    if (!capabilities.includes(capability)) {
+      throw new LocalChatServiceError('MODEL_UNSUPPORTED', `The requested model does not support ${capability}.`, 422)
     }
 
     return {
@@ -203,6 +205,7 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
     let response: Response
     try {
       response = await fetcher(`${baseURL}/api/chat`, {
+        redirect: 'error',
         method: 'POST',
         signal: input.signal,
         headers: { 'Content-Type': 'application/json' },
@@ -310,5 +313,11 @@ export function createOllamaClient(input: { baseURL: string; fetch?: typeof glob
     }
   }
 
-  return { listModels, assertLocalCompletionModel, preloadModel, streamChat }
+  return {
+    listModels,
+    assertLocalCompletionModel: (modelId, signal) => assertLocalModel(modelId, signal, 'completion'),
+    assertLocalEmbeddingModel: (modelId, signal) => assertLocalModel(modelId, signal, 'embedding'),
+    preloadModel,
+    streamChat,
+  }
 }

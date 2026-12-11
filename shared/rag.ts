@@ -22,7 +22,7 @@ export type RagSource = {
     lineEnd?: number
   }>
   score: number
-  retrieval?: { channels: Array<'vector' | 'lexical' | 'rewrite'>; bm25Score?: number; fusionScore: number; acceptedBy: 'similarity' }
+  retrieval?: { channels: Array<'vector' | 'lexical' | 'rewrite'>; bm25Score?: number; fusionScore: number; acceptedBy: 'similarity' | 'lexical' }
   text: string
 }
 

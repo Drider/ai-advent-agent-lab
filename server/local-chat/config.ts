@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+import { resolveRagConfig, type ResolvedRagConfig } from '../rag/config.ts'
 
 export const LOCAL_CHAT_LIMITS = {
   requestBodyBytes: 65_536,
@@ -25,6 +26,10 @@ export const LOCAL_CHAT_LIMITS = {
 } as const
 
 export interface LocalChatRuntimeConfig {
+  localRagDatabasePath?: unknown
+  localRagEmbeddingBaseUrl?: unknown
+  localRagEmbeddingModel?: unknown
+  localRagMinSimilarity?: unknown
   localLlmBaseUrl?: unknown
   localLlmDefaultModel?: unknown
   localChatDatabasePath?: unknown
@@ -42,6 +47,25 @@ function isLoopbackHostname(hostname: string): boolean {
     || normalized === '::1'
     || /^127(?:\.\d{1,3}){3}$/u.test(normalized)
     || normalized.endsWith('.localhost')
+}
+
+export function resolveLocalRagConfig(input: LocalChatRuntimeConfig, localChat: LocalChatConfig): ResolvedRagConfig {
+  const endpoint = typeof input.localRagEmbeddingBaseUrl === 'string' && input.localRagEmbeddingBaseUrl.trim()
+    ? input.localRagEmbeddingBaseUrl.trim().replace(/\/+$/u, '') : `${localChat.baseURL}/v1`
+  const parsed = new URL(endpoint)
+  if (!['http:', 'https:'].includes(parsed.protocol) || !isLoopbackHostname(parsed.hostname)
+    || parsed.username || parsed.password || parsed.search || parsed.hash || parsed.pathname !== '/v1') {
+    throw new Error('Local RAG embedding endpoint must be a loopback HTTP(S) URL ending in /v1.')
+  }
+  return resolveRagConfig({
+    ragDatabasePath: typeof input.localRagDatabasePath === 'string' ? input.localRagDatabasePath : 'data/rag-local/index.sqlite',
+    ragEmbeddingBaseUrl: endpoint,
+    ragEmbeddingModel: typeof input.localRagEmbeddingModel === 'string' && input.localRagEmbeddingModel.trim()
+      ? input.localRagEmbeddingModel.trim() : 'qwen3-embedding:0.6b',
+    ragEmbeddingApiKey: 'ollama',
+    ragMinSimilarity: input.localRagMinSimilarity === undefined ? '0.55' : String(input.localRagMinSimilarity),
+    ragQueryRewriteEnabled: 'false',
+  })
 }
 
 export function resolveLocalChatConfig(input: LocalChatRuntimeConfig): LocalChatConfig {
