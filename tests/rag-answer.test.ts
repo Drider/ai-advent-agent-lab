@@ -171,8 +171,15 @@ describe('RAG answer citations', () => {
     })
   })
 
-  it('rejects citations that do not appear in the answer', () => {
-    expect(validateRagAnswer('ОТВЕТ:\nУстановите пакет.\n\nЦИТАТЫ:\n- [1] "Install the package with npm install example."', sources, 'ready')).toMatchObject({ status: 'invalid_answer' })
+  it('adds an unambiguous citation when the only retrieved source supplies the exact quote', () => {
+    const result = validateRagAnswer('ОТВЕТ:\nУстановите пакет.\n\nЦИТАТЫ:\n- [1] "Install the package with npm install example."', sources, 'ready')
+    expect(result).toMatchObject({ status: 'verified', quoteCount: 1 })
+    expect(result.text).toContain('Установите пакет. [1]')
+  })
+
+  it('keeps an uncited answer invalid when several sources could support it', () => {
+    const context = [sources[0]!, { ...sources[0]!, citationId: '2', chunkId: 'chunk-b', text: 'Install the package.' }]
+    expect(validateRagAnswer('ОТВЕТ:\nУстановите пакет.\n\nЦИТАТЫ:\n- [1] "Install the package with npm install example."', context, 'ready')).toMatchObject({ status: 'invalid_answer' })
   })
 
   it.each(regressions)('preserves the recorded correct answer: $name', ({ text, sources: evidence, quoteCount, answer }) => {

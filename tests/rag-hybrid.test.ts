@@ -44,6 +44,53 @@ describe('hybrid retrieval', () => {
     expect(filterCandidates(ranked, 0.35, 5).map(item => item.chunk.chunkId)).toEqual(['x'])
   })
 
+  it('rescues a strong lexical answer below the cosine threshold for the local retriever', () => {
+    const cases = [
+      {
+        id: 'report-boundary',
+        query: 'В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?',
+        text: 'Каждый срок отчёта закрывает полуоткрытый период. Значение, собранное точно на конечной границе, относится к следующему периоду.',
+        score: 0.4379,
+      },
+      {
+        id: 'required-memory-categories',
+        query: 'Какие категории памяти включаются независимо от релевантности запросу?',
+        text: 'Перед ходом агент создаёт неизменяемый снимок памяти по независимым правилам. Включённые goal, constraint, state текущего проекта обязательны. profile обязательны; knowledge и decision добавляются по релевантности и бюджету.',
+        score: 0.3792,
+      },
+    ]
+
+    for (const item of cases) {
+      const source = chunk(item.id, item.text)
+      const ranked = fuseCandidates([], [{ chunk: source, bm25Score: -10, score: item.score }], 40)
+
+      expect(filterCandidates(ranked, 0.55, 5).map(candidate => candidate.chunk.chunkId)).toEqual([])
+      const rescued = filterCandidates(ranked, 0.55, 5, { query: item.query, allowLexicalFallback: true })
+      expect(rescued.map(candidate => candidate.chunk.chunkId)).toEqual([item.id])
+      expect(rescued[0]?.acceptedBy).toBe('lexical')
+    }
+  })
+
+  it('does not rescue topical lexical hits that lack enough answer terms', () => {
+    const cases = [
+      {
+        query: 'Сколько дней хранится долговременная память до автоматического удаления?',
+        candidate: chunk('memory-settings', 'Приложение не сохраняет факты автоматически. Выберите слой и область действия. Глобальная долговременная память доступна между проектами.'),
+        score: 0.4124,
+      },
+      {
+        query: 'Сколько повторных попыток делает безопасное продолжение хода, если неизвестен результат инструмента?',
+        candidate: chunk('context-limit', 'Перед запуском агента сервер проверяет бюджет контекста и завершает ход с причиной context_limit. Внутри хода проверяется результат инструмента.'),
+        score: 0.3916,
+      },
+    ]
+
+    for (const item of cases) {
+      const ranked = fuseCandidates([], [{ chunk: item.candidate, bm25Score: -10, score: item.score }], 40)
+      expect(filterCandidates(ranked, 0.55, 5, { query: item.query, allowLexicalFallback: true })).toEqual([])
+    }
+  })
+
   it('accepts a version followed by sentence punctuation', () => {
     expect(containsAnchor('Current version is 1.0.0.', '1.0.0')).toBe(true)
   })

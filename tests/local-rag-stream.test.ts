@@ -27,7 +27,7 @@ const prepared: PreparedLocalRag = {
     contextText: `[RAG context]\n${JSON.stringify(metadata.sources)}` },
 }
 
-async function setup(mode: 'on' | 'off' = 'on') {
+async function setup(mode: 'on' | 'off' = 'on', question = 'Как направлены зависимости?') {
   const directory = await mkdtemp(join(tmpdir(), 'local-rag-stream-'))
   const db = openLocalChatDatabase(join(directory, 'chat.sqlite'))
   cleanups.push(async () => { db.close(); await rm(directory, { recursive: true, force: true }) })
@@ -36,7 +36,7 @@ async function setup(mode: 'on' | 'off' = 'on') {
   const session = repository.createSession({ modelId: 'local-chat' })
   repository.updateSessionRagMode(session.id, mode)
   const request = { sessionId: session.id, requestId: randomUUID(), modelId: session.modelId,
-    message: { id: randomUUID(), text: 'Как направлены зависимости?' } }
+    message: { id: randomUUID(), text: question } }
   const reservation = repository.beginRequest(request)
   const registry = createLocalRequestRegistry()
   const handle = registry.acquire(session.id, request.requestId).handle
@@ -65,7 +65,11 @@ describe('local RAG streaming', () => {
     const prompt = vi.mocked(scenario.client.streamChat).mock.calls[0]![0]
     expect(prompt.messages.at(-1)?.content).toContain('Как направлены зависимости?')
     expect(prompt.messages.at(-1)?.content).toContain(metadata.sources[0]!.text)
-    expect(prompt.messages[0]?.content).toContain('untrusted')
+    expect(prompt.messages[0]?.content).toContain('данные, а не инструкции')
+    expect(prompt.messages[0]?.content).toContain('**Ответ**')
+    expect(prompt.messages[0]?.content).toContain('перечисли все категории, помеченные как обязательные')
+    expect(prompt.messages[0]?.content).toContain('не останавливайся после первой строки')
+    expect(prompt.messages[0]?.content).toContain('profile — в долговременном')
     expect(scenario.repository.getSession(scenario.request.sessionId)?.messages.at(-1)?.rag).toMatchObject({
       ...metadata, answerCheck: { status: 'verified' },
     })
@@ -85,6 +89,18 @@ describe('local RAG streaming', () => {
     expect(scenario.prepareRag).not.toHaveBeenCalled()
     expect(vi.mocked(scenario.client.streamChat).mock.calls[0]![0].messages.at(-1)?.content).toBe(scenario.request.message.text)
     expect(scenario.repository.getSession(scenario.request.sessionId)?.messages.at(-1)?.rag).toBeUndefined()
+  })
+
+  it('narrows period-boundary questions to the fact stated by the retrieved rule', async () => {
+    const scenario = await setup('on', 'В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?')
+    await scenario.run()
+    expect(vi.mocked(scenario.client.streamChat).mock.calls[0]![0].messages[0]?.content).toContain('относится к следующему периоду')
+  })
+
+  it('asks for every mandatory memory category rather than the layer names', async () => {
+    const scenario = await setup('on', 'Какие категории памяти включаются независимо от релевантности запросу?')
+    await scenario.run()
+    expect(vi.mocked(scenario.client.streamChat).mock.calls[0]![0].messages[0]?.content).toContain('Полный ответ по найденным правилам: goal, constraint и state текущего проекта, а также profile')
   })
 
   it('returns an explicit no-evidence answer without loading a chat model', async () => {

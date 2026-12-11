@@ -227,12 +227,17 @@ function verifyRetrievedAnswer(text: string, sources: RagSource[], extracted?: E
   if (notFoundQuoteCount > 0) return failed('quote_not_found', entries.length, notFoundQuoteCount)
   if (conflictingCitations || hasLiteralCitation(rawAnswer, resolvedCitationIds)) return failed('citation_mismatch', entries.length)
 
-  const correctedAnswer = answer.replace(/(?:\[\d+\][ \t]*)+/gu, references => {
+  let correctedAnswer = answer.replace(/(?:\[\d+\][ \t]*)+/gu, references => {
     const corrected = references.replace(/\[(\d+)\]/gu, (_reference, id: string) => `[${resolvedCitationIds.get(id) ?? id}]`)
     return corrected === references ? references : corrected.replace(/(\[\d+\])(?:[ \t]*\1)+/gu, '$1')
   })
-  const answerCitationIds = [...correctedAnswer.matchAll(/\[(\d+)\]/gu)].map(match => match[1]!)
   const citedIds = new Set(quotes.map(item => item.citationId))
+  let answerCitationIds = [...correctedAnswer.matchAll(/\[(\d+)\]/gu)].map(match => match[1]!)
+  if (answerCitationIds.length === 0 && sources.length === 1 && citedIds.size === 1) {
+    const [citation] = citedIds
+    correctedAnswer = `${correctedAnswer.trim()} [${citation}]`
+    answerCitationIds = [citation!]
+  }
   if (answerCitationIds.length === 0 || answerCitationIds.some(id => !citedIds.has(id)) || [...citedIds].some(id => !answerCitationIds.includes(id))) return failed('citation_mismatch', entries.length)
 
   const usedSources = [...citedIds].map(id => sourcesById.get(id)!)

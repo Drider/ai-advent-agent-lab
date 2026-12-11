@@ -32,6 +32,7 @@ export async function prepareLocalRagContext(input: LocalRagInput & {
     config: input.config,
     abortSignal: input.signal,
     embeddingClient: createEmbeddingClient(input.config.embedding, localFetch),
+    allowLexicalFallback: true,
   })
   const budget = result.rankedChunks.length === 0 ? 1
     : Math.min(6_000, Math.floor((input.contextTokens - input.maxOutputTokens) / 2))
