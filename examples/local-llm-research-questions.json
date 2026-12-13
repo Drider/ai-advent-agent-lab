@@ -1,0 +1,692 @@
+{
+  "version": 1,
+  "source": "examples/rag-day21-benchmark.json",
+  "indexBuildId": "d843a416-ac6e-4fd0-a9b3-f0bfe0f5d603",
+  "questions": [
+    {
+      "id": 1,
+      "question": "Какие три слоя памяти есть у агента и какова область действия каждого?",
+      "criteria": [
+        "Краткосрочная память охватывает один диалог",
+        "Рабочая память охватывает один проект",
+        "Долговременная память глобальна или подключается к проектам"
+      ],
+      "sourceChunks": [
+        {
+          "chunkId": "af803c4c3c4f15fe108793069835500f6383aa6ed163f51cdda947f80553c375",
+          "source": "docs/agent-memory/agent-memory.md",
+          "metadata": {
+            "chunkId": "af803c4c3c4f15fe108793069835500f6383aa6ed163f51cdda947f80553c375",
+            "snapshotId": "162d6f71c4ea9d54578c51e21d2525e2068bf0e6f12f69431c8d82afea54c13a",
+            "documentId": "5daebd8d13f278092521a3a0609da66c340c32ab7acc9e79ba6a49f561b44a94",
+            "sourceId": "docs-agent-memory",
+            "source": "docs/agent-memory/agent-memory.md",
+            "sourceHash": "61334ba563cbfc108c4d64379ce0fa0b3b9161932cf698c16c2188c3861e5cef",
+            "group": "docs",
+            "sourceType": "markdown",
+            "title": "Память агента",
+            "language": "ru",
+            "strategy": "structure",
+            "ordinal": 1,
+            "start": 235,
+            "end": 1255,
+            "charCount": 1020,
+            "byteCount": 1785,
+            "contentHash": "0cde3c32b0a1641c80bc54c4fedd66eb118955d41fa2106bd94eecb53e5b06fb",
+            "sectionPath": [
+              "Память агента",
+              "Слои памяти"
+            ],
+            "sectionResolution": "exact_text",
+            "sourceSpans": [
+              {
+                "start": 235,
+                "end": 1255,
+                "lineStart": 5,
+                "lineEnd": 14
+              }
+            ],
+            "blockTypes": [
+              "heading",
+              "table",
+              "paragraph",
+              "sentence"
+            ],
+            "symbolNames": [],
+            "codeLanguage": null,
+            "forcedSplit": false
+          },
+          "text": "## Слои памяти\n\n| Слой | Что хранит | Область | Что попадает в промпт |\n| --- | --- | --- | --- |\n| Краткосрочный | Полную историю сообщений выбранного диалога, включая части вызовов инструментов | Один диалог | Историю, выбранную текущей стратегией контекста: Summary, Sliding Window, Sticky Facts или «Выключено» |\n| Рабочий | Явно сохранённые цели, ограничения, состояния, результаты и заметки | Один проект | Включённые цели, ограничения и состояние текущего проекта; релевантные заметки и результаты в оставшемся бюджете |\n| Долговременный | Явно сохранённые факты категорий «профиль», «решение» и «знание» | Глобально или через явное подключение к проектам | Доступные включённые записи профиля; релевантные знания и решения в оставшемся бюджете |\n\nРабочие и долговременные записи хранятся в разных таблицах и изменяются разными операциями. Сводки Summary и автоматически полученные Sticky Facts остаются производными данными истории; они не превращаются в подтверждённые записи без явного действия пользователя.\n\n"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "question": "Удаляются ли старые сообщения после сжатия контекста?",
+      "criteria": [
+        "Исходная история сохраняется после сжатия"
+      ],
+      "sourceChunks": [
+        {
+          "chunkId": "a7c202b1b939c1a17bc47183e93821cff3733bf79d13ce0c4cbe6c5eb9251fca",
+          "source": "docs/context-strategies/chat-context-compaction.md",
+          "metadata": {
+            "chunkId": "a7c202b1b939c1a17bc47183e93821cff3733bf79d13ce0c4cbe6c5eb9251fca",
+            "snapshotId": "53ccddc99ea72a8fcd9750bdb032f673296ab6afe44d23f11642c0fea183274a",
+            "documentId": "62e536dead7af940f4b4b9792058ae0eb9c982dca7ee9f09beb59893e69b6cdd",
+            "sourceId": "docs-chat-context-compaction",
+            "source": "docs/context-strategies/chat-context-compaction.md",
+            "sourceHash": "69d1004779e97492395b90292ef53e41acee6ae428f47206f7a5523f2aaf4062",
+            "group": "docs",
+            "sourceType": "markdown",
+            "title": "Сжатие контекста чата",
+            "language": "ru",
+            "strategy": "structure",
+            "ordinal": 0,
+            "start": 0,
+            "end": 1086,
+            "charCount": 1086,
+            "byteCount": 1880,
+            "contentHash": "afd724a2c70d244c84ac08328b18f68aacc9749d9d9d24c96a5fe0aee366a3ac",
+            "sectionPath": [
+              "Сжатие контекста диалога"
+            ],
+            "sectionResolution": "exact_text",
+            "sourceSpans": [
+              {
+                "start": 0,
+                "end": 1086,
+                "lineStart": 1,
+                "lineEnd": 8
+              }
+            ],
+            "blockTypes": [
+              "heading",
+              "paragraph",
+              "sentence"
+            ],
+            "symbolNames": [],
+            "codeLanguage": null,
+            "forcedSplit": false
+          },
+          "text": "# Сжатие контекста диалога\n\nПомимо Summary, приложение поддерживает режимы Sliding Window, Sticky Facts и «Выключено». Их сравнение на одном сценарии описано в [документе сравнения стратегий](context-strategy-comparison.md); разделы ниже подробно описывают Summary.\n\nПриложение хранит полную историю диалога, но не обязано отправлять её целиком при каждом обращении к модели. Когда история достигает заданного порога, сервер создаёт краткую сводку старых сообщений и передаёт модели эту сводку вместе с недавними сообщениями. Сводка помогает удерживать длинный разговор в контекстном окне и может уменьшить расход входных токенов на последующих запросах.\n\nСжатие не гарантирует дословного сохранения каждого факта: сводку пишет модель, а очень длинные старые результаты инструментов ограничиваются ещё до её вызова. Полные исходные сообщения продолжают храниться в SQLite и отображаться в диалоге. О сохранении истории читайте в [документации по сессиям](../chat-session-persistence.md), о фактических токенах и рублёвой оценке — в [документации по стоимости](../token-accounting.md).\n\n"
+        },
+        {
+          "chunkId": "f7de4b441af792fb2994d45fd3226cc9a817fd3f0c36ee9e2078982132183b7b",
+          "source": "docs/context-strategies/chat-context-compaction.md",
+          "metadata": {
+            "chunkId": "f7de4b441af792fb2994d45fd3226cc9a817fd3f0c36ee9e2078982132183b7b",
+            "snapshotId": "53ccddc99ea72a8fcd9750bdb032f673296ab6afe44d23f11642c0fea183274a",
+            "documentId": "62e536dead7af940f4b4b9792058ae0eb9c982dca7ee9f09beb59893e69b6cdd",
+            "sourceId": "docs-chat-context-compaction",
+            "source": "docs/context-strategies/chat-context-compaction.md",
+            "sourceHash": "69d1004779e97492395b90292ef53e41acee6ae428f47206f7a5523f2aaf4062",
+            "group": "docs",
+            "sourceType": "markdown",
+            "title": "Сжатие контекста чата",
+            "language": "ru",
+            "strategy": "structure",
+            "ordinal": 1,
+            "start": 1086,
+            "end": 1846,
+            "charCount": 760,
+            "byteCount": 1327,
+            "contentHash": "60e0b860b635ebcc88fba3e10cc1b8ad6df440d7b89b67651c89ad39f26701a4",
+            "sectionPath": [
+              "Сжатие контекста диалога",
+              "Две версии истории"
+            ],
+            "sectionResolution": "exact_text",
+            "sourceSpans": [
+              {
+                "start": 1086,
+                "end": 1846,
+                "lineStart": 9,
+                "lineEnd": 19
+              }
+            ],
+            "blockTypes": [
+              "heading",
+              "paragraph",
+              "sentence",
+              "table"
+            ],
+            "symbolNames": [],
+            "codeLanguage": null,
+            "forcedSplit": false
+          },
+          "text": "## Две версии истории\n\nСервер ведёт два представления одного диалога:\n\n| Представление | Содержимое | Назначение |\n| --- | --- | --- |\n| Полная история | Все сохранённые пользовательские сообщения, ответы и части вызовов инструментов | Восстановление диалога, интерфейс и продолжение после перезапуска. |\n| Контекст для модели | Последняя сводка старой истории и сообщения после неё | Вход очередного вызова модели. |\n\nСводка добавляется к входу модели как служебное пользовательское сообщение с пометкой `[Historical conversation summary]`. Она не записывается в таблицу `messages` как обычная реплика и не появляется в ленте сообщений. В интерфейсе её можно раскрыть в карточке «Сжатие контекста» рядом с пользовательским запросом, который запустил сжатие.\n\n"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "question": "Можно ли продолжить прерванный ход, если неизвестно, выполнился ли инструмент с побочным эффектом?",
+      "criteria": [
+        "Продолжение блокируется, если выполнение побочного эффекта нельзя подтвердить"
+      ],
+      "sourceChunks": [
+        {
+          "chunkId": "da1bc86c6904d0198d7ab89eb1880a17adaac8b151c6a8fb6f3a0b5fac81a877",
+          "source": "docs/chat-session-persistence.md",
+          "metadata": {
+            "chunkId": "da1bc86c6904d0198d7ab89eb1880a17adaac8b151c6a8fb6f3a0b5fac81a877",
+            "snapshotId": "2a60e47a595386814c6551ac0469b0d5ee07efde3b060fd0be919dd565695712",
+            "documentId": "adcafc388a74ecfa57e5451d9bf3a769356327e15445ce55223100c04c966b10",
+            "sourceId": "docs-chat-session-persistence",
+            "source": "docs/chat-session-persistence.md",
+            "sourceHash": "b252bae1b65b0601d5134b5f7a1323f9076b50dd19075afb3a5c64723f877356",
+            "group": "docs",
+            "sourceType": "markdown",
+            "title": "Сохранение сессий чата",
+            "language": "ru",
+            "strategy": "structure",
+            "ordinal": 10,
+            "start": 6393,
+            "end": 7568,
+            "charCount": 1175,
+            "byteCount": 1771,
+            "contentHash": "ef6f2a9691c721df9bfc4a3f6a8d6b76c7b784fc21d61b9a4440c02cbd4b4a6f",
+            "sectionPath": [
+              "Как сохраняется сессия чата",
+              "После прерывания и перезапуска"
+            ],
+            "sectionResolution": "exact_text",
+            "sourceSpans": [
+              {
+                "start": 6393,
+                "end": 7568,
+                "lineStart": 79,
+                "lineEnd": 83
+              }
+            ],
+            "blockTypes": [
+              "heading",
+              "paragraph",
+              "sentence"
+            ],
+            "symbolNames": [],
+            "codeLanguage": null,
+            "forcedSplit": false
+          },
+          "text": "## После прерывания и перезапуска\n\nПри запуске сервера ходы, оставшиеся в состоянии `running`, переводятся в `interrupted`; частичные ответы помечаются прерванными. Действие «Продолжить» создаёт **новый** ход и сохраняет в нём отдельную пользовательскую реплику. Ответ получает новый ID, поэтому продолжение не конфликтует с предыдущим сообщением ассистента. Перед этим сервер проверяет неопределённые результаты инструментов и блокирует продолжение, если побочный эффект нельзя подтвердить. Во время продолжения инструменты, меняющие данные, отключены. См. [`chat-recovery.ts`](../server/plugins/chat-recovery.ts), [`turn-repository.ts`](../server/persistence/turn-repository.ts) и [`chat.post.ts`](../server/api/chat.post.ts).\n\nСписок сессий и выбранный диалог загружаются через `GET /api/sessions` и `GET /api/sessions/:id`. Для копии работающей базы используйте `npm run backup:chat`: скрипт применяет SQLite Backup API, поскольку при режиме WAL копирования одного файла `chat.sqlite` недостаточно. См. [`session-repository.ts`](../server/persistence/session-repository.ts), [`db.ts`](../server/persistence/db.ts) и [`backup-chat-db.mjs`](../scripts/backup-chat-db.mjs).\n"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "question": "Что произойдёт с MCP-пайплайном, если поиск не найдёт документов?",
+      "criteria": [
+        "Сам шаг search завершается completed при пустой выдаче",
+        "Последующие шаги получают skipped"
+      ],
+      "sourceChunks": [
+        {
+          "chunkId": "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+          "source": "docs/mcp-composition.md",
+          "metadata": {
+            "chunkId": "d073580eea6431cfa52c4251ed8190bf45335d1501b13470b0fd6e26896004b2",
+            "snapshotId": "c78371dc84514e13f4b6bb47d6c8815d6e8f702aad59e85639bf0dcc9877a31e",
+            "documentId": "5041037d826b1c00a05a4dfb5e53d0304c5845049a48badac6320c4f996ad854",
+            "sourceId": "docs-mcp-composition",
+            "source": "docs/mcp-composition.md",
+            "sourceHash": "707fa69a9c43409f230fb06d99c552d6e0c8dafae795c5c4e1f15c4728fc642f",
+            "group": "docs",
+            "sourceType": "markdown",
+            "title": "Композиция MCP-инструментов",
+            "language": "ru",
+            "strategy": "structure",
+            "ordinal": 5,
+            "start": 4224,
+            "end": 5398,
+            "charCount": 1174,
+            "byteCount": 1895,
+            "contentHash": "0f8b62419820b34e3635a58af08e34a564df51971ba570a75995bd760087d2fc",
+            "sectionPath": [
+              "MCP-пайплайн: поиск, сводка и сохранение",
+              "Остановка и результат"
+            ],
+            "sectionResolution": "exact_text",
+            "sourceSpans": [
+              {
+                "start": 4224,
+                "end": 5398,
+                "lineStart": 47,
+                "lineEnd": 57
+              }
+            ],
+            "blockTypes": [
+              "table",
+              "paragraph",
+              "sentence"
+            ],
+            "symbolNames": [],
+            "codeLanguage": null,
+            "forcedSplit": false
+          },
+          "text": "| `reasonCode` | Когда возникает | Что проверить |\n| --- | --- | --- |\n| `invalid_input` | Для корпуса не передан запрос, нормализованные документы или имя файла не прошли проверку, либо пайплайн вызван второй раз за ход. | Аргументы `run_mcp_pipeline` и ограничения выше. |\n| `no_matches` | Поиск вернул пустой массив. | Запрос, корпус или переданные документы. |\n| `mcp_error` | MCP-инструмент вернул ошибку или вызов завершился исключением. | Сообщение шага, доступность сервера и права на каталог результатов. |\n| `invalid_output` | Нет JSON, нарушена схема ответа, указан чужой `sourceId` или сохранение подтвердило другое имя либо неположительный размер. | Ответ указанного MCP-инструмента. |\n| `empty_summary` | `summarize` вернул пустую сводку. | Найденные документы и ответ `summarize`. |\n| `cancelled` | Вызов прерван. | Состояние запроса в чате; следующий шаг не запускается. |\n\n`stoppedAt` указывает шаг остановки. Последующие шаги получают `skipped`. При пустом поиске сам `search` имеет `completed`, поскольку инструмент успешно ответил нулём совпадений. При ошибке вызова шаг имеет `failed`. Если вход отвергнут до вызова MCP, шаги могут остаться `skipped`.\n\n"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "question": "В какой отчёт попадёт значение, собранное точно на конечной границе отчётного периода?",
+      "criteria": [
+        "Значение относится к следующему отчётному периоду"
+      ],
+      "sourceChunks": [
+        {
+          "chunkId": "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+          "source": "docs/scheduler.md",
+          "metadata": {
+            "chunkId": "693f299c5296737ad00cb21240984fe393d9ed1a82fd0edff20f8d437ac915ba",
+            "snapshotId": "fdb0917efc8c7af94ab4d6017047786e6b5dcc6f77195228a26dd5540accea2b",
+            "documentId": "b548872f56269642d0fcaaccc8e503d0531b774aaad43ed830a8166ba6b2d19e",
+            "sourceId": "docs-scheduler",
+            "source": "docs/scheduler.md",
+            "sourceHash": "e6db60ca3bff950c9d8d74648a7237fa03b79a37deb1f9692d4041debdba7181",
+            "group": "docs",
+            "sourceType": "markdown",
+            "title": "Планировщик",
+            "language": "ru",
+            "strategy": "structure",
+            "ordinal": 4,
+            "start": 2822,
+            "end": 3769,
+            "charCount": 947,
+            "byteCount": 1673,
+            "contentHash": "76613bca297b5d69b02cae39f5af83fb82885015d54c42b872b62774faf42ce1",
+            "sectionPath": [
+              "Планировщик фоновых заданий",
+              "Как выполняется расписание"
+            ],
+            "sectionResolution": "exact_text",
+            "sourceSpans": [
+              {
+                "start": 2822,
+                "end": 3769,
+                "lineStart": 39,
+                "lineEnd": 46
+              }
+            ],
+            "blockTypes": [
+              "heading",
+              "paragraph",
+              "sentence"
+            ],
+            "symbolNames": [],
+            "codeLanguage": null,
+            "forcedSplit": false
+          },
+          "text": "## Как выполняется расписание\n\nСервер запускает фоновый цикл при старте Nuxt и проверяет сроки примерно каждые 15 секунд. Для каждого срока сбора он вызывает локальный MCP-сервер: `get_data` получает значение источника, а `save_result` сохраняет его в `data/chat.sqlite`. Уникальная пара «задание — срок» защищает от повторной записи одного запуска.\n\nЕсли сервер пропустил срок сбора не более чем на пять минут, планировщик выполняет его при следующей проверке. Более старые сроки он помечает как `missed`: данные источника задним числом не запрашиваются. Ошибка получения или сохранения данных создаёт запуск со статусом `failed` и текстом ошибки.\n\nКаждый срок отчёта закрывает полуоткрытый период `[предыдущий срок отчёта, текущий срок отчёта)`. Значение, собранное точно на конечной границе, относится к следующему периоду. Отчёт хранит количество успешных, неуспешных и пропущенных запусков, а также ссылки на сохранённые результаты периода.\n\n"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "question": "Изменится ли профиль существующих диалогов при смене профиля по умолчанию?",
+      "criteria": [
+        "Смена профиля по умолчанию не меняет профиль существующего диалога"
+      ],
+      "sourceChunks": [
+        {
+          "chunkId": "f4c1b63bc51479a304cb9840b8f18e715279037daefd7e45f3d8d150c50e34f2",
+          "source": "docs/user-profiles.md",
+          "metadata": {
+            "chunkId": "f4c1b63bc51479a304cb9840b8f18e715279037daefd7e45f3d8d150c50e34f2",
+            "snapshotId": "f8912ca24fa22cfa2b0c2629aaa0fab1dd50caa0de762850d2e4e25a20f2dc22",
+            "documentId": "cc91d93dba49fada0c42d7a2d4b8d356ff344ee8044727ad408daf1316d4b401",
+            "sourceId": "docs-user-profiles",
+            "source": "docs/user-profiles.md",
+            "sourceHash": "7384f501125ec6213735313521b9370de2183e3733daccf888722af47a05404f",
+            "group": "docs",
+            "sourceType": "markdown",
+            "title": "Профили пользователя",
+            "language": "ru",
+            "strategy": "structure",
+            "ordinal": 3,
+            "start": 2187,
+            "end": 3380,
+            "charCount": 1193,
+            "byteCount": 2169,
+            "contentHash": "8e11f1cfd1a04c34b869847dbc374c086c99b4fcbdf46afc7a095caff274a34a",
+            "sectionPath": [
+              "Профили пользователя",
+              "Когда изменения начинают действовать"
+            ],
+            "sectionResolution": "exact_text",
+            "sourceSpans": [
+              {
+                "start": 2187,
+                "end": 3380,
+                "lineStart": 30,
+                "lineEnd": 42
+              }
+            ],
+            "blockTypes": [
+              "heading",
+              "table",
+              "paragraph",
+              "sentence"
+            ],
+            "symbolNames": [],
+            "codeLanguage": null,
+            "forcedSplit": false
+          },
+          "text": "## Когда изменения начинают действовать\n\n| Действие | Результат |\n| --- | --- |\n| Выбор профиля в шапке чата | Меняет только текущий диалог. Следующее сообщение использует выбранный профиль. Во время генерации выбор недоступен. |\n| Редактирование профиля | Следующий ход каждого диалога, которому назначен профиль, использует новую версию. Уже выполняющийся ответ сохраняет прежний снимок. |\n| Смена профиля по умолчанию | Влияет на новые диалоги. Назначения существующих диалогов не меняются. |\n| Создание ветки | Ветка наследует профиль родительского диалога на момент создания. Дальше выбор профиля у каждой ветки независим. |\n\nПри первом запуске или обновлении существующей базы приложение создаёт пустой профиль «Основной». Он назначается существующим диалогам и становится профилем по умолчанию. Пустые инструкции допустимы: профиль остаётся назначенным, но не добавляет пользовательских предпочтений.\n\nПеред началом хода сервер считывает назначенный профиль и фиксирует его название, ревизию и полный текст инструкций. Один снимок действует на всех шагах этого хода, в том числе после вызовов инструментов. Команда продолжения запускает новый ход и получает актуальную версию профиля.\n\n"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "question": "Какие категории памяти включаются независимо от релевантности запросу?",
+      "criteria": [
+        "Независимо от релевантности включаются goal, constraint, state и profile"
+      ],
+      "sourceChunks": [
+        {
+          "chunkId": "0852d19e59c99c07efb30b4ba1b4aba008d9c330b11263c9fcb42e5f78453068",
+          "source": "docs/agent-memory/agent-memory.md",
+          "metadata": {
+            "chunkId": "0852d19e59c99c07efb30b4ba1b4aba008d9c330b11263c9fcb42e5f78453068",
+            "snapshotId": "162d6f71c4ea9d54578c51e21d2525e2068bf0e6f12f69431c8d82afea54c13a",
+            "documentId": "5daebd8d13f278092521a3a0609da66c340c32ab7acc9e79ba6a49f561b44a94",
+            "sourceId": "docs-agent-memory",
+            "source": "docs/agent-memory/agent-memory.md",
+            "sourceHash": "61334ba563cbfc108c4d64379ce0fa0b3b9161932cf698c16c2188c3861e5cef",
+            "group": "docs",
+            "sourceType": "markdown",
+            "title": "Память агента",
+            "language": "ru",
+            "strategy": "structure",
+            "ordinal": 10,
+            "start": 8328,
+            "end": 9493,
+            "charCount": 1165,
+            "byteCount": 1960,
+            "contentHash": "f478d4fd720323963964044964b3d4207725ded5758d44734069aa750bbc7b47",
+            "sectionPath": [
+              "Память агента",
+              "Правила включения и бюджеты"
+            ],
+            "sectionResolution": "exact_text",
+            "sourceSpans": [
+              {
+                "start": 8328,
+                "end": 9493,
+                "lineStart": 67,
+                "lineEnd": 76
+              }
+            ],
+            "blockTypes": [
+              "heading",
+              "paragraph",
+              "sentence",
+              "table"
+            ],
+            "symbolNames": [],
+            "codeLanguage": null,
+            "forcedSplit": false
+          },
+          "text": "## Правила включения и бюджеты\n\nПеред ходом агент создаёт неизменяемый снимок памяти по независимым правилам трёх слоёв:\n\n| Слой | Правило отбора | Что исключается |\n| --- | --- | --- |\n| Краткосрочный | Только история текущего диалога. «Выключено» передаёт всю историю; Sliding Window — последние N сообщений; Sticky Facts — факты и последние N сообщений; Summary — сводку старой части и свежий хвост, а до первого сжатия — историю целиком. | История соседних диалогов, очищенные сообщения и производные от них данные. Подробности — в [описании стратегий](../context-strategies/chat-context-compaction.md). |\n| Рабочий | Включённые `goal`, `constraint`, `state` текущего проекта обязательны. `note` и `result` добавляются по релевантности и бюджету. | Отключённые записи, записи других проектов, нерелевантные заметки и результаты. Без проекта слой пуст. |\n| Долговременный | Из включённых глобальных фактов и фактов текущего проекта `profile` обязательны; `knowledge` и `decision` добавляются по релевантности и бюджету. | Отключённые и неподключённые факты, факты других проектов, нерелевантные знания и решения. Без проекта доступны только глобальные факты. |\n\n"
+        },
+        {
+          "chunkId": "722e5d752303fd74d5310f45155411db13c5e1272668f99742580fd3f20a9e01",
+          "source": "server/memory/selection.ts",
+          "metadata": {
+            "chunkId": "722e5d752303fd74d5310f45155411db13c5e1272668f99742580fd3f20a9e01",
+            "snapshotId": "33dd9d23aa7a58c6e239b381dc8084792b03e82b48a4318a92646982a7b9d92b",
+            "documentId": "a6e05f497692eda0ade34a11867ff3e78cc58e50b61c3742d74689f14b2735b5",
+            "sourceId": "code-memory-selection",
+            "source": "server/memory/selection.ts",
+            "sourceHash": "ee8b3eb77b323e5aad717ffbce5f4575c1323ca0bb9bfa933cb32a990c12046e",
+            "group": "code",
+            "sourceType": "code",
+            "title": "Отбор памяти",
+            "language": "typescript",
+            "strategy": "structure",
+            "ordinal": 0,
+            "start": 0,
+            "end": 1029,
+            "charCount": 1029,
+            "byteCount": 1166,
+            "contentHash": "6e1a81cf460eb148b0665485095fd2714741e2c3a043189551f784f5e1161133",
+            "sectionPath": [],
+            "sectionResolution": "none",
+            "sourceSpans": [
+              {
+                "start": 0,
+                "end": 1029,
+                "lineStart": 1,
+                "lineEnd": 16
+              }
+            ],
+            "blockTypes": [
+              "function"
+            ],
+            "symbolNames": [
+              "entryLine"
+            ],
+            "codeLanguage": "typescript",
+            "forcedSplit": false
+          },
+          "text": "import type { UIMessage } from 'ai'\nimport type { LongTermFact, MemoryExclusionRef, WorkingMemoryEntry } from '../../shared/memory'\n\ntype Entry = WorkingMemoryEntry | LongTermFact\ntype PromptEntry = Pick<Entry, 'category' | 'key' | 'value' | 'updatedAt'>\nconst REQUIRED_CATEGORIES = new Set(['goal', 'constraint', 'state', 'profile'])\nconst STOP_WORDS = new Set('the and for with from this that what how why are was were you your about into in to of is it as an at by be on or if do not can does have has our это что как почему для или при про где когда есть все его она они мне нас вам уже еще так на по не но да из за от до со ко то мы вы он ей ее был была было были кто чем этот эта эти тот'.split(' '))\n\nfunction entryLine(entry: PromptEntry): string {\n  const updatedAt = new Date(entry.updatedAt)\n  const formatted = Number.isNaN(updatedAt.getTime())\n    ? entry.updatedAt\n    : `${updatedAt.toISOString().slice(0, 16).replace('T', ' ')} UTC`\n  return `- [${entry.category}] ${entry.key} (${formatted}): ${entry.value}`\n}\n\n"
+        },
+        {
+          "chunkId": "96e9800eba431401024fbd0e722bdd729610454ca65f53a61fee0895d13e0d62",
+          "source": "server/memory/selection.ts",
+          "metadata": {
+            "chunkId": "96e9800eba431401024fbd0e722bdd729610454ca65f53a61fee0895d13e0d62",
+            "snapshotId": "33dd9d23aa7a58c6e239b381dc8084792b03e82b48a4318a92646982a7b9d92b",
+            "documentId": "a6e05f497692eda0ade34a11867ff3e78cc58e50b61c3742d74689f14b2735b5",
+            "sourceId": "code-memory-selection",
+            "source": "server/memory/selection.ts",
+            "sourceHash": "ee8b3eb77b323e5aad717ffbce5f4575c1323ca0bb9bfa933cb32a990c12046e",
+            "group": "code",
+            "sourceType": "code",
+            "title": "Отбор памяти",
+            "language": "typescript",
+            "strategy": "structure",
+            "ordinal": 3,
+            "start": 2419,
+            "end": 3551,
+            "charCount": 1132,
+            "byteCount": 1132,
+            "contentHash": "e21991b08ebeb487ab4ec8ceeda396507be24e9d1ddaaa6893def54068696500",
+            "sectionPath": [],
+            "sectionResolution": "none",
+            "sourceSpans": [
+              {
+                "start": 2419,
+                "end": 3551,
+                "lineStart": 49,
+                "lineEnd": 71
+              }
+            ],
+            "blockTypes": [
+              "function"
+            ],
+            "symbolNames": [
+              "selectMemoryEntries"
+            ],
+            "codeLanguage": "typescript",
+            "forcedSplit": true
+          },
+          "text": "export function selectMemoryEntries<T extends Entry>(\n  candidates: T[],\n  query: string,\n  budgetTokens: number,\n  title: string,\n): { entries: T[]; exclusions: Array<Omit<MemoryExclusionRef, 'layer'>> } {\n  const queryWords = words(query)\n  const entries: T[] = []\n  const exclusions: Array<Omit<MemoryExclusionRef, 'layer'>> = []\n  const optional: Array<{ entry: T; score: number; bytes: number }> = []\n  let bytes = Buffer.byteLength(JSON.stringify({ role: 'user', parts: [{ type: 'text', text: memoryText(title, []) }] }), 'utf8')\n  for (const entry of [...candidates].sort(compareEntries)) {\n    if (!entry.enabled) {\n      exclusions.push({ id: entry.id, revision: entry.revision, reason: 'disabled' })\n    } else if (REQUIRED_CATEGORIES.has(entry.category)) {\n      entries.push(entry)\n      bytes += entryBytes(entry)\n    } else {\n      const score = [...words(`${entry.key} ${entry.value}`)].filter(word => queryWords.has(word)).length\n      if (score === 0) exclusions.push({ id: entry.id, revision: entry.revision, reason: 'not_relevant' })\n      else optional.push({ entry, score, bytes: entryBytes(entry) })\n    }\n  }\n"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "question": "Что вернёт sumUsage для inputTokens, если у одного шага значение равно 100, а у другого отсутствует?",
+      "criteria": [
+        "inputTokens будет undefined, а не 100"
+      ],
+      "sourceChunks": [
+        {
+          "chunkId": "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+          "source": "server/agent/token-usage.ts",
+          "metadata": {
+            "chunkId": "6dc82eb6245dd9e772f35e8e4a17d0c5fd922a445b5269149cb06e7306c496f9",
+            "snapshotId": "5887de90fed9806f11eae36ae1871cda020d001f0d14e660a00c89d6e3fe182a",
+            "documentId": "b57acb7bfd983f6690ff704e3d6250cf89eddd87bfcebbad62bcada0c2ee0223",
+            "sourceId": "code-token-usage",
+            "source": "server/agent/token-usage.ts",
+            "sourceHash": "abd93020fb1cfd78ef7548954c9c53db7dce6ed652093fb1279d61d22e107513",
+            "group": "code",
+            "sourceType": "code",
+            "title": "Учёт токенов",
+            "language": "typescript",
+            "strategy": "structure",
+            "ordinal": 3,
+            "start": 1772,
+            "end": 2856,
+            "charCount": 1084,
+            "byteCount": 1084,
+            "contentHash": "6a81ac89f8c663d23dccc0ce07ff05719839efaa21b15d44783aec99b552faa9",
+            "sectionPath": [],
+            "sectionResolution": "none",
+            "sourceSpans": [
+              {
+                "start": 1772,
+                "end": 2856,
+                "lineStart": 36,
+                "lineEnd": 64
+              }
+            ],
+            "blockTypes": [
+              "function"
+            ],
+            "symbolNames": [
+              "sumUsage",
+              "sum"
+            ],
+            "codeLanguage": "typescript",
+            "forcedSplit": false
+          },
+          "text": "export function sumUsage(steps: StepWithUsage[]): LanguageModelUsage | undefined {\n  if (steps.length === 0) {\n    return undefined\n  }\n\n  const usages = steps.map(step => getTokenUsage(step.usage))\n  const sum = (selector: (usage: LanguageModelUsage) => number | undefined) => {\n    const counts = usages.map(selector)\n    return counts.some(count => count === undefined)\n      ? undefined\n      : counts.reduce<number>((total, count) => total + (count ?? 0), 0)\n  }\n\n  return {\n    inputTokens: sum(usage => usage.inputTokens),\n    inputTokenDetails: {\n      noCacheTokens: sum(usage => usage.inputTokenDetails.noCacheTokens),\n      cacheReadTokens: sum(usage => usage.inputTokenDetails.cacheReadTokens),\n      cacheWriteTokens: sum(usage => usage.inputTokenDetails.cacheWriteTokens),\n    },\n    outputTokens: sum(usage => usage.outputTokens),\n    outputTokenDetails: {\n      textTokens: sum(usage => usage.outputTokenDetails.textTokens),\n      reasoningTokens: sum(usage => usage.outputTokenDetails.reasoningTokens),\n    },\n    totalTokens: sum(usage => usage.totalTokens),\n  }\n}\n\n"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "question": "В какую сторону должны быть направлены зависимости в чистой архитектуре?",
+      "criteria": [
+        "Зависимости направлены внутрь, к высокоуровневым политикам"
+      ],
+      "sourceChunks": [
+        {
+          "chunkId": "37ec1ee3e338fd547d46eb16d81740531ac9f00101be03447e9b88e83289fda6",
+          "source": "data/rag/sources/clean-architecture.pdf",
+          "metadata": {
+            "chunkId": "37ec1ee3e338fd547d46eb16d81740531ac9f00101be03447e9b88e83289fda6",
+            "snapshotId": "fc4a90f7f19a77868137cc97ff36880f17625dc0943dc611daac98f66cd47e8b",
+            "documentId": "6d5d7ed3a86028582980489e7db81ebc3b1501d96a077311554fde616ff87436",
+            "sourceId": "book-clean-architecture",
+            "source": "data/rag/sources/clean-architecture.pdf",
+            "sourceHash": "907e63f92af47c72be9cd85c14b1d32ac0651a535397c48ce26543c373dcaa3d",
+            "group": "book",
+            "sourceType": "pdf",
+            "title": "Чистая архитектура. Искусство разработки программного обеспечения",
+            "language": "ru",
+            "strategy": "structure",
+            "ordinal": 325,
+            "start": 301112,
+            "end": 302272,
+            "charCount": 1160,
+            "byteCount": 2049,
+            "contentHash": "7b57fe3834515f7f6e080902c866ff6d350dea73c67f08abe9b0f159fb5d003f",
+            "sectionPath": [
+              "22. Чистая архитектура",
+              "Правило зависимостей"
+            ],
+            "sectionResolution": "exact_text",
+            "sourceSpans": [
+              {
+                "start": 301112,
+                "end": 301790,
+                "page": 233,
+                "lineStart": 2,
+                "lineEnd": 14
+              },
+              {
+                "start": 301792,
+                "end": 302272,
+                "page": 234,
+                "lineStart": 1,
+                "lineEnd": 9
+              }
+            ],
+            "blockTypes": [
+              "sentence",
+              "heading"
+            ],
+            "symbolNames": [],
+            "codeLanguage": null,
+            "forcedSplit": false
+          },
+          "text": "Правило зависимостей \nКонцентрические круги на рис. 22.1 представляют разные уровни\nпрограммного   обеспечения.   Чем   ближе   к   центру,   тем   выше\nуровень.   Внешние   круги   —   это   механизмы.   Внутренние   —\nполитики.\nГлавным правилом, приводящим эту архитектуру в действие,\nявляется   правило зависимостей   (Dependency Rule): \nЗависимости в исходном коде должны быть направлены внутрь, в\nсторону высокоуровневых политик. \nНичто во внутреннем круге ничего не знает о внешних кругах.\nНапример, имена, объявленные во внешних кругах, не должны\nупоминаться в коде, находящемся во внутренних кругах. Сюда\nотносятся   функции,   классы,   переменные   и   любые   другие \n\nименованные элементы программы.\nТочно   так   же   форматы   данных,   объявленные   во   внешних\nкругах, не должны использоваться во внутренних, особенно если\nэти форматы генерируются фреймворком во внешнем круге. Ничто\nво внешнем круге не должно влиять на внутренние круги. \nСущности \nСущности заключают в себе критические бизнес-правила уровня\nпредприятия.   Сущность   может   быть   объектом   с   методами   или\nнабором структур данных и функций. Сама организация не важна,\n"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "question": "Как Роберт Мартин формулирует принцип единственной ответственности — SRP?",
+      "criteria": [
+        "Модуль должен отвечать за одного и только одного актора"
+      ],
+      "sourceChunks": [
+        {
+          "chunkId": "6af6221a47dc8ff2a670ff36bc3b4adfd7dd204b67d0cf443b688192fc2a1b7b",
+          "source": "data/rag/sources/clean-architecture.pdf",
+          "metadata": {
+            "chunkId": "6af6221a47dc8ff2a670ff36bc3b4adfd7dd204b67d0cf443b688192fc2a1b7b",
+            "snapshotId": "fc4a90f7f19a77868137cc97ff36880f17625dc0943dc611daac98f66cd47e8b",
+            "documentId": "6d5d7ed3a86028582980489e7db81ebc3b1501d96a077311554fde616ff87436",
+            "sourceId": "book-clean-architecture",
+            "source": "data/rag/sources/clean-architecture.pdf",
+            "sourceHash": "907e63f92af47c72be9cd85c14b1d32ac0651a535397c48ce26543c373dcaa3d",
+            "group": "book",
+            "sourceType": "pdf",
+            "title": "Чистая архитектура. Искусство разработки программного обеспечения",
+            "language": "ru",
+            "strategy": "structure",
+            "ordinal": 107,
+            "start": 101535,
+            "end": 102680,
+            "charCount": 1145,
+            "byteCount": 2055,
+            "contentHash": "3c7a43c8bdac5dd0a4568f6c93ecac9a67e97730cb378229380432bf6bd70b40",
+            "sectionPath": [
+              "7. Принцип единственной ответственности"
+            ],
+            "sectionResolution": "exact_text",
+            "sourceSpans": [
+              {
+                "start": 101535,
+                "end": 102443,
+                "page": 83,
+                "lineStart": 15,
+                "lineEnd": 30
+              },
+              {
+                "start": 102445,
+                "end": 102680,
+                "page": 84,
+                "lineStart": 1,
+                "lineEnd": 5
+              }
+            ],
+            "blockTypes": [
+              "sentence"
+            ],
+            "symbolNames": [],
+            "codeLanguage": null,
+            "forcedSplit": false
+          },
+          "text": "Модуль   должен   отвечать   за   одного   и   только   за   одного\nпользователя или заинтересованное лицо. \nК сожалению, слова «пользователь» и «заинтересованное лицо»\nне совсем правильно использовать здесь, потому что одного и того\nже изменения системы могут желать несколько пользователей или\nзаинтересованных   лиц.   Более   правильным   выглядит   понятие\nгруппы,   состоящей   из   одного   или   нескольких   лиц,   желающих\nданного изменения. Мы будем называть такие группы   акторами \n(actor).\nСоответственно, окончательная версия принципа единственной\nответственности выглядит так: \nМодуль должен отвечать за одного и только за одного актора. \nТеперь определим, что означает слово «модуль». Самое простое\nопределение — файл с исходным кодом. В большинстве случаев это\nопределение   можно   принять.   Однако   некоторые   языки   среды\nразработки не используют исходные файлы для хранения кода. В \n\nтаких случаях модуль — это просто связный набор функций и\nструктур данных.\nСлово   «связный»   подразумевает   принцип   единственной\nответственности. Связность — это сила, которая связывает код,\nответственный за единственного актора.\n"
+        }
+      ]
+    }
+  ]
+}

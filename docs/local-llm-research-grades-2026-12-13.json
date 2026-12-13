@@ -1,0 +1,32 @@
+{
+  "createdAt": "2026-12-13",
+  "sourceQuestions": "examples/local-llm-research-questions.json",
+  "sourceAnswers": "docs/local-llm-research-results-2026-12-13.jsonl",
+  "method": "Manual binary semantic scoring against the question criteria. Each of three repeated answers for a question and configuration was identical, so each unique answer was graded once and its score applies to all repeats. Citation format was not scored separately.",
+  "configurationOrder": [
+    "4b-q4-8k",
+    "4b-q8-8k",
+    "2b-q4-8k",
+    "2b-q8-8k",
+    "4b-q4-4k",
+    "4b-q4-16k",
+    "4b-q4-structured",
+    "4b-q4-example"
+  ],
+  "questionOrder": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "correctness": {
+    "4b-q4-8k": [true, true, true, false, true, true, true, true, true, true],
+    "4b-q8-8k": [true, true, true, false, true, true, true, true, true, true],
+    "2b-q4-8k": [true, true, true, false, true, true, true, true, true, true],
+    "2b-q8-8k": [true, true, true, false, true, true, true, false, true, true],
+    "4b-q4-4k": [true, true, true, false, true, true, true, true, true, true],
+    "4b-q4-16k": [true, true, true, false, true, true, true, true, true, true],
+    "4b-q4-structured": [true, true, true, false, true, true, true, true, true, true],
+    "4b-q4-example": [true, true, true, false, true, true, true, true, true, true]
+  },
+  "notes": [
+    "Question 4 is scored incorrect for 4B Q4 and Q8 because both answers call no_matches an error, while the source defines it as a reasonCode. They otherwise describe search=completed and following steps=skipped.",
+    "Question 4 is incomplete for 2B Q4, the structured prompt, and the example prompt because they omit that following steps are skipped. The 2B Q8 answer incorrectly says the pipeline can continue and produce empty_summary.",
+    "The 2B Q8 answer to question 8 refuses to answer despite the exact evidence being present in the supplied context."
+  ]
+}

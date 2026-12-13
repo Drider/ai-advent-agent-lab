@@ -15,6 +15,8 @@
     "rag:day24": "node --env-file-if-exists=.env scripts/rag-day24-evaluate.ts",
     "rag:contextual-evaluate": "node --env-file-if-exists=.env scripts/rag-contextual-evaluate.ts",
     "rag:compare-day21": "node --env-file-if-exists=.env scripts/rag-compare-day21.ts",
+    "local:llm-benchmark": "node --env-file-if-exists=.env scripts/local-llm-benchmark.mjs",
+    "local:llm-memory": "node --env-file-if-exists=.env scripts/local-llm-memory-snapshot.mjs",
     "rag:inspect": "node --env-file-if-exists=.env scripts/rag-index.ts inspect",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
