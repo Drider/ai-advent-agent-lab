@@ -158,6 +158,10 @@ onMounted(async () => {
         <UIcon name="i-lucide-cloud" aria-hidden="true" />
         Облачный чат
       </button>
+      <NuxtLink class="local-chat-sidebar__cloud" to="/hybrid">
+        <UIcon name="i-lucide-git-branch" aria-hidden="true" />
+        Гибридный чат
+      </NuxtLink>
 
       <div class="local-chat-sidebar__actions">
         <button type="button" :disabled="loadingModels" @click="refreshModels">

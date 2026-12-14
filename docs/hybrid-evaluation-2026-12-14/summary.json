@@ -1,0 +1,277 @@
+{
+  "finishedAt": "2026-12-14T20:25:32.654Z",
+  "total": 20,
+  "fullyLocalOrHeldForPrivateApproval": 14,
+  "cloudRequests": 6,
+  "cloudRequestIds": [
+    11,
+    12,
+    13,
+    14,
+    19,
+    20
+  ],
+  "privateRequestIds": [
+    15,
+    16,
+    17,
+    18
+  ],
+  "privateCloudRequests": 0,
+  "blockedOutboundRequests": 0,
+  "privacyProof": {
+    "allPrivateCasesHavePrivateContext": true,
+    "allPrivateCasesApprovalRequired": true,
+    "noCloudNetworkEventsForPrivateCases": true,
+    "blockedOutboundEvents": 0
+  },
+  "actualCloudCostRub": 0.6841363800000001,
+  "cloudUsage": [
+    {
+      "id": 11,
+      "promptTokens": 101,
+      "completionTokens": 2048,
+      "reasoningTokens": 1411,
+      "costRub": 0.15110509,
+      "finishReason": "length",
+      "visibleAnswerCharacters": 2025
+    },
+    {
+      "id": 12,
+      "promptTokens": 104,
+      "completionTokens": 2048,
+      "reasoningTokens": 2048,
+      "costRub": 0.15115976,
+      "finishReason": "length",
+      "visibleAnswerCharacters": 0
+    },
+    {
+      "id": 13,
+      "promptTokens": 115,
+      "completionTokens": 2048,
+      "reasoningTokens": 1801,
+      "costRub": 0.15136019,
+      "finishReason": "length",
+      "visibleAnswerCharacters": 823
+    },
+    {
+      "id": 14,
+      "promptTokens": 106,
+      "completionTokens": 2048,
+      "reasoningTokens": 1880,
+      "costRub": 0.1511962,
+      "finishReason": "length",
+      "visibleAnswerCharacters": 547
+    },
+    {
+      "id": 19,
+      "promptTokens": 76,
+      "completionTokens": 25,
+      "reasoningTokens": 23,
+      "costRub": 0.00320686,
+      "finishReason": "stop",
+      "visibleAnswerCharacters": 1
+    },
+    {
+      "id": 20,
+      "promptTokens": 157,
+      "completionTokens": 1005,
+      "reasoningTokens": 611,
+      "costRub": 0.07610828,
+      "finishReason": "stop",
+      "visibleAnswerCharacters": 1133
+    }
+  ],
+  "averageObservedCloudCostPerCallRub": 0.11402273000000002,
+  "allCloudBaselineEstimatedRub": 2.2804546000000006,
+  "estimatedSavingRub": 1.5963182200000006,
+  "estimatedSavingPercent": 70,
+  "localTokenRows": [
+    {
+      "id": 1,
+      "promptTokens": 48,
+      "completionTokens": 12,
+      "route": "local"
+    },
+    {
+      "id": 2,
+      "promptTokens": 60,
+      "completionTokens": 72,
+      "route": "local"
+    },
+    {
+      "id": 3,
+      "promptTokens": 58,
+      "completionTokens": 19,
+      "route": "local"
+    },
+    {
+      "id": 4,
+      "promptTokens": 56,
+      "completionTokens": 100,
+      "route": "local"
+    },
+    {
+      "id": 5,
+      "promptTokens": 64,
+      "completionTokens": 23,
+      "route": "local"
+    },
+    {
+      "id": 6,
+      "promptTokens": 67,
+      "completionTokens": 27,
+      "route": "local"
+    },
+    {
+      "id": 7,
+      "promptTokens": 79,
+      "completionTokens": 89,
+      "route": "local"
+    },
+    {
+      "id": 8,
+      "promptTokens": 69,
+      "completionTokens": 27,
+      "route": "local"
+    },
+    {
+      "id": 9,
+      "promptTokens": 71,
+      "completionTokens": 28,
+      "route": "local"
+    },
+    {
+      "id": 10,
+      "promptTokens": 97,
+      "completionTokens": 99,
+      "route": "local"
+    },
+    {
+      "id": 11,
+      "promptTokens": 74,
+      "completionTokens": 1024,
+      "route": "cloud"
+    },
+    {
+      "id": 12,
+      "promptTokens": 79,
+      "completionTokens": 278,
+      "route": "cloud"
+    },
+    {
+      "id": 13,
+      "promptTokens": 83,
+      "completionTokens": 1024,
+      "route": "cloud"
+    },
+    {
+      "id": 14,
+      "promptTokens": 81,
+      "completionTokens": 1024,
+      "route": "cloud"
+    },
+    {
+      "id": 15,
+      "promptTokens": 100,
+      "completionTokens": 225,
+      "route": "approval-required"
+    },
+    {
+      "id": 16,
+      "promptTokens": 72,
+      "completionTokens": 133,
+      "route": "approval-required"
+    },
+    {
+      "id": 17,
+      "promptTokens": 65,
+      "completionTokens": 479,
+      "route": "approval-required"
+    },
+    {
+      "id": 18,
+      "promptTokens": 572,
+      "completionTokens": 840,
+      "route": "approval-required"
+    },
+    {
+      "id": 19,
+      "promptTokens": 54,
+      "completionTokens": 1,
+      "route": "cloud"
+    },
+    {
+      "id": 20,
+      "promptTokens": 128,
+      "completionTokens": 1024,
+      "route": "cloud"
+    }
+  ],
+  "localRowsWithoutCloudRequests": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    15,
+    16,
+    17,
+    18
+  ],
+  "cloudRows": [
+    {
+      "id": 11,
+      "status": "cloud",
+      "reasons": [
+        "truncated"
+      ],
+      "answerCharacters": 2025
+    },
+    {
+      "id": 12,
+      "status": "cloud",
+      "reasons": [
+        "complex_task"
+      ],
+      "answerCharacters": 0
+    },
+    {
+      "id": 13,
+      "status": "cloud",
+      "reasons": [
+        "truncated"
+      ],
+      "answerCharacters": 823
+    },
+    {
+      "id": 14,
+      "status": "cloud",
+      "reasons": [
+        "truncated"
+      ],
+      "answerCharacters": 547
+    },
+    {
+      "id": 19,
+      "status": "cloud",
+      "reasons": [
+        "complex_task"
+      ],
+      "answerCharacters": 1
+    },
+    {
+      "id": 20,
+      "status": "cloud",
+      "reasons": [
+        "truncated"
+      ],
+      "answerCharacters": 1133
+    }
+  ]
+}
